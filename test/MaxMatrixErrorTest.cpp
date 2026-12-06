@@ -399,7 +399,7 @@ TEST_F(MaxMatrixErrorTest, StatusAndResultAreConstexpr) {
   static_assert(kNone.GetValue() == 0, "its value is 0");
 }
 
-#if (MAXMATRIX_DEV_ERROR_DETECT == STD_ON)
+#if MAXMATRIX_DEV_ERROR_DETECT
 /* the default report prints what the tests record instead, so the printing is a
  * function of its own and tested here */
 TEST_F(MaxMatrixErrorTest, PrintedReportNamesFunctionAndError) {

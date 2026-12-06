@@ -57,7 +57,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 45 | The pace of a shifting text in the sketch | 23, 41 | done | #173 |
 | 46 | ESP32, RP2040 and Uno R4 beside the AVR | 12 | done | #177, #178 |
 | 47 | A SPI bus of the sketch's choice | 46 | done | #179 |
-| 48 | Switches as 1 and 0, without STD_ON and STD_OFF | – | open | |
+| 48 | Switches as 1 and 0, without STD_ON and STD_OFF | – | done | #185 |
 | 49 | Fast integer types for what the library computes with | – | done | #183 |
 | 50 | Families of functions as namespaces | – | done | #184 |
 | 51 | A glyph through a parameter | 50 | done | #186 |
@@ -1836,6 +1836,20 @@ purpose, so nothing takes its place. A break for a sketch that sets a switch wit
 `-DMAXMATRIX_USE_SPI=STD_ON`, which reads as `0` once the name is gone: whether the pair stays
 defined for one version, or the README says what to write instead, is decided before it is built.
 `-Wundef` reports the name either way.
+
+Decided on 2026-12-06: the pair goes at once, and the README says to write `1` for `STD_ON` and `0`
+for `STD_OFF`; MaxMatrix may break a sketch where that makes it better.
+
+As built: the three switches default to `1` or `0` and are tested as `#if X` or `#if !X`.
+`MaxMatrixConfig.h` keeps its `static_assert` that a switch is `1` or `0`, which now stops a
+`STD_ON` of before as well, as the name is no longer declared; `test/compile_fail/UseSpiStdOn.cpp`
+pins that, as `#if` alone would read it as `0` and bit bang where SPI was meant.
+`MaxMatrixStandardTypes.h` holds the end of a text alone, and the headers that included it for the
+pair no longer do. The variants of CMake, `tools/project.sh` and `tools/wokwi.py` pass `1` and `0`.
+The reference had shown both transfer paths only by the same accident, both `== STD_ON` and
+`== STD_OFF` read as `0 == 0` by Doxygen; the facade's blocks of one path now add
+`|| defined(MAXMATRIX_DOXYGEN)`, which `Doxyfile.project` defines, so that the bus constructors of
+47 and the pins DIN and CLK are both in it, as the review found.
 
 ### 49 Fast integer types for what the library computes with
 

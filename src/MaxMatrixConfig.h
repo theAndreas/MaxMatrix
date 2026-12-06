@@ -17,8 +17,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "MaxMatrixStandardTypes.h"
-
 /*
  * The configuration. Each parameter can be given on the compiler command line
  * instead, which is how the tests build both the bit banging and the SPI
@@ -27,25 +25,27 @@
  */
 
 /*!
- * \brief `STD_ON` sends through the hardware SPI, whose pins are fixed;
- *        `STD_OFF` bit bangs on any three pins. Any other value fails when
- *        compiling.
+ * \brief `1` sends through the hardware SPI, whose pins are fixed; `0` bit
+ *        bangs on any three pins. Any other value fails when compiling.
  */
 #ifndef MAXMATRIX_USE_SPI
-#define MAXMATRIX_USE_SPI STD_OFF
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): T-6, T-27, #if reads it
+#define MAXMATRIX_USE_SPI 0
 #endif
 
 /*!
- * \brief `STD_ON` writes the pins through their port registers, four times as
- *        fast as digitalWrite() on the AVR, and the default there; `STD_OFF`
- *        through digitalWrite(), which every core has, and the default on every
- *        other board. Any other value fails when compiling.
+ * \brief `1` writes the pins through their port registers, four times as fast
+ *        as digitalWrite() on the AVR, and the default there; `0` through
+ *        digitalWrite(), which every core has, and the default on every other
+ *        board. Any other value fails when compiling.
  */
 #ifndef MAXMATRIX_USE_PORT_REGISTERS
 #ifdef ARDUINO_ARCH_AVR
-#define MAXMATRIX_USE_PORT_REGISTERS STD_ON
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): T-6, T-27, #if reads it
+#define MAXMATRIX_USE_PORT_REGISTERS 1
 #else
-#define MAXMATRIX_USE_PORT_REGISTERS STD_OFF
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): T-6, T-27, #if reads it
+#define MAXMATRIX_USE_PORT_REGISTERS 0
 #endif
 #endif
 
@@ -78,23 +78,25 @@
 #define MAXMATRIX_COMMAND_LINE_LENGTH 64
 #endif
 
-// STD_ON reports every error to ReportError(), see MaxMatrixError.h.
+// 1 reports every error to ReportError(), see MaxMatrixError.h.
 // Not a block: the Doxyfile sets it, so that the report is in the reference,
 // and the README's table has it.
 #ifndef MAXMATRIX_DEV_ERROR_DETECT
-#define MAXMATRIX_DEV_ERROR_DETECT STD_OFF
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage): T-6, T-27, #if reads it
+#define MAXMATRIX_DEV_ERROR_DETECT 0
 #endif
 
-// E-2: #if takes any other value for STD_OFF, and the sketch would not get
-// what it switched on.
-static_assert((MAXMATRIX_USE_SPI == STD_ON) || (MAXMATRIX_USE_SPI == STD_OFF),
-              "MAXMATRIX_USE_SPI is STD_ON or STD_OFF");
-static_assert((MAXMATRIX_USE_PORT_REGISTERS == STD_ON) ||
-                  (MAXMATRIX_USE_PORT_REGISTERS == STD_OFF),
-              "MAXMATRIX_USE_PORT_REGISTERS is STD_ON or STD_OFF");
-static_assert((MAXMATRIX_DEV_ERROR_DETECT == STD_ON) ||
-                  (MAXMATRIX_DEV_ERROR_DETECT == STD_OFF),
-              "MAXMATRIX_DEV_ERROR_DETECT is STD_ON or STD_OFF");
+// E-2: a switch is 1 or 0 (T-27), and any other value is refused here rather
+// than taken by #if as it comes. A STD_ON or STD_OFF of before, names no longer
+// defined, stops here as well: #if read them as 0 and switched off unseen.
+static_assert((MAXMATRIX_USE_SPI == 1) || (MAXMATRIX_USE_SPI == 0),
+              "MAXMATRIX_USE_SPI is 1 or 0");
+static_assert((MAXMATRIX_USE_PORT_REGISTERS == 1) ||
+                  (MAXMATRIX_USE_PORT_REGISTERS == 0),
+              "MAXMATRIX_USE_PORT_REGISTERS is 1 or 0");
+static_assert((MAXMATRIX_DEV_ERROR_DETECT == 1) ||
+                  (MAXMATRIX_DEV_ERROR_DETECT == 0),
+              "MAXMATRIX_DEV_ERROR_DETECT is 1 or 0");
 
 namespace max_matrix {
 

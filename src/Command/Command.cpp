@@ -15,6 +15,7 @@
 
 #include "MaxMatrix.h"
 #include "MaxMatrixPgmspace.h"
+#include "MaxMatrixStandardTypes.h"
 #include "Utility/Bit.h"
 #include "Utility/Byte.h"
 

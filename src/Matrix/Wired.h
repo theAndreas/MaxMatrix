@@ -19,10 +19,9 @@
 #include "Max7219/Chain.h"
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixConfig.h"
-#include "MaxMatrixStandardTypes.h"
 #include "Utility/Byte.h"
 #include "Utility/span.h"
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 #include "SPI.h"
 #endif
 
@@ -53,7 +52,7 @@ class Wired {
   Wired(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
         ClockPin clock_pin, span<Byte> buffer);
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
   /*!
    * \brief Makes the matrix of the chain on this bus and at this pin CS, and
    *        empties its buffer.

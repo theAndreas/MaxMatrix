@@ -61,7 +61,7 @@ std::string Text(__FlashStringHelper const* text) {
 
 std::vector<Report> reports;
 
-#if (MAXMATRIX_DEV_ERROR_DETECT == STD_ON)
+#if MAXMATRIX_DEV_ERROR_DETECT
 void max_matrix::ReportError(__FlashStringHelper const* api, Error error) {
   reports.emplace_back(Text(api), error);
 }

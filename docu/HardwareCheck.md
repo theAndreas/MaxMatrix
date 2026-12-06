@@ -12,13 +12,13 @@ in the pull request or the release.
 ## Flashing both transfer paths
 
 From the Arduino IDE, with this repository as `MaxMatrix` in the sketchbook's `libraries` folder. The IDE passes a
-sketch's defines to no library, so for SPI set `MAXMATRIX_USE_SPI` to `STD_ON` in `src/MaxMatrixConfig.h` for the
+sketch's defines to no library, so for SPI set `MAXMATRIX_USE_SPI` to `1` in `src/MaxMatrixConfig.h` for the
 time of the check, and back afterwards. With `arduino-cli` no file changes:
 
 ```sh
 arduino-cli compile --fqbn arduino:avr:uno --library . --upload --port COM3 examples/ScrollText
 arduino-cli compile --fqbn arduino:avr:uno --library . --upload --port COM3 \
-    --build-property "compiler.cpp.extra_flags=-DMAXMATRIX_USE_SPI=STD_ON" examples/ScrollText
+    --build-property "compiler.cpp.extra_flags=-DMAXMATRIX_USE_SPI=1" examples/ScrollText
 ```
 
 The dev container sees no USB port under WSL2 unless `usbipd` attaches it and the container is given the device.

@@ -76,9 +76,9 @@ VARIANTS=(default spi det portable)
 TIDY_VARIANTS=(default spi det portable)
 variant_flags() {
   case "$1" in
-    spi) echo "-DMAXMATRIX_USE_SPI=STD_ON" ;;
-    det) echo "-DMAXMATRIX_DEV_ERROR_DETECT=STD_ON" ;;
-    portable) echo "-DMAXMATRIX_USE_PORT_REGISTERS=STD_OFF" ;;
+    spi) echo "-DMAXMATRIX_USE_SPI=1" ;;
+    det) echo "-DMAXMATRIX_DEV_ERROR_DETECT=1" ;;
+    portable) echo "-DMAXMATRIX_USE_PORT_REGISTERS=0" ;;
   esac
 }
 

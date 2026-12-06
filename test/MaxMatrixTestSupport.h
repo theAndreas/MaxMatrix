@@ -5,8 +5,9 @@
  * mock/: the fixtures, the chain as the tests see it, and how GoogleTest prints
  * a type of the library.
  *
- * Built three times by CMakeLists.txt, with bit banging, with
- * MAXMATRIX_USE_SPI=STD_ON and with MAXMATRIX_DEV_ERROR_DETECT, because the
+ * Built four times by CMakeLists.txt, with bit banging, with
+ * MAXMATRIX_USE_SPI=1, with MAXMATRIX_DEV_ERROR_DETECT and through
+ * digitalWrite(), MAXMATRIX_USE_PORT_REGISTERS=0, because the
  * transfer paths are separate code. What this cannot show is anything about
  * timing or the electrical side - whether a real MAX7219 accepts the frames is
  * only known on hardware. */
@@ -82,7 +83,7 @@ std::string Text(__FlashStringHelper const* text);
  * library, which prints. With it off the list stays empty, so that a test can
  * expect a report in every variant. */
 using Report = std::pair<std::string, max_matrix::Error>;
-constexpr bool kDevErrorDetect{(MAXMATRIX_DEV_ERROR_DETECT == STD_ON)};
+constexpr bool kDevErrorDetect{MAXMATRIX_DEV_ERROR_DETECT == 1};
 extern std::vector<Report> reports;
 
 /* GoogleTest prints a vector element by element, where a failed memcmp only

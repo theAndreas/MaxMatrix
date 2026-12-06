@@ -11,4 +11,7 @@ INPUT                  += docu/README.md
 IMAGE_PATH             = docu
 # The reports of MAXMATRIX_DEV_ERROR_DETECT are API as well: MaxMatrixReportError() and what a
 # sketch sees of them exist only with the switch on.
-PREDEFINED             += MAXMATRIX_DEV_ERROR_DETECT=1u
+PREDEFINED             += MAXMATRIX_DEV_ERROR_DETECT=1
+# Both transfer paths of the facade, which a build has one of: the bus constructors with SPI, the
+# pins DIN and CLK with bit banging (src/MaxMatrix.h).
+PREDEFINED             += MAXMATRIX_DOXYGEN

@@ -197,7 +197,7 @@ references, or pointers that have to pass through C, atomics or intrusive struct
 
 - **`GetErrorText()`** returns a `__FlashStringHelper const*` from `PROGMEM`, which `Serial.print`
   reads from flash. A sketch that does not call it pays nothing, without any switch.
-- **`MAXMATRIX_DEV_ERROR_DETECT`**, `STD_OFF` by default, as the DET of AUTOSAR Classic: where a check
+- **`MAXMATRIX_DEV_ERROR_DETECT`**, `0` by default, as the DET of AUTOSAR Classic: where a check
   fails, the library reports the function and the error to a `weak` `MaxMatrixReportError()`, so that a
   sketch which checks nothing still learns where it went wrong.
   - The default prints on `Serial`; a sketch may define its own. `SerialControl` keeps the default:

@@ -18,12 +18,11 @@
 #include "MaxMatrixConfig.h"
 #include "MaxMatrixError.h"
 #include "MaxMatrixPgmspace.h"
-#include "MaxMatrixStandardTypes.h"
 #include "Utility/Bit.h"
 #include "Utility/Byte.h"
 #include "Utility/array.h"
 #include "Utility/span.h"
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 #include "SPI.h"
 #endif
 
@@ -65,7 +64,7 @@ Panel::Panel(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
              ClockPin clock_pin, span<Byte> buffer)
     : wired_{data_in_pin, chip_select_pin, clock_pin, buffer} {}
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 Panel::Panel(SPIClass& spi, ChipSelectPin chip_select_pin, span<Byte> buffer)
     : wired_{spi, chip_select_pin, buffer} {}
 #endif

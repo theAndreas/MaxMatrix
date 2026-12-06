@@ -19,7 +19,7 @@ Matrix::Matrix(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
                ClockPin clock_pin, span<Byte> buffer)
     : panel_{data_in_pin, chip_select_pin, clock_pin, buffer} {}
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 Matrix::Matrix(SPIClass& spi, ChipSelectPin chip_select_pin, span<Byte> buffer)
     : panel_{spi, chip_select_pin, buffer} {}
 #endif

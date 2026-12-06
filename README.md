@@ -45,7 +45,7 @@ ESP32, takes the chain on that one as well: the bus is named instead of DIN and 
 the sketch makes on the ESP32, `SPIClass hspi{HSPI};`.
 
 ```cpp
-max_matrix::MatrixOf<4> matrix{SPI1, max_matrix::ChipSelectPin{13}};  // MAXMATRIX_USE_SPI at STD_ON
+max_matrix::MatrixOf<4> matrix{SPI1, max_matrix::ChipSelectPin{13}};  // MAXMATRIX_USE_SPI at 1
 ```
 
 The Pico and the ESP32 drive their pins with 3.3 V. A MAX7219 at 5 V takes 3.5 V as high, by its datasheet: many
@@ -56,13 +56,17 @@ The configuration is done in [src/MaxMatrixConfig.h](src/MaxMatrixConfig.h):
 
 | Parameter                                  | Default   | Description                                           |
 |--------------------------------------------|-----------|-------------------------------------------------------|
-| `MAXMATRIX_USE_SPI`                        | `STD_OFF` | use hardware SPI instead of bit banging on any pins   |
-| `MAXMATRIX_USE_PORT_REGISTERS`             | AVR: `STD_ON`, else `STD_OFF` | bit bang through the port registers, four times as fast as `digitalWrite()`; the AVR only |
+| `MAXMATRIX_USE_SPI`                        | `0`       | use hardware SPI instead of bit banging on any pins   |
+| `MAXMATRIX_USE_PORT_REGISTERS`             | AVR: `1`, else `0` | bit bang through the port registers, four times as fast as `digitalWrite()`; the AVR only |
 | `MAXMATRIX_SPI_CLOCK_SPEED`                | `10000000`| SPI clock, the MAX7219 supports max. 10 MHz           |
 | `MAXMATRIX_SPACE_BETWEEN_CHARS_INIT_VALUE` | `1`       | empty columns between chars                           |
 | `MAXMATRIX_INTENSITY_INIT_VALUE`           | `5`       | LED intensity after `Init()` (0 to 15)                |
 | `MAXMATRIX_COMMAND_LINE_LENGTH`            | `64`      | longest command line of `max_matrix::Command`, in chars   |
-| `MAXMATRIX_DEV_ERROR_DETECT`               | `STD_OFF` | report every failed call, see [Functions](#functions)  |
+| `MAXMATRIX_DEV_ERROR_DETECT`               | `0`       | report every failed call, see [Functions](#functions)  |
+
+A switch is `1` for on and `0` for off, any other value stops the build. `STD_ON` and `STD_OFF`, which the switches
+took before, are gone: a sketch or a build that still sets one stops with an error that names it, so write `1` for
+`STD_ON` and `0` for `STD_OFF`.
 
 The length of the chain is not configured here but in the sketch, where the Arduino IDE lets it change: `max_matrix::MatrixOf<4>`
 is a matrix of four modules and brings their buffer, eight bytes per module, and `max_matrix::MatrixOf<8>` one of eight, up to 31.
@@ -224,9 +228,9 @@ The errors are `max_matrix::Error::kOutOfRange`, `max_matrix::Error::kUnknownCha
 `Serial.println(Status.GetErrorText())` prints the error in words, such as `out of range`; the texts lie in flash,
 and a sketch that never asks for one does not carry them.
 
-To find a call that fails where the sketch checks nothing, switch `MAXMATRIX_DEV_ERROR_DETECT` to `STD_ON`: in
+To find a call that fails where the sketch checks nothing, switch `MAXMATRIX_DEV_ERROR_DETECT` to `1`: in
 `MaxMatrixConfig.h`, as the Arduino IDE passes no define of a sketch to a library, or with arduino-cli as
-`--build-property "compiler.cpp.extra_flags=-DMAXMATRIX_DEV_ERROR_DETECT=STD_ON"`. Every function that fails then
+`--build-property "compiler.cpp.extra_flags=-DMAXMATRIX_DEV_ERROR_DETECT=1"`. Every function that fails then
 prints a line on `Serial`, such as `MaxMatrix SetText: unknown char`, so call `Serial.begin()` in `setup()`. A sketch
 whose `Serial` carries something else, or which would rather blink or halt, defines the report itself, and the one
 that prints is left out:
