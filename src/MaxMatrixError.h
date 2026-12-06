@@ -58,7 +58,7 @@ enum class Error : uint8_t {
   kUnknownCommand, /*!< No command has this name. */
   /*! A command line did not fit into `MAXMATRIX_COMMAND_LINE_LENGTH`. */
   kLineTooLong,
-  /*! The font is null, does not start as Font says, or its chars do
+  /*! The font is null, does not start as max_matrix::font says, or its chars do
      not fill its array. */
   kNotAFont,
   kNotSetUp /*!< Matrix::Init() has not succeeded yet. */

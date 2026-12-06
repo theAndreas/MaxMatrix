@@ -14,7 +14,7 @@
 
 #include "MaxMatrixAttributes.h"
 
-/*! \brief A file's text as SimulatorFile::Read() gives it. */
+/*! \brief A file's text as simulator_file::Read() gives it. */
 struct SimulatorFileText {
   std::string text; /*!< What was read; all of the file if `complete`. */
   bool complete;    /*!< Whether the file was read to its end. */
@@ -26,16 +26,16 @@ struct SimulatorFileText {
  * It has no state of its own, so its function is static, as in
  * max_matrix::Font.
  */
-class SimulatorFile {
- public:
-  /*!
-   * \brief Reads the whole file at `path`.
-   *
-   * \param[in] path The file.
-   * \return Its text, and whether it was read to its end; of a file that cannot
-   *         be read, what was read even so, for the caller to show.
-   */
-  MAXMATRIX_NODISCARD static SimulatorFileText Read(char const* path);
-};
+namespace simulator_file {
+/*!
+ * \brief Reads the whole file at `path`.
+ *
+ * \param[in] path The file.
+ * \return Its text, and whether it was read to its end; of a file that cannot
+ *         be read, what was read even so, for the caller to show.
+ */
+MAXMATRIX_NODISCARD SimulatorFileText Read(char const* path);
+
+}  // namespace simulator_file
 
 #endif  // MAXMATRIX_SIMULATOR_HOST_SIMULATORFILE_H_

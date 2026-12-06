@@ -73,7 +73,7 @@ constexpr bool IsEndOfText(span<char const> text, size_t position) {
 
 }  // namespace internal
 
-/*! \brief A char of a text, as Font::DecodeChar() reads it. */
+/*! \brief A char of a text, as font::DecodeChar() reads it. */
 struct DecodedChar {
   char c;         /*!< The char, latin-1. */
   uint8_t length; /*!< The bytes it took in the text, 1 or 2. */
@@ -121,47 +121,47 @@ extern array<uint8_t, kDefaultFontSize> const kDefaultFont PROGMEM;
  * flash per char. A shifting text looks a char up once.
  *
  * It keeps no font of its own: every function is handed the font, and
- * internal::Text keeps which one is set.
+ * internal::Text keeps which one is set. A namespace rather than a class of
+ * static functions, as it has no state (CodingStyle C-18).
  */
-class Font {
- public:
-  /*!
-   * \brief Returns whether `font` is a font that fills its bytes exactly.
-   *
-   * A font in RAM fails as well, almost always, as it is read from flash: the
-   * bytes found there at its address would have to add up to its length
-   * exactly.
-   *
-   * \param[in] font The font, in flash.
-   * \return Error::kOk, or Error::kNotAFont if `font` is too short for its
-   *         header, does not start with `'F'`, version 1 or 2, a first char no
-   *         later than the last and a height of 1 to 8, or its chars do not
-   *         fill it exactly.
-   */
-  MAXMATRIX_NODISCARD static Status CheckFont(span<uint8_t const> font);
+namespace font {
+/*!
+ * \brief Returns whether `font` is a font that fills its bytes exactly.
+ *
+ * A font in RAM fails as well, almost always, as it is read from flash: the
+ * bytes found there at its address would have to add up to its length
+ * exactly.
+ *
+ * \param[in] font The font, in flash.
+ * \return Error::kOk, or Error::kNotAFont if `font` is too short for its
+ *         header, does not start with `'F'`, version 1 or 2, a first char no
+ *         later than the last and a height of 1 to 8, or its chars do not fill
+ *         it exactly.
+ */
+MAXMATRIX_NODISCARD Status CheckFont(span<uint8_t const> font);
 
-  /*!
-   * \brief Finds the glyph of a char in a font.
-   *
-   * \param[in] font The font, in flash, one that CheckFont() took.
-   * \param[in] c The char, latin-1, as DecodeChar() gives it.
-   * \return The glyph, or Error::kUnknownChar if the font has no char for it.
-   */
-  MAXMATRIX_NODISCARD static Result<Glyph> GetGlyph(span<uint8_t const> font,
-                                                    char c);
+/*!
+ * \brief Finds the glyph of a char in a font.
+ *
+ * \param[in] font The font, in flash, one that CheckFont() took.
+ * \param[in] c The char, latin-1, as DecodeChar() gives it.
+ * \return The glyph, or Error::kUnknownChar if the font has no char for it.
+ */
+MAXMATRIX_NODISCARD Result<Glyph> GetGlyph(span<uint8_t const> font, char c);
 
-  /*!
-   * \brief Decodes the next char of a string.
-   *
-   * A UTF-8 sequence of a latin-1 char, such as an umlaut, becomes that one
-   * latin-1 char; every other byte comes back as it is.
-   *
-   * \param[in] text The text from the char to decode on; not at its end, as
-   *                 internal::IsEndOfText() tells it.
-   * \return The char, and the number of bytes it took in `text`.
-   */
-  static DecodedChar DecodeChar(span<char const> text);
-};
+/*!
+ * \brief Decodes the next char of a string.
+ *
+ * A UTF-8 sequence of a latin-1 char, such as an umlaut, becomes that one
+ * latin-1 char; every other byte comes back as it is.
+ *
+ * \param[in] text The text from the char to decode on; not at its end, as
+ *                 internal::IsEndOfText() tells it.
+ * \return The char, and the number of bytes it took in `text`.
+ */
+DecodedChar DecodeChar(span<char const> text);
+
+}  // namespace font
 
 }  // namespace max_matrix
 

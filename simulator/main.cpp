@@ -66,7 +66,7 @@ SimulatorFrontEnd front_end;
 [[noreturn]] void Finish() {
   // MISRA 18.5.2: the one way out, as above; End() has printed the panel.
   // NOLINTNEXTLINE(bugprone-unsafe-functions)
-  exit(SimulatorRun::End(options, panel));
+  exit(simulator_run::End(options, panel));
 }
 
 /*!
@@ -101,7 +101,7 @@ void Tick() {
  */
 int main(int argc, char** argv) {
   /* the sketch is built in; an .elf is for SimulatorAvr */
-  if (!SimulatorRun::SetUp(argc, argv, options, panel) ||
+  if (!simulator_run::SetUp(argc, argv, options, panel) ||
       (options.GetElfFile() != nullptr)) {
     SimulatorOptions::PrintUsage(*argv);
     return kSimulatorRunExitUsage;

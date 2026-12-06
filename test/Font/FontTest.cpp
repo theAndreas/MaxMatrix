@@ -95,7 +95,7 @@ INSTANTIATE_TEST_SUITE_P(DefaultFont, CharBeyondAsciiTest,
 
 TEST_P(CharBeyondAsciiTest, DecodesToItsLatin1Code) {
   DecodedChar const decoded{
-      Font::DecodeChar(span<char const>{GetParam().utf8, 2})};
+      font::DecodeChar(span<char const>{GetParam().utf8, 2})};
 
   EXPECT_EQ(static_cast<uint8_t>(decoded.c), GetParam().code);
   EXPECT_EQ(decoded.length, 2);
@@ -103,7 +103,7 @@ TEST_P(CharBeyondAsciiTest, DecodesToItsLatin1Code) {
 
 TEST_P(CharBeyondAsciiTest, HasAGlyphInTheDefaultFont) {
   Error const error{
-      Font::GetGlyph(kDefaultFont, static_cast<char>(GetParam().code))
+      font::GetGlyph(kDefaultFont, static_cast<char>(GetParam().code))
           .GetError()};
 
   EXPECT_EQ(error, Error::kOk);
@@ -111,7 +111,7 @@ TEST_P(CharBeyondAsciiTest, HasAGlyphInTheDefaultFont) {
 
 /* Bug: the sprite of the U umlaut was a copy of the O, which is 3E 41 41 3E */
 TEST_F(FontTest, UUmlautHasAGlyphOfItsOwn) {
-  Glyph const u_umlaut{Font::GetGlyph(kDefaultFont, '\xDC').GetValue()};
+  Glyph const u_umlaut{font::GetGlyph(kDefaultFont, '\xDC').GetValue()};
 
   EXPECT_EQ(Bytes(u_umlaut.columns),
             (std::vector<uint8_t>{0x3D, 0x40, 0x40, 0x3D}));
@@ -150,7 +150,7 @@ TEST_P(DrawnCharTest, IsDrawnByItsGlyph) {
 }
 
 TEST_F(FontTest, DecodesAsciiAsItself) {
-  DecodedChar const decoded{Font::DecodeChar("A")};
+  DecodedChar const decoded{font::DecodeChar("A")};
 
   EXPECT_EQ(decoded.c, 'A');
   EXPECT_EQ(decoded.length, 1);
@@ -158,7 +158,7 @@ TEST_F(FontTest, DecodesAsciiAsItself) {
 
 /* a lead byte of UTF-8 at the end of a text has no continuation to read */
 TEST_F(FontTest, TakesALeadByteAtTheEndAsItself) {
-  DecodedChar const decoded{Font::DecodeChar("\xC3")};
+  DecodedChar const decoded{font::DecodeChar("\xC3")};
 
   EXPECT_EQ(decoded.c, '\xC3');
   EXPECT_EQ(decoded.length, 1);
@@ -233,7 +233,7 @@ TEST_F(FontTest, MatrixStartsWithTheDefaultFont) {
 
 /* the default font was converted from the table of sprites the library had */
 TEST_F(FontTest, DefaultFontPassesItsCheck) {
-  Status const status{Font::CheckFont(kDefaultFont)};
+  Status const status{font::CheckFont(kDefaultFont)};
 
   EXPECT_TRUE(status.IsOk());
 }
@@ -251,7 +251,7 @@ INSTANTIATE_TEST_SUITE_P(DefaultFont, AsciiCharTest,
 
 TEST_P(AsciiCharTest, HasAGlyphEightRowsHigh) {
   Result<Glyph> const glyph{
-      Font::GetGlyph(kDefaultFont, static_cast<char>(GetParam()))};
+      font::GetGlyph(kDefaultFont, static_cast<char>(GetParam()))};
 
   EXPECT_EQ(glyph.GetError(), Error::kOk);
   EXPECT_EQ(glyph.GetValue().height, 8);
@@ -267,19 +267,19 @@ INSTANTIATE_TEST_SUITE_P(DefaultFont, CharBetweenTildeAndDegreeTest,
 
 TEST_P(CharBetweenTildeAndDegreeTest, HasNoGlyph) {
   Error const error{
-      Font::GetGlyph(kDefaultFont, static_cast<char>(GetParam())).GetError()};
+      font::GetGlyph(kDefaultFont, static_cast<char>(GetParam())).GetError()};
 
   EXPECT_EQ(error, Error::kUnknownChar);
 }
 
 TEST_F(FontTest, CharBelowTheSpaceHasNoGlyph) {
-  Error const error{Font::GetGlyph(kDefaultFont, '\x1F').GetError()};
+  Error const error{font::GetGlyph(kDefaultFont, '\x1F').GetError()};
 
   EXPECT_EQ(error, Error::kUnknownChar);
 }
 
 TEST_F(FontTest, CharAboveTheLastHasNoGlyph) {
-  Error const error{Font::GetGlyph(kDefaultFont, '\xFF').GetError()};
+  Error const error{font::GetGlyph(kDefaultFont, '\xFF').GetError()};
 
   EXPECT_EQ(error, Error::kUnknownChar);
 }

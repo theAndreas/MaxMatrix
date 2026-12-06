@@ -572,9 +572,9 @@ class Matrix {
    * \brief Sets the font every char is drawn in from now on.
    *
    * A font of MD_MAX72XX serves with its bytes as they are, in make_array()
-   * rather than its C array; Font describes the format. Chars drawn already
-   * stay as they are, and a char that shifts in goes on in the font it started
-   * in. kDefaultFont is the font MaxMatrix starts with.
+   * rather than its C array; max_matrix::font describes the format. Chars drawn
+   * already stay as they are, and a char that shifts in goes on in the font it
+   * started in. kDefaultFont is the font MaxMatrix starts with.
    *
    * \code{.cpp}
    * constexpr auto kBigFont PROGMEM{
@@ -590,7 +590,7 @@ class Matrix {
    * `PROGMEM`, fails as well, almost always, as the Uno reads it from flash.
    *
    * \param[in] font The font, in flash.
-   * \return Error::kOk, or Error::kNotAFont if Font::CheckFont() does not take
+   * \return Error::kOk, or Error::kNotAFont if font::CheckFont() does not take
    *         it; the font then stays as it was.
    * \pre `font` lives as long as it is set, as a `PROGMEM` array does;
    *      otherwise every char is drawn from memory that is no longer the font,

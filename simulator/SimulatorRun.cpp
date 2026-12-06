@@ -13,8 +13,8 @@
 #include "SimulatorPanel.h"
 #include "SimulatorTerminal.h"
 
-bool SimulatorRun::SetUp(int argc, char** argv, SimulatorOptions& options,
-                         SimulatorPanel& panel) {
+bool simulator_run::SetUp(int argc, char** argv, SimulatorOptions& options,
+                          SimulatorPanel& panel) {
   if (!options.Parse(argc, argv) || !panel.SetWiring(options.GetWiringName())) {
     return false;
   }
@@ -25,11 +25,11 @@ bool SimulatorRun::SetUp(int argc, char** argv, SimulatorOptions& options,
   return true;
 }
 
-int SimulatorRun::End(SimulatorOptions const& options,
-                      SimulatorPanel const& panel) {
-  SimulatorTerminal::PrintResult(panel);
+int simulator_run::End(SimulatorOptions const& options,
+                       SimulatorPanel const& panel) {
+  simulator_terminal::PrintResult(panel);
   bool const as_expected{
-      SimulatorTerminal::IsExpected(panel, options.GetExpectFile())};
+      simulator_terminal::IsExpected(panel, options.GetExpectFile())};
   bool const passed{as_expected && (mock::errors == 0)};
   return passed ? kSimulatorRunExitOk : kSimulatorRunExitFailed;
 }

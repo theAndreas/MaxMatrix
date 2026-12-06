@@ -47,17 +47,17 @@ SimulatorWebHost::SimulatorWebHost() : listener_{kSimulatorSocketNone} {
 SimulatorWebHost::~SimulatorWebHost() {
   for (int const client : clients_) {
     if (client != kSimulatorSocketNone) {
-      SimulatorSocket::Close(client);
+      simulator_socket::Close(client);
     }
   }
   if (listener_ != kSimulatorSocketNone) {
-    SimulatorSocket::Close(listener_);
+    simulator_socket::Close(listener_);
   }
 }
 
 bool SimulatorWebHost::Begin(uint16_t port, char const* page_path) {
   page_path_ = page_path;
-  listener_ = SimulatorSocket::OpenListener(port);
+  listener_ = simulator_socket::OpenListener(port);
   return listener_ != kSimulatorSocketNone;
 }
 
@@ -83,7 +83,7 @@ void SimulatorWebHost::Broadcast(std::string const& text) {
 
   for (uint8_t slot{0}; slot < kSimulatorWebHostMaxClients; slot++) {
     if ((clients_[slot] != kSimulatorSocketNone) &&
-        !SimulatorSocket::SendAll(clients_[slot], frame)) {
+        !simulator_socket::SendAll(clients_[slot], frame)) {
       DropClient(slot);
     }
   }
@@ -101,12 +101,12 @@ void SimulatorWebHost::AcceptClients() {
     uint8_t const slot{FindFreeSlot()};
     bool const answered{(slot < kSimulatorWebHostMaxClients) &&
                         AnswerRequest(accepted, request)};
-    bool const kept{answered && SimulatorSocket::SetNonBlocking(accepted)};
+    bool const kept{answered && simulator_socket::SetNonBlocking(accepted)};
 
     if (kept) {
       clients_[slot] = accepted;
     } else {
-      SimulatorSocket::Close(accepted);
+      simulator_socket::Close(accepted);
     }
   }
 }
@@ -121,7 +121,7 @@ std::vector<std::string> SimulatorWebHost::ReadClient(uint8_t slot) {
   ssize_t const received{recv(clients_[slot], chunk.data(), chunk.size(), 0)};
   std::vector<std::string> messages;
 
-  if (SimulatorSocket::IsGone(received)) {
+  if (simulator_socket::IsGone(received)) {
     DropClient(slot);
     return messages;
   }
@@ -160,7 +160,7 @@ bool SimulatorWebHost::AnswerRequest(int socket, std::string const& request) {
   if (path.text == kWebSocketPath) {
     SimulatorFoundText const answer{
         SimulatorWebSocket::GetHandshakeAnswer(request)};
-    return answer.found && SimulatorSocket::SendAll(socket, answer.text);
+    return answer.found && simulator_socket::SendAll(socket, answer.text);
   }
   if ((path.text == "/") || (path.text == "/index.html")) {
     SendPage(socket);
@@ -174,7 +174,7 @@ bool SimulatorWebHost::AnswerRequest(int socket, std::string const& request) {
 // Sends the page on the connection `socket`, read from its path every time, so
 // that the browser always gets the current one.
 void SimulatorWebHost::SendPage(int socket) {
-  SimulatorFileText const page{SimulatorFile::Read(page_path_)};
+  SimulatorFileText const page{simulator_file::Read(page_path_)};
 
   if (page.complete) {
     SendResponse(socket, "200 OK", "text/html; charset=utf-8", page.text);
@@ -199,7 +199,7 @@ uint8_t SimulatorWebHost::FindFreeSlot() const {
 // Closes the WebSocket in `slot`, frees the slot and forgets what the client
 // sent that was not yet a whole frame.
 void SimulatorWebHost::DropClient(uint8_t slot) {
-  SimulatorSocket::Close(clients_[slot]);
+  simulator_socket::Close(clients_[slot]);
   clients_[slot] = kSimulatorSocketNone;
   pending_[slot].clear();
 }
@@ -222,7 +222,7 @@ std::string SimulatorWebHost::ReadRequest(int socket) {
 
   // Without the timeout a silent client would stop the sketch, so its request
   // is not read; it gets no answer, and its connection is closed.
-  if (!SimulatorSocket::SetReceiveTimeout(socket, kRequestTimeout)) {
+  if (!simulator_socket::SetReceiveTimeout(socket, kRequestTimeout)) {
     return request;
   }
   std::array<char, kRequestChunkLength> chunk{};
@@ -266,5 +266,5 @@ void SimulatorWebHost::SendResponse(int socket, char const* status,
            << body;
   // The connection is closed after the answer either way, and a browser that
   // has gone needs none.
-  max_matrix::Discard(SimulatorSocket::SendAll(socket, response.str()));
+  max_matrix::Discard(simulator_socket::SendAll(socket, response.str()));
 }

@@ -36,7 +36,7 @@ bool WouldBlock() { return (errno == EAGAIN) || (errno == EWOULDBLOCK); }
 
 }  // namespace
 
-int SimulatorSocket::OpenListener(uint16_t port) {
+int simulator_socket::OpenListener(uint16_t port) {
   int const listening{socket(AF_INET, SOCK_STREAM, 0)};
 
   if (listening < 0) {
@@ -67,7 +67,7 @@ int SimulatorSocket::OpenListener(uint16_t port) {
   return listening;
 }
 
-bool SimulatorSocket::SetNonBlocking(int socket) {
+bool simulator_socket::SetNonBlocking(int socket) {
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): POSIX's fcntl()
   int const flags{fcntl(socket, F_GETFL, 0)};
   if (flags < 0) {
@@ -81,19 +81,19 @@ bool SimulatorSocket::SetNonBlocking(int socket) {
   return fcntl(socket, F_SETFL, non_blocking_flags) == 0;
 }
 
-void SimulatorSocket::Close(int socket) {
+void simulator_socket::Close(int socket) {
   // close() frees the descriptor even when it reports an error, and there is
   // nothing to try again.
   max_matrix::Discard(close(socket));
 }
 
-bool SimulatorSocket::IsGone(ssize_t received) {
+bool simulator_socket::IsGone(ssize_t received) {
   return (received == 0) || ((received < 0) && !WouldBlock());
 }
 
 // setsockopt() takes the timeout in whole seconds and the microseconds beyond.
-bool SimulatorSocket::SetReceiveTimeout(int socket,
-                                        std::chrono::milliseconds timeout) {
+bool simulator_socket::SetReceiveTimeout(int socket,
+                                         std::chrono::milliseconds timeout) {
   auto const seconds{std::chrono::duration_cast<std::chrono::seconds>(timeout)};
   auto const beyond{
       std::chrono::duration_cast<std::chrono::microseconds>(timeout - seconds)};
@@ -104,7 +104,7 @@ bool SimulatorSocket::SetReceiveTimeout(int socket,
   return setsockopt(socket, SOL_SOCKET, SO_RCVTIMEO, &wait, sizeof(wait)) == 0;
 }
 
-bool SimulatorSocket::SendAll(int socket, std::string const& data) {
+bool simulator_socket::SendAll(int socket, std::string const& data) {
   size_t sent{0};
 
   while (sent < data.size()) {

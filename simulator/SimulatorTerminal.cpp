@@ -45,9 +45,9 @@ constexpr char kResultDark[] = ".";
 
 }  // namespace
 
-void SimulatorTerminal::Clear() { std::cout << kClearScreen; }
+void simulator_terminal::Clear() { std::cout << kClearScreen; }
 
-std::string SimulatorTerminal::GetStatusLine(SimulatorPanel const& panel) {
+std::string simulator_terminal::GetStatusLine(SimulatorPanel const& panel) {
   std::ostringstream line;
 
   line << panel.GetWiringName() << ", "
@@ -65,7 +65,7 @@ std::string SimulatorTerminal::GetStatusLine(SimulatorPanel const& panel) {
   return line.str();
 }
 
-void SimulatorTerminal::Draw(SimulatorPanel const& panel) {
+void simulator_terminal::Draw(SimulatorPanel const& panel) {
   // The cursor goes home rather than the terminal being cleared, which would
   // flicker.
   std::cout << kCursorHome << GetStatusLine(panel) << kClearLineEnd << "\n\n"
@@ -73,17 +73,17 @@ void SimulatorTerminal::Draw(SimulatorPanel const& panel) {
   std::cout.flush();
 }
 
-void SimulatorTerminal::PrintResult(SimulatorPanel const& panel) {
+void simulator_terminal::PrintResult(SimulatorPanel const& panel) {
   std::cout << panel.GetText(kResultLit, kResultDark, "\n");
 }
 
-bool SimulatorTerminal::IsExpected(SimulatorPanel const& panel,
-                                   char const* expect_file) {
+bool simulator_terminal::IsExpected(SimulatorPanel const& panel,
+                                    char const* expect_file) {
   if (expect_file == nullptr) {
     return true;
   }
   std::string const result = panel.GetText(kResultLit, kResultDark, "\n");
-  SimulatorFileText const expected{SimulatorFile::Read(expect_file)};
+  SimulatorFileText const expected{simulator_file::Read(expect_file)};
   if (!expected.complete || (expected.text != result)) {
     std::cerr << "differs from " << expect_file << ":\n" << expected.text;
     return false;

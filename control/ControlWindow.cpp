@@ -160,7 +160,7 @@ wxWindow* ControlWindow::MakeMatrix(wxWindow* parent) {
 
   dots_ = new ControlDotPanel(
       box->GetStaticBox(), [this](uint8_t column, uint8_t row, bool lit) {
-        Broadcast(ControlCommand::MakeDot(column, row, lit));
+        Broadcast(control_command::MakeDot(column, row, lit));
       });
   box->Add(dots_, 0, wxALL, FromDIP(kBorder));
   panel->SetSizer(box);
@@ -326,7 +326,7 @@ wxWindow* ControlWindow::MakeConnections(wxWindow* parent) {
 void ControlWindow::OnSend(wxCommandEvent& /* event */) {
   std::string const line = GetTextLine();
 
-  if (ControlCommand::Fits(line)) {
+  if (control_command::Fits(line)) {
     Broadcast(line);
   } else {
     Log(wxString::Format(
@@ -337,7 +337,7 @@ void ControlWindow::OnSend(wxCommandEvent& /* event */) {
 
 // Turns every LED off, on the board and in the window at once.
 void ControlWindow::OnClear(wxCommandEvent& /* event */) {
-  Broadcast(ControlCommand::MakeClear());
+  Broadcast(control_command::MakeClear());
   dots_->Clear();
 }
 
@@ -482,22 +482,22 @@ void ControlWindow::SendSettings(ControlLink& link, char const* name) {
 
 // The line for the text in the field, standing or shifting in as Shift says.
 std::string ControlWindow::GetTextLine() const {
-  return ControlCommand::MakeText(std::string(text_->GetValue().ToUTF8()),
-                                  shift_->GetValue());
+  return control_command::MakeText(std::string(text_->GetValue().ToUTF8()),
+                                   shift_->GetValue());
 }
 
 // The lines for the intensity, speed and space the window shows.
 std::string ControlWindow::GetIntensityLine() const {
-  return ControlCommand::MakeIntensity(
+  return control_command::MakeIntensity(
       static_cast<uint8_t>(intensity_->GetValue()));
 }
 
 std::string ControlWindow::GetSpeedLine() const {
-  return ControlCommand::MakeSpeed(static_cast<uint16_t>(speed_->GetValue()));
+  return control_command::MakeSpeed(static_cast<uint16_t>(speed_->GetValue()));
 }
 
 std::string ControlWindow::GetSpaceLine() const {
-  return ControlCommand::MakeSpace(static_cast<uint8_t>(space_->GetValue()));
+  return control_command::MakeSpace(static_cast<uint8_t>(space_->GetValue()));
 }
 
 /*
@@ -590,7 +590,7 @@ void ControlWindow::ShowState() {
  */
 void ControlWindow::ShowBytesLeft() {
   std::string const line = GetTextLine();
-  int32_t const left{ControlCommand::GetBytesLeft(line)};
+  int32_t const left{control_command::GetBytesLeft(line)};
 
   if (left >= 0) {
     bytes_left_->SetLabel(wxString::Format("%" PRId32 " bytes left", left));
@@ -602,7 +602,7 @@ void ControlWindow::ShowBytesLeft() {
   max_matrix::Discard(bytes_left_->SetForegroundColour(
       (left >= 0) ? wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT)
                   : CONTROL_WINDOW_TOO_LONG));
-  max_matrix::Discard(send_->Enable(ControlCommand::Fits(line)));
+  max_matrix::Discard(send_->Enable(control_command::Fits(line)));
 }
 
 void ControlWindow::Log(wxString const& text) { log_->AppendText(text); }

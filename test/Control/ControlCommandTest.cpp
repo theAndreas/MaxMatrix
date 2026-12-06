@@ -26,20 +26,20 @@ struct CommandLine {
 };
 
 constexpr std::array<CommandLine, 9> kCommandLines{{
-    {"Text", [] { return ControlCommand::MakeText("Hello", false); },
+    {"Text", [] { return control_command::MakeText("Hello", false); },
      "text=Hello"},
-    {"TextShift", [] { return ControlCommand::MakeText("Hello", true); },
+    {"TextShift", [] { return control_command::MakeText("Hello", true); },
      "textShift=Hello"},
-    {"Intensity", [] { return ControlCommand::MakeIntensity(15); },
+    {"Intensity", [] { return control_command::MakeIntensity(15); },
      "intensity=15"},
-    {"Speed", [] { return ControlCommand::MakeSpeed(500); }, "speed=500"},
-    {"Space", [] { return ControlCommand::MakeSpace(0); }, "space=0"},
-    {"LitDot", [] { return ControlCommand::MakeDot(31, 7, true); },
+    {"Speed", [] { return control_command::MakeSpeed(500); }, "speed=500"},
+    {"Space", [] { return control_command::MakeSpace(0); }, "space=0"},
+    {"LitDot", [] { return control_command::MakeDot(31, 7, true); },
      "setDot=31,7,1"},
-    {"DarkDot", [] { return ControlCommand::MakeDot(0, 0, false); },
+    {"DarkDot", [] { return control_command::MakeDot(0, 0, false); },
      "setDot=0,0,0"},
-    {"Clear", [] { return ControlCommand::MakeClear(); }, "clear"},
-    {"Picture", [] { return ControlCommand::MakePicture(); }, "picture"},
+    {"Clear", [] { return control_command::MakeClear(); }, "clear"},
+    {"Picture", [] { return control_command::MakePicture(); }, "picture"},
 }};
 
 class CommandLineTest : public ::testing::TestWithParam<CommandLine> {};
@@ -62,19 +62,19 @@ std::string Longest() {
 }
 
 TEST(ControlCommandTest, FitsALineAsLongAsTheBuffer) {
-  bool const fits{ControlCommand::Fits(Longest())};
+  bool const fits{control_command::Fits(Longest())};
 
   EXPECT_TRUE(fits);
 }
 
 TEST(ControlCommandTest, RefusesALineOneByteLongerThanTheBuffer) {
-  bool const fits{ControlCommand::Fits(Longest() + "x")};
+  bool const fits{control_command::Fits(Longest() + "x")};
 
   EXPECT_FALSE(fits);
 }
 
 TEST(ControlCommandTest, CountsAnUmlautAsTwoBytes) {
-  bool const fits{ControlCommand::Fits(Longest().substr(1) + "\xC3\xA4")};
+  bool const fits{control_command::Fits(Longest().substr(1) + "\xC3\xA4")};
 
   EXPECT_FALSE(fits);
 }
@@ -83,14 +83,14 @@ TEST(ControlCommandTest, CountsAnUmlautAsTwoBytes) {
  * command of its own. */
 TEST(ControlCommandTest, RefusesANewlineInAText) {
   bool const fits{
-      ControlCommand::Fits(ControlCommand::MakeText("one\nclear", false))};
+      control_command::Fits(control_command::MakeText("one\nclear", false))};
 
   EXPECT_FALSE(fits);
 }
 
 TEST(ControlCommandTest, RefusesACarriageReturnInAText) {
   bool const fits{
-      ControlCommand::Fits(ControlCommand::MakeText("one\r", false))};
+      control_command::Fits(control_command::MakeText("one\r", false))};
 
   EXPECT_FALSE(fits);
 }
@@ -98,27 +98,27 @@ TEST(ControlCommandTest, RefusesACarriageReturnInAText) {
 /* What the field next to the text shows: the bytes the text may still take,
  * counted as Fits() counts them. */
 TEST(ControlCommandTest, BytesLeftOfAnEmptyLineAreTheBuffer) {
-  int32_t const left{ControlCommand::GetBytesLeft("")};
+  int32_t const left{control_command::GetBytesLeft("")};
 
   EXPECT_EQ(left, MAXMATRIX_COMMAND_LINE_LENGTH);
 }
 
 TEST(ControlCommandTest, BytesLeftOfAFullLineAreNone) {
-  int32_t const left{ControlCommand::GetBytesLeft(Longest())};
+  int32_t const left{control_command::GetBytesLeft(Longest())};
 
   EXPECT_EQ(left, 0);
 }
 
 TEST(ControlCommandTest, BytesLeftOfALineTooLongAreNegative) {
-  int32_t const left{ControlCommand::GetBytesLeft(Longest() + "xy")};
+  int32_t const left{control_command::GetBytesLeft(Longest() + "xy")};
 
   EXPECT_EQ(left, -2);
 }
 
 /* "text=" and an umlaut of two bytes */
 TEST(ControlCommandTest, BytesLeftCountAnUmlautAsTwo) {
-  int32_t const left{ControlCommand::GetBytesLeft(
-      ControlCommand::MakeText("\xC3\xA4", false))};
+  int32_t const left{control_command::GetBytesLeft(
+      control_command::MakeText("\xC3\xA4", false))};
 
   EXPECT_EQ(left, MAXMATRIX_COMMAND_LINE_LENGTH - 7);
 }
@@ -126,7 +126,7 @@ TEST(ControlCommandTest, BytesLeftCountAnUmlautAsTwo) {
 /* the answer to picture, as max_matrix::Command prints it: "Hi" from the left
  * edge, 7F 08 08 7F, the space, 44 7D 40, and the empty columns after it */
 TEST(ControlCommandTest, DecodesThePicture) {
-  ControlPicture const hi{ControlCommand::DecodePicture(
+  ControlPicture const hi{control_command::DecodePicture(
       "picture=7F08087F00447D40"
       "000000000000000000000000000000000000000000000000")};
 
@@ -139,7 +139,7 @@ TEST(ControlCommandTest, DecodesThePicture) {
 }
 
 TEST(ControlCommandTest, DecodesHexDigitsInLowerCase) {
-  ControlPicture const lower_case{ControlCommand::DecodePicture(
+  ControlPicture const lower_case{control_command::DecodePicture(
       "picture=ff"
       "00000000000000000000000000000000000000000000000000000000000000")};
 
@@ -150,7 +150,7 @@ TEST(ControlCommandTest, DecodesHexDigitsInLowerCase) {
 /* A picture of another chain, or one cut short, is still an answer to picture,
  * but has no columns to draw. */
 TEST(ControlCommandTest, DecodesAPictureTooLongAsEmpty) {
-  ControlPicture const too_long{ControlCommand::DecodePicture(
+  ControlPicture const too_long{control_command::DecodePicture(
       "picture="
       "000000000000000000000000000000000000000000000000000000000000000000")};
 
@@ -187,7 +187,7 @@ TEST_P(NoHexDigitTest, DecodesThePictureAsEmpty) {
       std::string(2u * static_cast<size_t>(kControlNumberOfColumns), '0')};
   line[8 + GetParam().position] = GetParam().digit;
 
-  ControlPicture const no_hex{ControlCommand::DecodePicture(line)};
+  ControlPicture const no_hex{control_command::DecodePicture(line)};
 
   EXPECT_TRUE(no_hex.answers_picture);
   EXPECT_TRUE(no_hex.columns.empty());
@@ -210,7 +210,7 @@ INSTANTIATE_TEST_SUITE_P(Answers, OtherLineTest,
                          ::testing::ValuesIn(kOtherLines), CaseName<OtherLine>);
 
 TEST_P(OtherLineTest, IsNoAnswerToPicture) {
-  ControlPicture const picture{ControlCommand::DecodePicture(GetParam().line)};
+  ControlPicture const picture{control_command::DecodePicture(GetParam().line)};
 
   EXPECT_FALSE(picture.answers_picture);
 }

@@ -133,7 +133,7 @@ reason.
   - `Max7219/` — `internal::Chain`, the transfer to the chain, and the register macros.
   - `Matrix/` — `internal::Wired`, the buffer as wired, and `internal::Panel` on top of it, the
     coordinates as the viewer sees them.
-  - `Font/` — `Font`, the font format of MD_MAX72XX, `kDefaultFont`, the
+  - `Font/` — `font`, the font format of MD_MAX72XX, `kDefaultFont`, the
     lookup of a char's glyph and `DecodeChar()`.
   - `Text/` — `internal::Text`, text that stands or shifts in.
   - `Command/` — `Command`, the lines of text a control page or program sends
@@ -162,15 +162,15 @@ reason.
   is what to run on a real matrix before a release or after a change to the transfer code.
 - `simulator/` — runs an example sketch unchanged on the host, against the mock and the model,
   and draws the panel as a module of the chosen wiring would light it: in the terminal, or with
-  `--web` on `localhost:8080`. One class per job, as in `src/`, and a folder per CMake target
-  where the folder's classes are one:
+  `--web` on `localhost:8080`. One class or family of functions per job, as in `src/`, and a
+  folder per CMake target where the folder's classes are one:
   - `main.cpp` — `setup()` once, `loop()` over and over, and `Tick()`, which `mock::tick` calls.
   - `SimulatorOptions` — the command line.
   - `SimulatorFrontEnd` — the ends both simulators share: the terminal or the page, and the
     serial host; it takes what the sketch printed from the mock once per tick, for all of them.
   - `SimulatorPanel` — the model's LEDs for a wiring and mounting, and whether to draw again.
-  - `SimulatorTerminal` — the panel redrawn in place, or printed once at the end of `--for`.
-  - `SimulatorRun` — how a run of either simulator starts, from the command line with the chain
+  - `simulator_terminal` — the panel redrawn in place, or printed once at the end of `--for`.
+  - `simulator_run` — how a run of either simulator starts, from the command line with the chain
     every example has, and ends, with its exit code; `main.cpp` and `mainAvr.cpp` share it.
   - `Web/` — `SimulatorWeb`, the JSON for `index.html` beside it (read at run time) and its
     commands; `serial LINE` from the page reaches the sketch's `Serial`, and what the sketch
@@ -182,9 +182,9 @@ reason.
       network.
     - `SimulatorSerialHost` — `--tcp PORT`: the sketch's `Serial` as a plain TCP port on
       loopback, one client at a time, for the control program, which has no WebSocket.
-    - `SimulatorSocket` — what both hosts do with a socket: listen on loopback, never wait, send
+    - `simulator_socket` — what both hosts do with a socket: listen on loopback, never wait, send
       all, and tell a connection that is gone.
-    - `SimulatorFile` — a whole file read into a string, the page the web host serves, the
+    - `simulator_file` — a whole file read into a string, the page the web host serves, the
       panel `--expect` names and the pictures `DocuPictures --check` compares.
   - `Avr/` — `mainAvr.cpp` and `SimulatorAvr`, the executable `SimulatorAvr`: the same simulator
     for the `.elf` `avr-gcc` makes of an example (`--elf`). simavr runs it on an ATmega328P, its
@@ -199,14 +199,14 @@ reason.
 - `control/` — the control program of OIL item 26, `MaxMatrixControl`: SerialControl on a board
   over its serial port, or in the simulator over `--tcp`, from a wxWidgets window laid out as the
   old Windows tool of `AndreasBur/Led-Matrix`. A CMake project of its own as well, for Windows.
-  Classes start with `Control`; everything but the window is the library `Control`, tested
-  without wxWidgets:
+  Classes start with `Control`, families of functions with `control_`; everything but the window
+  is the library `Control`, tested without wxWidgets:
   - `ControlPort` — one end: `ControlSerialPort` (`termios` / Win32) or `ControlTcpPort`;
-    `ControlStream` holds the loops that send all and read what has arrived, which the serial port
+    `control_stream` holds the loops that send all and read what has arrived, which the serial port
     on Linux and the TCP port share.
   - `ControlLink` — the lines over a port, waiting for `ready` on a board, and asking for the
     `picture` the window shows.
-  - `ControlCommand` — the lines `Command` reads, whether one fits its buffer, and the
+  - `control_command` — the lines `Command` reads, whether one fits its buffer, and the
     answer to `picture`.
   - `ControlWindow`, `ControlDotPanel` — the window and the matrix as SerialControl answers
     `picture`, to click and paint on, checked by hand;
@@ -276,7 +276,7 @@ firmware counts ticks.
 
 #### The parts
 
-Dependencies point one way: `internal::Text` → `Font` and `internal::Panel`,
+Dependencies point one way: `internal::Text` → `font` and `internal::Panel`,
 `internal::Panel` → `internal::Wired` → `internal::Chain` → `Arduino.h` / `SPI.h`. Each part is a
 member of the one above it, by value and without virtual functions, so that the parts cost no
 RAM of their own; `internal::Text` is handed the panel by every function that draws, rather
@@ -365,12 +365,18 @@ Google's names, as in Utl and Wordclock, so that every project names alike; clan
   names the path:
   `MAXMATRIX_SRC_MATRIX_PANEL_H_`.
 - The library lies in the namespace `max_matrix` (F-9 of `docs/CodingStyle.md`), so its names
-  carry no prefix: `max_matrix::Matrix`, `max_matrix::Font`. What a sketch does not use, the
+  carry no prefix: `max_matrix::Matrix`, `max_matrix::font`. What a sketch does not use, the
   parts below the facade, lies in `max_matrix::internal`. A test of the library lies in the
   namespace `max_matrix` and an anonymous one inside it, as TS-6 of `docs/Testing.md` asks; a
   program on the host names what it uses with a using-declaration (`using max_matrix::Error;`),
   never with `using namespace`. The simulator is linked with the sketch and has no namespace
   yet, so its classes start with `Simulator`.
+- A family of functions without state is a namespace, not a class of static functions (C-18),
+  named in `snake_case` as a namespace is: `max_matrix::font`, and in the host code, which has
+  no namespace of its own, with the prefix its classes have, `simulator_terminal`,
+  `control_stream`. Its file keeps the name in `PascalCase`, `SimulatorTerminal.h`, against
+  F-3, which names a family's file in lower case: every other file is `PascalCase` (#45), and
+  the user decided on 2026-12-06 that a family's is too (OIL 50).
 - `Byte` stands in for `std::byte`, and is named `Byte` against the names of
   `docs/CodingStyle.md`, which give such a type the standard's name: a `max_matrix::byte` would
   meet Arduino's `byte` in a sketch that is `using namespace max_matrix` (OIL 41).
@@ -543,7 +549,7 @@ there; a setter fails only on a value the example itself wrote, which a run of e
 simavr would show, as its panel would differ, and a check would cost flash for an error no run
 can meet.
 
-The host code marks alike what it computes or finds, as `ControlCommand::MakeText()` or
+The host code marks alike what it computes or finds, as `control_command::MakeText()` or
 `SimulatorWebSocket::EncodeFrame()`, and leaves unmarked what only says whether an action
 worked, as `Send()` or `Begin()`. It drops no result without `Discard()` and its reason, marked
 or not, a system call's as well (`close()`, `setsockopt()`, `avr_ioctl()`), and handles one

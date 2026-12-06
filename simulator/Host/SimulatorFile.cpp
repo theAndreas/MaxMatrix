@@ -11,7 +11,7 @@
 #include <fstream>
 #include <sstream>
 
-SimulatorFileText SimulatorFile::Read(char const* path) {
+SimulatorFileText simulator_file::Read(char const* path) {
   std::ifstream const file{path};
   std::stringstream content;
 
