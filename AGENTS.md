@@ -529,7 +529,10 @@ A function of the library that can fail says why, in `Error`
 `Result<T>` with the value and the error side by side. Neither converts to `bool`, as
 `E_OK` was 0 and `if(matrix.SetText(…))` was true on an error; code asks `IsOk()` or compares
 with an error. Only an array still goes through a parameter (`GetRow()` of the whole panel by
-reference). A new reason gets its own value in the enum, a text in `kErrorTexts`
+reference), and a glyph, which `font::GetGlyph()` writes into a `Glyph&` and leaves as it was
+for a char the font lacks: a value of five bytes with its error, which AVR-8 sends through a
+parameter, and returned as a `Result<Glyph>` it cost the examples that draw text 56 to 184 bytes
+of flash on the Uno (OIL 51). A new reason gets its own value in the enum, a text in `kErrorTexts`
 (`src/MaxMatrixError.cpp`), a case in `kTextCases` of `test/MaxMatrixErrorTest.cpp`, and each
 way to fail a case of `ErrorCaseTest` there, which checks the reason and that the call changes
 nothing. `Command::Feed()` answers a failed line with

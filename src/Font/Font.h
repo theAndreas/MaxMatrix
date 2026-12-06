@@ -55,7 +55,7 @@ struct Sprite {
 struct Glyph {
   /*! Its columns in flash, leftmost first, bit 0 the top row; 1 to 255. */
   span<uint8_t const> columns;
-  uint8_t height; /*!< The rows it takes, the height of its font, 1 to 8. */
+  uint8_t height{0}; /*!< The rows it takes, the height of its font, 1 to 8. */
 };
 
 namespace internal {
@@ -145,9 +145,11 @@ MAXMATRIX_NODISCARD Status CheckFont(span<uint8_t const> font);
  *
  * \param[in] font The font, in flash, one that CheckFont() took.
  * \param[in] c The char, latin-1, as DecodeChar() gives it.
- * \return The glyph, or Error::kUnknownChar if the font has no char for it.
+ * \param[out] glyph The glyph; left as it was if the font has no char for `c`.
+ * \return Error::kOk, or Error::kUnknownChar if the font has no char for it.
  */
-MAXMATRIX_NODISCARD Result<Glyph> GetGlyph(span<uint8_t const> font, char c);
+MAXMATRIX_NODISCARD Status GetGlyph(span<uint8_t const> font, char c,
+                                    Glyph& glyph);
 
 /*!
  * \brief Decodes the next char of a string.

@@ -60,6 +60,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 48 | Switches as 1 and 0, without STD_ON and STD_OFF | – | open | |
 | 49 | Fast integer types for what the library computes with | – | done | #183 |
 | 50 | Families of functions as namespaces | – | done | #184 |
+| 51 | A glyph through a parameter | 50 | in progress | |
 
 ### 1 Build with CMake
 
@@ -1873,6 +1874,27 @@ repository is `PascalCase` (#45). A sketch that called `max_matrix::Font::GetGly
 
 As built: every example in every variant is the same size on the Uno as before, to the byte, as
 CI measured against `main`.
+
+### 51 A glyph through a parameter
+
+The template's CodingStyle FN-8 and its AVR profile's AVR-8, since its v0.21.0, send a value of
+more than about four bytes that comes with an error through a parameter on the AVR, and return the
+error alone: avr-gcc returns up to eight bytes in registers, so a value with its error is built on
+the stack and copied into them and back. `font::GetGlyph()` returned a `Result<Glyph>`, a glyph of
+five bytes, its columns' span and its height, beside the error. After 50, which named the function.
+
+Decided on 2026-12-06, to be built only if it measured smaller. Measured on the Uno with avr-gcc
+7.3, bit banging, against `main`: `GetGlyph()` writing a `Glyph&` made Basics 100 bytes of flash
+smaller, Messages and ScrollText 68 and SerialControl 194, and every other example 12, as the
+glyph's height now has its default, 0, which `cppcoreguidelines-pro-type-member-init` asked for
+once the glyph was made empty to be filled; the RAM of all stayed the same. It leaves the glyph as
+it was for a char the font lacks, so that `SetCharWithShift()` hands it its own glyph, which
+already kept the glyph that shifts in for such a char.
+
+E-4 of the same version, a function that checks what it is given once before it does anything, was
+measured on the same text as well and left: `DrawText()` checking every char it draws before
+drawing the first made Basics 166 bytes of flash larger and SerialControl 130, as the chars are then
+walked twice. A text with a char the font lacks still draws the chars before it.
 
 ## Decisions
 
