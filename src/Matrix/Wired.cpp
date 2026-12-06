@@ -17,10 +17,9 @@
 
 #include "Max7219/Chain.h"
 #include "MaxMatrixConfig.h"
-#include "MaxMatrixStandardTypes.h"
 #include "Utility/Byte.h"
 #include "Utility/span.h"
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 #include "SPI.h"
 #endif
 
@@ -55,7 +54,7 @@ Wired::Wired(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
   Zero(matrix_buffer_);
 }
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 Wired::Wired(SPIClass& spi, ChipSelectPin chip_select_pin, span<Byte> buffer)
     : chain_{spi, chip_select_pin}, matrix_buffer_{buffer} {
   Zero(matrix_buffer_);

@@ -17,9 +17,8 @@
 
 // MAXMATRIX_DEV_ERROR_DETECT, unless the build sets it with -D.
 #include "MaxMatrixConfig.h"  // IWYU pragma: keep
-#include "MaxMatrixStandardTypes.h"
 
-#if (MAXMATRIX_DEV_ERROR_DETECT == STD_ON)
+#if MAXMATRIX_DEV_ERROR_DETECT
 #include "MaxMatrixError.h"
 
 namespace max_matrix {

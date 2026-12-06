@@ -33,7 +33,7 @@ def main():
     command = ['arduino-cli', 'compile', '--fqbn', 'arduino:avr:uno', '--library', str(ROOT),
                '--output-dir', str(build), str(sketch)]
     if arguments.spi:
-        command[-1:-1] = ['--build-property', 'compiler.cpp.extra_flags=-DMAXMATRIX_USE_SPI=STD_ON']
+        command[-1:-1] = ['--build-property', 'compiler.cpp.extra_flags=-DMAXMATRIX_USE_SPI=1']
     subprocess.run(command, check=True)
     for suffix in ('hex', 'elf'):
         shutil.copyfile(build / f'{arguments.example}.ino.{suffix}', OUTPUT / f'sketch.{suffix}')

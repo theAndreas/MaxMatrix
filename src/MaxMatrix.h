@@ -25,20 +25,19 @@
 #include "Text/Text.h"
 
 // What a sketch names, it has through this header alone.
-#include "Command/Command.h"         // IWYU pragma: export
-#include "Font/Font.h"               // IWYU pragma: export
-#include "Interval/Interval.h"       // IWYU pragma: export
-#include "Matrix/Panel.h"            // IWYU pragma: export
-#include "Max7219/Chain.h"           // IWYU pragma: export
-#include "MaxMatrixBatch.h"          // IWYU pragma: export
-#include "MaxMatrixConfig.h"         // IWYU pragma: export
-#include "MaxMatrixError.h"          // IWYU pragma: export
-#include "MaxMatrixPgmspace.h"       // IWYU pragma: export
-#include "MaxMatrixStandardTypes.h"  // IWYU pragma: export
-#include "Utility/Byte.h"            // IWYU pragma: export
-#include "Utility/array.h"           // IWYU pragma: export
-#include "Utility/span.h"            // IWYU pragma: export
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#include "Command/Command.h"    // IWYU pragma: export
+#include "Font/Font.h"          // IWYU pragma: export
+#include "Interval/Interval.h"  // IWYU pragma: export
+#include "Matrix/Panel.h"       // IWYU pragma: export
+#include "Max7219/Chain.h"      // IWYU pragma: export
+#include "MaxMatrixBatch.h"     // IWYU pragma: export
+#include "MaxMatrixConfig.h"    // IWYU pragma: export
+#include "MaxMatrixError.h"     // IWYU pragma: export
+#include "MaxMatrixPgmspace.h"  // IWYU pragma: export
+#include "Utility/Byte.h"       // IWYU pragma: export
+#include "Utility/array.h"      // IWYU pragma: export
+#include "Utility/span.h"       // IWYU pragma: export
+#if MAXMATRIX_USE_SPI
 #include "SPI.h"  // IWYU pragma: export
 #endif
 
@@ -114,7 +113,7 @@ __FlashStringHelper const* FromFlash(char const (&text)[Size]) {
  * A Matrix takes 38 bytes of RAM on the Uno with bit banging and 34 with SPI,
  * besides its buffer of eight bytes per module: a MatrixOf<4> takes 70 and 66.
  *
- * \note With `MAXMATRIX_DEV_ERROR_DETECT` at `STD_ON`, every function here that
+ * \note With `MAXMATRIX_DEV_ERROR_DETECT` at `1`, every function here that
  *       fails reports its name and the error to ReportError().
  */
 class Matrix {
@@ -152,7 +151,10 @@ class Matrix {
   Matrix(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
          ClockPin clock_pin, span<Byte> buffer);
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+// The reference documents both transfer paths: Doxyfile.project defines
+// MAXMATRIX_DOXYGEN, which no build does, and defined() is no switch of the
+// configuration (T-27), so -Wundef stays quiet.
+#if MAXMATRIX_USE_SPI || defined(MAXMATRIX_DOXYGEN)
   /*!
    * \brief Makes a matrix on the chain on this bus and at this pin CS, in the
    *        buffer given, and empties it.
@@ -214,7 +216,7 @@ class Matrix {
    * see SetAutoUpdate(). */
   MAXMATRIX_NODISCARD bool GetAutoUpdate() const { return auto_update_; }
 
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI || defined(MAXMATRIX_DOXYGEN)
   /*! \brief Returns the pin DIN of the chain is connected to; only with bit
    * banging, as SPI has a pin of its own. */
   MAXMATRIX_NODISCARD uint8_t GetDataInPin() const {
@@ -227,7 +229,7 @@ class Matrix {
     return panel_.GetWired().GetChain().GetChipSelectPin();
   }
 
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI || defined(MAXMATRIX_DOXYGEN)
   /*! \brief Returns the pin CLK of the chain is connected to; only with bit
    * banging, as SPI has a pin of its own. */
   MAXMATRIX_NODISCARD uint8_t GetClockPin() const {
@@ -297,7 +299,7 @@ class Matrix {
     return text_.GetFont();
   }
 
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI || defined(MAXMATRIX_DOXYGEN)
   /*!
    * \brief Sets the pin DIN of the chain is connected to; only with bit
    *        banging, as SPI has a pin of its own.
@@ -318,7 +320,7 @@ class Matrix {
     panel_.GetWired().GetChain().SetChipSelectPin(chip_select_pin);
   }
 
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI || defined(MAXMATRIX_DOXYGEN)
   /*!
    * \brief Sets the pin CLK of the chain is connected to; only with bit
    *        banging, as SPI has a pin of its own.
@@ -761,7 +763,7 @@ class MatrixOf : private internal::Buffer<NumberOfModules>, public Matrix {
       : internal::Buffer<NumberOfModules>{},
         Matrix{data_in_pin, chip_select_pin, clock_pin, this->buffer_} {}
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI || defined(MAXMATRIX_DOXYGEN)
   /*!
    * \brief Makes the matrix on the chain on this bus and at this pin CS: for a
    *        board with more than one bus; only with `MAXMATRIX_USE_SPI`.

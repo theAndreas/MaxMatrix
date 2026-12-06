@@ -185,15 +185,15 @@ add_maxmatrix_variant(bitbang)
 # The fuzzer of Command, the one parser of what comes from outside (TS-28), against the library with bit banging: the
 # transfer path makes no difference to the lines. Only with the preset fuzz, which `make fuzz` builds and runs.
 add_fuzzers(DIRECTORY ${PROJECT_SOURCE_DIR}/test/fuzz LIBRARY MaxMatrix-bitbang)
-add_maxmatrix_variant(spi MAXMATRIX_USE_SPI=STD_ON)
+add_maxmatrix_variant(spi MAXMATRIX_USE_SPI=1)
 add_simulator_variant(bitbang)
 add_simulator_variant(spi)
 # With the reports on, once and without the simulators: the tests check every report, and the transfer path makes no
 # difference to them.
-add_maxmatrix_variant(det MAXMATRIX_DEV_ERROR_DETECT=STD_ON)
+add_maxmatrix_variant(det MAXMATRIX_DEV_ERROR_DETECT=1)
 # Bit banging through digitalWrite(), as on every board but the AVR, which the host builds as an AVR otherwise: once and
 # without the simulators, as the frames are the same.
-add_maxmatrix_variant(portable MAXMATRIX_USE_PORT_REGISTERS=STD_OFF)
+add_maxmatrix_variant(portable MAXMATRIX_USE_PORT_REGISTERS=0)
 # The library's own report, which prints on Serial: in a binary of its own, as the tests above define the report
 # themselves to record it, and the default is linked only where nothing else defines it.
 add_executable(MaxMatrixErrorReportTest test/MaxMatrixErrorReportTest.cpp)
@@ -253,7 +253,7 @@ if(MAXMATRIX_AVR_TESTS)
     foreach(Transfer bitbang spi)
         set(TransferFlags)
         if(Transfer STREQUAL "spi")
-            set(TransferFlags --build-property "compiler.cpp.extra_flags=-DMAXMATRIX_USE_SPI=STD_ON")
+            set(TransferFlags --build-property "compiler.cpp.extra_flags=-DMAXMATRIX_USE_SPI=1")
         endif()
         foreach(Run ${AvrRuns})
             string(REPLACE "|" ";" Run "${Run}")

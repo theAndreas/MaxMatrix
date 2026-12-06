@@ -20,11 +20,10 @@
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixConfig.h"
 #include "MaxMatrixError.h"
-#include "MaxMatrixStandardTypes.h"
 #include "Utility/Byte.h"
 #include "Utility/span.h"
 #include "Wired.h"
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 #include "SPI.h"
 #endif
 
@@ -190,7 +189,7 @@ class Panel {
   Panel(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
         ClockPin clock_pin, span<Byte> buffer);
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
   /*!
    * \brief Makes the panel of the chain on this bus and at this pin CS, of
    *        modules ModuleType::kDr0Cr0Rr1 in matrix orientation 0.

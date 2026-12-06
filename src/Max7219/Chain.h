@@ -18,10 +18,9 @@
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixConfig.h"
 #include "MaxMatrixError.h"
-#include "MaxMatrixStandardTypes.h"
 #include "Utility/Byte.h"
 #include "Utility/span.h"
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 #include "SPI.h"
 #include "Utility/reference_wrapper.h"
 #endif
@@ -193,7 +192,7 @@ namespace internal {
  */
 class Chain {
  public:
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
   /*!
    * \brief Makes the chain on this bus and at this pin CS; nothing is sent
    *        until an Init() succeeds.
@@ -220,7 +219,7 @@ class Chain {
   Chain(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
         ClockPin clock_pin);
 
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI
   /*! \brief Returns the pin DIN of the chain is connected to. */
   MAXMATRIX_NODISCARD uint8_t GetDataInPin() const { return data_in_pin_; }
 #endif
@@ -230,7 +229,7 @@ class Chain {
     return chip_select_pin_;
   }
 
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI
   /*! \brief Returns the pin CLK of the chain is connected to. */
   MAXMATRIX_NODISCARD uint8_t GetClockPin() const { return clock_pin_; }
 
@@ -253,7 +252,7 @@ class Chain {
     chip_select_pin_ = chip_select_pin;
   }
 
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI
   /*!
    * \brief Sets the pin CLK of the chain is connected to.
    *
@@ -306,7 +305,7 @@ class Chain {
                          uint_fast8_t column);
 
  private:
-#if (MAXMATRIX_USE_PORT_REGISTERS == STD_ON)
+#if MAXMATRIX_USE_PORT_REGISTERS
   /* a pin's port and its bit there, as one, so that the two cannot be mixed up
    * between pins or swapped in a call (FN-16) */
   struct OutputPin {
@@ -331,7 +330,7 @@ class Chain {
   void StartTransmission();
   void StopTransmission();
   void Transfer(max7219::Register address, uint8_t value);
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI
   void ShiftOut(uint8_t value);
 #endif
   static OutputPin LookUpOutputPin(uint8_t pin);
@@ -343,7 +342,7 @@ class Chain {
   // frame would write the core's NOT_A_PORT, address 0, or with SPI wait for
   // ever for a byte before SPI.begin(). A bit of its own would cost a byte of
   // RAM.
-#if (MAXMATRIX_USE_PORT_REGISTERS == STD_ON)
+#if MAXMATRIX_USE_PORT_REGISTERS
   MAXMATRIX_NODISCARD bool IsSetUp() const { return chip_select_.mask != 0u; }
 #else
   MAXMATRIX_NODISCARD bool IsSetUp() const {
@@ -352,7 +351,7 @@ class Chain {
 #endif
 
   uint8_t chip_select_pin_;
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
   reference_wrapper<SPIClass> spi_;
 #else
   uint8_t data_in_pin_;
@@ -366,12 +365,12 @@ class Chain {
    * statement expression, which decltype() cannot take outside a function, so
    * it is read where it is written. Data in and clock only bit bang.
    */
-#if (MAXMATRIX_USE_PORT_REGISTERS == STD_ON)
+#if MAXMATRIX_USE_PORT_REGISTERS
   OutputPin chip_select_{};
 #else
   OutputPin chip_select_{kNoPin};
 #endif
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI
   OutputPin data_in_{};
   OutputPin clock_{};
 #endif

@@ -14,7 +14,7 @@
 #include "Max7219.h"
 #include "MaxMatrixTestSupport.h"
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 #include "SPI.h"
 #endif
 
@@ -75,14 +75,13 @@ TEST_F(ChainTest, InterruptsThatWereOffStayOff) {
 TEST_F(ChainTest, PinsGoThroughPortRegistersWhenTheyAreConfigured) {
   Transfer();
 
-  EXPECT_EQ(mock::port_register_writes > 0,
-            MAXMATRIX_USE_PORT_REGISTERS == STD_ON);
+  EXPECT_EQ(mock::port_register_writes > 0, MAXMATRIX_USE_PORT_REGISTERS == 1);
 }
 
 TEST_F(ChainTest, TransfersGoThroughSpiWhenItIsConfigured) {
   Transfer();
 
-  EXPECT_EQ(mock::UsesSpi(), MAXMATRIX_USE_SPI == STD_ON);
+  EXPECT_EQ(mock::UsesSpi(), MAXMATRIX_USE_SPI == 1);
 }
 
 /* the three pins of a chain, one of them at the edge of the board's */
@@ -119,7 +118,7 @@ class PinBeyondTheBoardTest : public PinTest {
 INSTANTIATE_TEST_SUITE_P(
     EachPin, PinBeyondTheBoardTest,
     ::testing::Values(
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI
         PinCase{"DataIn", kBeyondPin, kChipSelectPin, kClockPin},
         PinCase{"Clock", kDataInPin, kChipSelectPin, kBeyondPin},
 #endif
@@ -165,7 +164,7 @@ class LastPinTest : public PinTest {
 INSTANTIATE_TEST_SUITE_P(
     EachPin, LastPinTest,
     ::testing::Values(
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI
         PinCase{"DataIn", kLastPin, kChipSelectPin, kClockPin},
         PinCase{"Clock", kDataInPin, kChipSelectPin, kLastPin},
 #endif
@@ -235,7 +234,7 @@ TEST_F(ChainTest, NothingIsSentBeforeInitSucceeded) {
   EXPECT_EQ(mock::frames, 0);
 }
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 /* the pin constructor takes data in and clock only so that a sketch builds
  * with bit banging and with SPI alike; with SPI they are the bus's */
 TEST_F(ChainTest, DataInAndClockBeyondTheBoardAreLeftToTheBus) {

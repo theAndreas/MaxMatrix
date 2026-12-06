@@ -15,16 +15,15 @@
 #include "Chain.h"
 
 #include <stdint.h>
-#if (MAXMATRIX_USE_PORT_REGISTERS == STD_ON)
+#if MAXMATRIX_USE_PORT_REGISTERS
 #include <util/atomic.h>
 #endif
 
 #include "MaxMatrixConfig.h"
 #include "MaxMatrixError.h"
-#include "MaxMatrixStandardTypes.h"
 #include "Utility/Byte.h"
 #include "Utility/span.h"
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 #include "SPI.h"
 #endif
 #include "Utility/Bit.h"
@@ -39,14 +38,14 @@ namespace {
 // write goes to whatever address they make.
 constexpr bool IsBoardPin(uint8_t pin) { return pin < NUM_DIGITAL_PINS; }
 
-#if (MAXMATRIX_USE_SPI == STD_OFF)
+#if !MAXMATRIX_USE_SPI
 /* the MAX7219 takes a byte most significant bit first */
 constexpr uint8_t kFirstBit{0x80};
 #endif
 
 }  // namespace
 
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
 Chain::Chain(SPIClass& spi, ChipSelectPin chip_select_pin)
     : chip_select_pin_{chip_select_pin.number}, spi_{spi} {}
 
@@ -74,7 +73,7 @@ Status Chain::Init(uint_fast8_t number_of_modules) {
   OutputPin const chip_select{LookUpOutputPin(chip_select_pin_)};
   chip_select_ = chip_select;
   WritePin(chip_select, true);
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
   // the sketch's bus; its members are static on the AVR alone
   // NOLINTNEXTLINE(readability-static-accessed-through-instance)
   spi_.get().begin();
@@ -140,7 +139,7 @@ void Chain::WriteRegisterEach(max7219::Register address,
 // changes the chain this object stands for, see Chain.h.
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void Chain::StartTransmission() {
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
   // the sketch's bus; its members are static on the AVR alone
   // NOLINTNEXTLINE(readability-static-accessed-through-instance)
   spi_.get().beginTransaction(
@@ -158,7 +157,7 @@ void Chain::StartTransmission() {
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void Chain::StopTransmission() {
   WritePin(chip_select_, true);
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
   // the sketch's bus; its members are static on the AVR alone
   // NOLINTNEXTLINE(readability-static-accessed-through-instance)
   spi_.get().endTransaction();
@@ -170,7 +169,7 @@ void Chain::StopTransmission() {
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void Chain::Transfer(max7219::Register address, uint8_t value) {
   auto const address_byte{static_cast<uint8_t>(address)};
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
   // the sketch's bus; its members are static on the AVR alone
   // NOLINTNEXTLINE(readability-static-accessed-through-instance)
   spi_.get().transfer(address_byte);
@@ -183,8 +182,8 @@ void Chain::Transfer(max7219::Register address, uint8_t value) {
 #endif
 }
 
-#if (MAXMATRIX_USE_SPI == STD_OFF)
-#if (MAXMATRIX_USE_PORT_REGISTERS == STD_ON)
+#if !MAXMATRIX_USE_SPI
+#if MAXMATRIX_USE_PORT_REGISTERS
 /*
  * Bit bangs `value`, most significant bit first: data in, then a rising clock,
  * on which the MAX7219 takes the bit, and the clock low again. The interrupts
@@ -239,7 +238,7 @@ void Chain::ShiftOut(uint8_t value) {
 #endif
 #endif
 
-#if (MAXMATRIX_USE_PORT_REGISTERS == STD_ON)
+#if MAXMATRIX_USE_PORT_REGISTERS
 // Looks up the port of `pin` and its bit there, as digitalWrite() does on every
 // call.
 Chain::OutputPin Chain::LookUpOutputPin(uint8_t pin) {
@@ -274,7 +273,7 @@ void Chain::WritePin(OutputPin pin, bool high) {
 // With SPI chip select alone: the bus drives data in and clock at pins of its
 // own, which a sketch on another bus does not name.
 bool Chain::HasBoardPins() const {
-#if (MAXMATRIX_USE_SPI == STD_ON)
+#if MAXMATRIX_USE_SPI
   return IsBoardPin(chip_select_pin_);
 #else
   bool const data_in_on_board{IsBoardPin(data_in_pin_)};

@@ -143,7 +143,7 @@ reason.
   - `MaxMatrixError.h` / `.cpp` — `Error`, and `Status` / `Result<T>`,
     what a function that can fail returns, with `GetErrorText()`; `MaxMatrixErrorReport.cpp`, the
     report of `MAXMATRIX_DEV_ERROR_DETECT`, in a file of its own (see "Return values").
-  - `MaxMatrixStandardTypes.h` — `STD_ON`/`STD_OFF` and `internal::kNullCharacter`.
+  - `MaxMatrixStandardTypes.h` — `internal::kNullCharacter`, the end of a text.
   - `MaxMatrixAttributes.h` — `MAXMATRIX_NODISCARD` and `Discard()` of FN-10, which the host
     code uses as well.
   - `Utility/` — what neither the core nor a library gives (M-3): `Byte`, a byte of raw data
@@ -512,15 +512,20 @@ uses lies in an anonymous namespace there. The host code, which has no namespace
 same, but a constant of a header carries its module's name, as a class does:
 `kSimulatorWebSocketOpcodeText`. A macro is left for what a sketch or the build sets
 with `-D` and what `#if` reads: the configuration parameters; and in the host code for what is
-no constant expression, a `wxColour`. Configuration switches are
-`STD_ON`/`STD_OFF` and are tested as `#if(MAXMATRIX_USE_SPI == STD_ON)`. The registers of the
+no constant expression, a `wxColour`. A configuration switch is `1` or `0` and is tested by its
+value, `#if MAXMATRIX_USE_SPI` or `#if !MAXMATRIX_USE_SPI`, as T-27 asks: no pair of names for
+the two values, which `#if` reads as `0` where they are not defined, and no `#ifdef` (OIL 48).
+`MaxMatrixConfig.h` refuses any other value, a `STD_ON` of before among them, with a
+`static_assert`, and `-Wundef` reports a switch `#if` reads without the header. The facade's
+blocks of one transfer path add `|| defined(MAXMATRIX_DOXYGEN)`, which `Doxyfile.project` defines
+and no build does, so that the reference shows both paths. The registers of the
 MAX7219 are the `enum class max7219::Register`, so that a value cannot take the place of an
 address (FN-16), and their values get a named constant in `max7219` rather than a literal, as
 `Matrix::RegisterWrite()` takes them:
 `RegisterWrite(max7219::Register::kIntensity, max7219::kIntensityMaxValue)`.
 
 Every configuration parameter is wrapped in `#ifndef`, because that is how the tests build the
-SPI variant (`-DMAXMATRIX_USE_SPI=STD_ON`). A new parameter gets the same guard.
+SPI variant (`-DMAXMATRIX_USE_SPI=1`). A new parameter gets the same guard.
 
 #### Return values
 

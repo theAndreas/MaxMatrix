@@ -20,7 +20,6 @@
 // The default of MAXMATRIX_DEV_ERROR_DETECT; a build that sets it with -D uses
 // nothing else of the header, as the variant det does.
 #include "MaxMatrixConfig.h"  // IWYU pragma: keep
-#include "MaxMatrixStandardTypes.h"
 
 namespace max_matrix {
 
@@ -28,7 +27,7 @@ namespace max_matrix {
  * \brief Passes on what `Call` returns, after reporting its error, if it has
  *        one, under `Api`.
  *
- * With `MAXMATRIX_DEV_ERROR_DETECT` at `STD_OFF` it is the bare call: no
+ * With `MAXMATRIX_DEV_ERROR_DETECT` at `0` it is the bare call: no
  * report, no name in flash, no `Serial`.
  *
  * \param Api The name of the facade function, as a string literal.
@@ -36,7 +35,7 @@ namespace max_matrix {
  *
  * \see ReportError()
  */
-#if (MAXMATRIX_DEV_ERROR_DETECT == STD_ON)
+#if MAXMATRIX_DEV_ERROR_DETECT
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage): T-6, F() needs a literal
 #define MAXMATRIX_REPORT_ERROR(Api, Call) \
   ::max_matrix::internal::ReportIfError(F(Api), Call)
@@ -213,11 +212,11 @@ class Result {
   Error error_;
 };
 
-#if (MAXMATRIX_DEV_ERROR_DETECT == STD_ON)
+#if MAXMATRIX_DEV_ERROR_DETECT
 /*!
  * \brief Takes the report of a function of MaxMatrix that failed.
  *
- * With `MAXMATRIX_DEV_ERROR_DETECT` at `STD_ON`, as the DET of AUTOSAR Classic,
+ * With `MAXMATRIX_DEV_ERROR_DETECT` at `1`, as the DET of AUTOSAR Classic,
  * every function of MaxMatrix that fails reports its name and the error here,
  * so that a sketch which checks no return value still learns where it went
  * wrong. The default prints with PrintError() on `Serial`. It is weak:
