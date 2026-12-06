@@ -83,33 +83,6 @@ platformio_run() {
     "${PIO[@]}" run -d "${ROOT_DIR}/${PIO_DIR}" -e "${PIO_ENV}" "$@" 2>&1
 }
 
-# Prints the warnings of the output given that lie in a file of the project's own: one whose path,
-# relative to PIO_DIR as pio prints it, lies in the repository and in no hidden folder of it, as
-# .pio/, where PlatformIO keeps the libraries it fetches. The framework's lie outside it.
-platformio_own_warnings() {
-  local line
-  local path
-  local inside
-  while IFS= read -r line; do
-    if [[ ! "${line}" =~ ^([^:[:space:]]+):[0-9]+:([0-9]+:)?\ warning: ]]; then
-      continue
-    fi
-    path="${BASH_REMATCH[1]}"
-    if [[ "${path}" != /* ]]; then
-      path="${ROOT_DIR}/${PIO_DIR}/${path}"
-    fi
-    path="$(realpath -m "${path}")"
-    if [[ "${path}" != "${ROOT_DIR}"/* ]]; then
-      continue
-    fi
-    inside="/${path#"${ROOT_DIR}"/}"
-    if [[ "${inside}" == */.* ]]; then
-      continue
-    fi
-    echo "${line}"
-  done <<< "$1"
-}
-
 # Builds a program of a variant, failing on an error and on a warning in the project's own files,
 # and keeps what pio printed beside it, which platformio_sizes() reads.
 # Arguments:
@@ -135,7 +108,9 @@ build_program() {
   fi
   echo "${output}" > "${dir}/build.log"
   local own
-  own="$(platformio_own_warnings "${output}")"
+  # Only a warning with its file, as before: a line of pio itself or of the linker is none of
+  # the project's files.
+  own="$(own_warnings "${output}" "${ROOT_DIR}/${PIO_DIR}" 0)"
   if [[ -n "${own}" ]]; then
     err "${label}: the build warns in the project's own files:"
     err "${own}"

@@ -56,5 +56,5 @@ void loop() {
   /* the column that falls out at the left comes back, for a sketch that passes
    * it on */
   matrix.ShiftLeft(max_matrix::Byte{pgm_read_byte(&kBeat[next_column])});
-  next_column = static_cast<uint8_t>((next_column + 1) % kBeat.size());
+  next_column = static_cast<uint8_t>((next_column + 1u) % kBeat.size());
 }

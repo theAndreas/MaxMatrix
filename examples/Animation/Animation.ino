@@ -67,7 +67,7 @@ void loop() {
       ((ball_y + step_y) >= max_matrix::kRowNumberOfModule)) {
     step_y = static_cast<int8_t>(-step_y);
   }
-  ball_x += step_x;
-  ball_y += step_y;
+  ball_x = static_cast<int16_t>(ball_x + step_x);
+  ball_y = static_cast<int16_t>(ball_y + step_y);
   matrix.SetDot(Point{X{ball_x}, Y{ball_y}}, true);
 }

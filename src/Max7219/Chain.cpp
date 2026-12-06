@@ -122,14 +122,17 @@ void Chain::WriteRegisterEach(max7219::Register address,
     return;
   }
   // A byte on the Uno, as the buffer of at most kMaxNumberOfModules modules
-  // is: the index then steps on in 8 bits, where it would compute a size_t
-  // in 16.
+  // is: the index then steps on in 8 bits, where it would compute a size_t in
+  // 16. A while, as its step is cast back (T-2, T-26): avr-gcc takes a += of a
+  // byte for an int. Counted by the module and worked out instead, the index
+  // cost every example 22 bytes of flash on the Uno.
   auto const columns{static_cast<uint_fast8_t>(buffer.size())};
+  uint_fast8_t index{column};
 
   StartTransmission();
-  for (uint_fast8_t index{column}; index < columns;
-       index += kColumnNumberOfModule) {
+  while (index < columns) {
     Transfer(address, buffer[index].ToInteger());
+    index = static_cast<uint_fast8_t>(index + kColumnNumberOfModule);
   }
   StopTransmission();
 }

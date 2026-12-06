@@ -58,6 +58,18 @@ constexpr int_fast16_t GetGreater(int_fast16_t first, int_fast16_t second) {
   return (first > second) ? first : second;
 }
 
+// A column or row and an offset from it, as the column or row they make: a sum
+// of bytes is an int, which is cast back where it is handed on as one (T-2).
+constexpr uint_fast8_t AddOffset(uint_fast8_t position, uint_fast8_t offset) {
+  return static_cast<uint_fast8_t>(position + offset);
+}
+
+// The panel's column of a module's column 0. A byte, as the chain holds at
+// most kMaxNumberOfModules: cast back, as a product of bytes is an int.
+uint_fast8_t GetFirstColumn(Module module) {
+  return static_cast<uint_fast8_t>(module.number * kColumnNumberOfModule);
+}
+
 }  // namespace
 
 Panel::Panel(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
@@ -80,8 +92,7 @@ Result<Byte> Panel::GetColumn(X x) const {
 
 Result<Byte> Panel::GetColumn(Module module, uint_fast8_t column) const {
   if (HasModuleColumn(module, column)) {
-    return GetColumn(X{static_cast<int16_t>(
-        (module.number * kColumnNumberOfModule) + column)});
+    return GetColumn(X{static_cast<int16_t>(GetFirstColumn(module) + column)});
   }
   return Error::kOutOfRange;
 }
@@ -103,8 +114,7 @@ Status Panel::GetRow(Y y, span<Byte> values) const {
 
 Result<Byte> Panel::GetRow(Module module, uint_fast8_t row) const {
   if (HasModuleRow(module, row)) {
-    return ReverseByte(
-        GetLine(module.number * kColumnNumberOfModule, row, false));
+    return ReverseByte(GetLine(GetFirstColumn(module), row, false));
   }
   return Error::kOutOfRange;
 }
@@ -133,9 +143,7 @@ void Panel::SetColumn(Module module, uint_fast8_t column, Byte value) {
   // The column is checked against the module, not the panel, or column 8 of
   // module 0 would be drawn on module 1.
   if (HasModuleColumn(module, column)) {
-    SetColumn(X{static_cast<int16_t>((module.number * kColumnNumberOfModule) +
-                                     column)},
-              value);
+    SetColumn(X{static_cast<int16_t>(GetFirstColumn(module) + column)}, value);
   }
 }
 
@@ -156,8 +164,7 @@ void Panel::SetRow(Y y, span<Byte const> values) {
 
 void Panel::SetRow(Module module, uint_fast8_t row, Byte value) {
   if (HasModuleRow(module, row)) {
-    SetLine(module.number * kColumnNumberOfModule, row, false,
-            ReverseByte(value));
+    SetLine(GetFirstColumn(module), row, false, ReverseByte(value));
   }
 }
 
@@ -343,7 +350,8 @@ Byte Panel::ShiftLeft(Byte shifted_in) {
   Byte const shifted_out{GetLine(0, 0, true)};
 
   for (uint_fast8_t panel_column{0}; panel_column < last; panel_column++) {
-    SetLine(panel_column, 0, true, GetLine(panel_column + 1, 0, true));
+    SetLine(panel_column, 0, true,
+            GetLine(AddOffset(panel_column, 1), 0, true));
   }
   SetLine(last, 0, true, shifted_in);
   return shifted_out;
@@ -359,7 +367,8 @@ Byte Panel::ShiftRight(Byte shifted_in) {
   Byte const shifted_out{GetLine(last, 0, true)};
 
   for (uint_fast8_t panel_column{last}; panel_column > 0; panel_column--) {
-    SetLine(panel_column, 0, true, GetLine(panel_column - 1, 0, true));
+    auto const before{static_cast<uint_fast8_t>(panel_column - 1)};
+    SetLine(panel_column, 0, true, GetLine(before, 0, true));
   }
   SetLine(0, 0, true, shifted_in);
   return shifted_out;
@@ -397,7 +406,8 @@ Byte Panel::ReverseByte(Byte input) {
 Panel::BufferDot Panel::ConvertDotToBuffer(uint_fast8_t column,
                                            uint_fast8_t row) const {
   if (matrix_orientation_ == MatrixOrientation::k180) {
-    column = static_cast<uint_fast8_t>(GetNumberOfColumns() - 1 - column);
+    column = static_cast<uint_fast8_t>(GetNumberOfColumns() - 1 -
+                                       static_cast<int_fast16_t>(column));
     row = static_cast<uint_fast8_t>(kRowNumberOfModule - 1 - row);
   }
 
@@ -432,8 +442,9 @@ Byte Panel::GetLine(uint_fast8_t column, uint_fast8_t row,
   Byte value{};
 
   for (uint_fast8_t dot{0}; dot < kDotsPerLine; dot++) {
-    BufferDot const buffer_dot{ConvertDotToBuffer(
-        vertical ? column : (column + dot), vertical ? (row + dot) : row)};
+    BufferDot const buffer_dot{
+        ConvertDotToBuffer(vertical ? column : AddOffset(column, dot),
+                           vertical ? AddOffset(row, dot) : row)};
     value =
         WriteBit(value, static_cast<uint8_t>(dot),
                  ReadBit(wired_.GetColumn(buffer_dot.column), buffer_dot.bit));
@@ -449,8 +460,9 @@ Byte Panel::GetLine(uint_fast8_t column, uint_fast8_t row,
 void Panel::SetLine(uint_fast8_t column, uint_fast8_t row, bool vertical,
                     Byte value) {
   for (uint_fast8_t dot{0}; dot < kDotsPerLine; dot++) {
-    BufferDot const buffer_dot{ConvertDotToBuffer(
-        vertical ? column : (column + dot), vertical ? (row + dot) : row)};
+    BufferDot const buffer_dot{
+        ConvertDotToBuffer(vertical ? column : AddOffset(column, dot),
+                           vertical ? AddOffset(row, dot) : row)};
     wired_.StoreBit(buffer_dot.column, buffer_dot.bit,
                     ReadBit(value, static_cast<uint8_t>(dot)));
   }
@@ -493,11 +505,10 @@ void Panel::ChangeMapping(MatrixOrientation matrix_orientation,
   auto const pairs{static_cast<uint_fast8_t>((modules + 1) / 2)};
 
   for (uint_fast8_t left{0}; left < pairs; left++) {
-    auto const right{static_cast<uint_fast8_t>(modules - 1 - left)};
     auto const left_column{
         static_cast<uint_fast8_t>(left * kColumnNumberOfModule)};
-    auto const right_column{
-        static_cast<uint_fast8_t>(right * kColumnNumberOfModule)};
+    auto const right_column{static_cast<uint_fast8_t>((modules - 1 - left) *
+                                                      kColumnNumberOfModule)};
     /*
      * T-17: the columns are kept as numbers, not as Byte: avr-gcc 7.3 walks an
      * array of a class by a 16-bit index rather than a pointer, 80 bytes of
@@ -511,16 +522,17 @@ void Panel::ChangeMapping(MatrixOrientation matrix_orientation,
     matrix_orientation_ = old_matrix_orientation;
     module_type_ = old_module_type;
     for (uint_fast8_t column{0}; column < kColumnNumberOfModule; column++) {
-      pair[column] = GetLine(left_column + column, 0, true).ToInteger();
-      pair[kColumnNumberOfModule + column] =
-          GetLine(right_column + column, 0, true).ToInteger();
+      pair[column] =
+          GetLine(AddOffset(left_column, column), 0, true).ToInteger();
+      pair[column + size_t{kColumnNumberOfModule}] =
+          GetLine(AddOffset(right_column, column), 0, true).ToInteger();
     }
     matrix_orientation_ = matrix_orientation;
     module_type_ = module_type;
     for (uint_fast8_t column{0}; column < kColumnNumberOfModule; column++) {
-      SetLine(left_column + column, 0, true, Byte{pair[column]});
-      SetLine(right_column + column, 0, true,
-              Byte{pair[kColumnNumberOfModule + column]});
+      SetLine(AddOffset(left_column, column), 0, true, Byte{pair[column]});
+      SetLine(AddOffset(right_column, column), 0, true,
+              Byte{pair[column + size_t{kColumnNumberOfModule}]});
     }
   }
 }

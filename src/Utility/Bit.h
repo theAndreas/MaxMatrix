@@ -214,7 +214,9 @@ class Bit {
    */
   template <typename Target>
   static void ClearBits(Target& target, Integer mask) {
-    target &= Invert(mask);
+    // Named first: avr-gcc takes the call for an int that &= narrows back.
+    Integer const kept{Invert(mask)};
+    target &= kept;
   }
 
  private:

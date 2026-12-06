@@ -49,10 +49,18 @@ avr_gcc_bin_dir() {
   sed -n 's/^compiler\.path=//p' <<< "${properties}"
 }
 
+# The warnings the host build has (cmake/checks.cmake) beyond the -Wall -Wextra of --warnings all.
+# On the board they find what the host's compiler lets pass: avr-gcc 7.3 reports a sum or a
+# product of two uint8_t handed back as a uint8_t, which GCC 15 and clang let pass, and on a
+# 32-bit board, where uint_fast8_t is 32 bits wide, the cast back to the exact width that
+# CodingStyle T-1 asks for. First, so that a variant's own flags can turn one of them off again.
+readonly BOARD_WARNINGS="-Wconversion -Wsign-conversion -Wshadow"
+
 # Compiles an example in a variant into <target build dir>/<variant>/<example> and prints what
-# arduino-cli prints. The flags of the variant go into compiler.cpp.extra_flags, which reaches
-# every C++ file of the build, the core's as well. Its callers test its status, which turns off
-# set -e within it, so it returns on a failure itself.
+# arduino-cli prints. BOARD_WARNINGS and the flags of the variant go into
+# compiler.cpp.extra_flags, which reaches every C++ file of the build, the core's and its
+# libraries' as well, but no C file. Its callers test its status, which turns off set -e within it, so it returns
+# on a failure itself.
 # Arguments:
 #   variant: one of VARIANTS
 #   example: the name of a folder in examples/
@@ -68,9 +76,7 @@ compile_example() {
   local flags
   flags="$(variant_flags "${variant}")" || return
   flags="${flags//$'\n'/ }"
-  if [[ -n "${flags}" ]]; then
-    args+=(--build-property "compiler.cpp.extra_flags=${flags}")
-  fi
+  args+=(--build-property "compiler.cpp.extra_flags=${BOARD_WARNINGS}${flags:+ ${flags}}")
   arduino-cli compile "${args[@]}" "${ROOT_DIR}/examples/${example}" 2>&1
 }
 
@@ -87,8 +93,12 @@ arduino_cli_log() {
 }
 
 # Compiles every example in a variant, or the one named, and fails where one does not compile
-# or warns outside the board's core: cores/arduino/ of Arduino's own, or another of a third
-# party's, as cores/xmega/ of XMegaForArduino's.
+# or warns in a file of the project's own, as own_warnings() of common.sh reads it: not in the
+# board's core, cores/arduino/ of Arduino's own or another of a third party's, as cores/xmega/ of
+# XMegaForArduino's, nor in a library outside the repository, one that comes with the core, as
+# SPI, or one installed beside it, which BOARD_WARNINGS reach as well. A warning with no file, as
+# cc1plus gives of an option of a variant, fails it too, as it did before the warnings were read
+# by their file.
 # Arguments:
 #   variant: one of VARIANTS
 #   example: optional, the name of a folder in examples/
@@ -118,7 +128,7 @@ arduino_cli_build() {
       continue
     fi
     echo "${output}" > "${log}"
-    warnings="$(grep 'warning:' <<< "${output}" | grep -Ev '/cores/[^/]+/' || true)"
+    warnings="$(own_warnings "${output}" "${ROOT_DIR}" 1)"
     if [[ -n "${warnings}" ]]; then
       err "${example} (${label}) warns:"
       err "${warnings}"
