@@ -740,9 +740,9 @@ runs it, but against the model, not against a MAX7219 and its timing on a real w
 to the transfer code (chip select, SPI, bit banging) is untested until it has run on a matrix,
 and the pull request says so; `docu/HardwareCheck.md` lists what to run there.
 
-
 ### Delivering a change
 
+What the pull request body has to carry is what the commits already argue: what moved, why
 that way rather than the obvious alternative, and what was measured. A body that repeats the
 diff is worth nothing to a reviewer; the numbers — flash and RAM of the examples on the Uno,
 which examples were compiled, whether it ran on hardware — are the part nobody can
