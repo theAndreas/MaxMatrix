@@ -210,8 +210,8 @@ Status Command::ExecuteDot(Matrix& matrix, uint_fast8_t value) {
   line_[row_separator] = internal::kNullCharacter;
   line_[lit_separator] = internal::kNullCharacter;
   auto const lit_text{static_cast<uint_fast8_t>(lit_separator + 1)};
-  Result<uint16_t> const column{
-      ConvertToNumber(value, matrix.GetNumberOfColumns() - 1)};
+  Result<uint16_t> const column{ConvertToNumber(
+      value, static_cast<uint_fast16_t>(matrix.GetNumberOfColumns() - 1))};
   Result<uint16_t> const row{ConvertToNumber(row_text, kRowNumberOfModule - 1)};
   Result<uint16_t> const lit{ConvertToNumber(lit_text, 1)};
   if (!column.IsOk()) {

@@ -52,8 +52,10 @@ void DrawShape() {
       matrix.DrawCircle(Point{centre_x, Y{3}}, radius, true);
     }
   } else {
-    for (int16_t x{0}; x < matrix.GetNumberOfColumns(); x += 8) {
-      matrix.DrawBitmap(Point{X{x}, Y{1}}, kHeart);
+    for (uint8_t module{0}; module < matrix.GetNumberOfModules(); module++) {
+      X const left{
+          static_cast<int16_t>(module * max_matrix::kColumnNumberOfModule)};
+      matrix.DrawBitmap(Point{left, Y{1}}, kHeart);
     }
   }
 }
