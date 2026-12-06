@@ -34,8 +34,8 @@ constexpr Byte kAllColumnsChanged{0xFF};
 
 // The digit register that drives a column of every module: the MAX7219 numbers
 // its digits from the register after the no-op.
-max7219::Register GetDigitRegister(uint8_t column) {
-  auto const digit0{static_cast<uint8_t>(max7219::Register::kDigit0)};
+max7219::Register GetDigitRegister(uint_fast8_t column) {
+  auto const digit0{static_cast<uint_fast8_t>(max7219::Register::kDigit0)};
   return static_cast<max7219::Register>(digit0 + column);
 }
 
@@ -72,7 +72,7 @@ bool Wired::HoldsAChain() const {
   return whole_modules && in_range;
 }
 
-void Wired::StoreBit(uint8_t column, uint8_t bit, bool value) {
+void Wired::StoreBit(uint_fast8_t column, uint8_t bit, bool value) {
   Byte const column_value{WriteBit(matrix_buffer_[column], bit, value)};
 
   if (column_value != matrix_buffer_[column]) {
@@ -91,8 +91,8 @@ void Wired::Clear() {
 // The values of a column go out straight from the buffer rather than through an
 // array of one per module, which would need its length at compile time.
 void Wired::Send() {
-  for (uint8_t column{0}; column < kColumnNumberOfModule; column++) {
-    if (ReadBit(changed_columns_, column)) {
+  for (uint_fast8_t column{0}; column < kColumnNumberOfModule; column++) {
+    if (ReadBit(changed_columns_, static_cast<uint8_t>(column))) {
       chain_.WriteRegisterEach(GetDigitRegister(column), matrix_buffer_,
                                column);
     }

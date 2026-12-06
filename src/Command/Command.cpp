@@ -106,12 +106,12 @@ Result<CommandState> Command::Feed(Matrix& matrix, Interval& shift_interval,
 // with the end of the name, and passes it on by name.
 Result<CommandState> Command::Execute(Matrix& matrix, Interval& shift_interval,
                                       Print& answer) {
-  uint8_t const separator{Find(0, kValueSeparator)};
+  uint_fast8_t const separator{Find(0, kValueSeparator)};
 
   if (line_[separator] != internal::kNullCharacter) {
     line_[separator] = internal::kNullCharacter;
-    Status const status{ExecuteWithValue(matrix, shift_interval,
-                                         static_cast<uint8_t>(separator + 1))};
+    Status const status{ExecuteWithValue(
+        matrix, shift_interval, static_cast<uint_fast8_t>(separator + 1))};
     if (!status.IsOk()) {
       return status.GetError();
     }
@@ -134,14 +134,14 @@ Result<CommandState> Command::Execute(Matrix& matrix, Interval& shift_interval,
 // FN-16: private; its callers pass a position in the line and a named
 // separator
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
-uint8_t Command::Find(uint8_t from, char c) const {
-  uint8_t position{from};
+uint8_t Command::Find(uint_fast8_t from, char c) const {
+  uint_fast8_t position{from};
 
   while ((line_[position] != internal::kNullCharacter) &&
          (line_[position] != c)) {
     position++;
   }
-  return position;
+  return static_cast<uint8_t>(position);
 }
 
 // Whether the line, or its name once Execute() has ended it at its '=', is
@@ -155,7 +155,7 @@ bool Command::IsName(char const* name) const {
 
 // Passes a command NAME=VALUE on by its name, which ends where `value` starts.
 Status Command::ExecuteWithValue(Matrix& matrix, Interval& shift_interval,
-                                 uint8_t value) {
+                                 uint_fast8_t value) {
   if (IsName(PSTR("text"))) {
     return ExecuteText(matrix, value);
   }
@@ -170,7 +170,7 @@ Status Command::ExecuteWithValue(Matrix& matrix, Interval& shift_interval,
 
 // textShift=TEXT copies the text out of the line buffer first: the shift reads
 // it for as long as it runs, and the next line would overwrite it there.
-Status Command::ExecuteTextShift(Matrix& matrix, uint8_t value) {
+Status Command::ExecuteTextShift(Matrix& matrix, uint_fast8_t value) {
   if (line_[value] == internal::kNullCharacter) {
     return Error::kNoText;
   }
@@ -183,7 +183,7 @@ Status Command::ExecuteTextShift(Matrix& matrix, uint8_t value) {
 
 // text=TEXT clears the matrix first and sends clear and text as one picture; an
 // empty text only clears it.
-Status Command::ExecuteText(Matrix& matrix, uint8_t value) const {
+Status Command::ExecuteText(Matrix& matrix, uint_fast8_t value) const {
   Batch const batch{matrix};
 
   matrix.Clear();
@@ -196,19 +196,19 @@ Status Command::ExecuteText(Matrix& matrix, uint8_t value) const {
  * the panel here, because SetDot() leaves a dot off the panel out without a
  * word, and whoever typed the line should learn that it did nothing.
  */
-Status Command::ExecuteDot(Matrix& matrix, uint8_t value) {
-  uint8_t const row_separator{Find(value, kListSeparator)};
+Status Command::ExecuteDot(Matrix& matrix, uint_fast8_t value) {
+  uint_fast8_t const row_separator{Find(value, kListSeparator)};
   if (line_[row_separator] == internal::kNullCharacter) {
     return Error::kNotANumber;
   }
-  auto const row_text{static_cast<uint8_t>(row_separator + 1)};
-  uint8_t const lit_separator{Find(row_text, kListSeparator)};
+  auto const row_text{static_cast<uint_fast8_t>(row_separator + 1)};
+  uint_fast8_t const lit_separator{Find(row_text, kListSeparator)};
   if (line_[lit_separator] == internal::kNullCharacter) {
     return Error::kNotANumber;
   }
   line_[row_separator] = internal::kNullCharacter;
   line_[lit_separator] = internal::kNullCharacter;
-  auto const lit_text{static_cast<uint8_t>(lit_separator + 1)};
+  auto const lit_text{static_cast<uint_fast8_t>(lit_separator + 1)};
   Result<uint16_t> const column{
       ConvertToNumber(value, matrix.GetNumberOfColumns() - 1)};
   Result<uint16_t> const row{ConvertToNumber(row_text, kRowNumberOfModule - 1)};
@@ -232,7 +232,7 @@ Status Command::ExecuteDot(Matrix& matrix, uint8_t value) {
 // The commands that set a number: intensity=0..15, speed=MILLISECONDS and
 // space=COLUMNS.
 Status Command::ExecuteSetting(Matrix& matrix, Interval& shift_interval,
-                               uint8_t value) const {
+                               uint_fast8_t value) const {
   Status status{Error::kOk};
 
   if (IsName(PSTR("intensity"))) {
@@ -291,14 +291,14 @@ void Command::AnswerPicture(Matrix const& matrix, Print& answer) {
 // FN-16: private; its callers pass a position in the line and a named
 // maximum
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
-Result<uint16_t> Command::ConvertToNumber(uint8_t text,
-                                          uint16_t maximum) const {
+Result<uint16_t> Command::ConvertToNumber(uint_fast8_t text,
+                                          uint_fast16_t maximum) const {
   uint32_t value{0};
 
   if (line_[text] == internal::kNullCharacter) {
     return Error::kNotANumber;
   }
-  uint8_t position{text};
+  uint_fast8_t position{text};
   while (line_[position] != internal::kNullCharacter) {
     char const digit{line_[position]};
     if ((digit < '0') || (digit > '9')) {

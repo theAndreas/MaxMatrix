@@ -58,6 +58,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 46 | ESP32, RP2040 and Uno R4 beside the AVR | 12 | done | #177, #178 |
 | 47 | A SPI bus of the sketch's choice | 46 | done | #179 |
 | 48 | Switches as 1 and 0, without STD_ON and STD_OFF | – | open | |
+| 49 | Fast integer types for what the library computes with | – | done | #183 |
 
 ### 1 Build with CMake
 
@@ -1833,6 +1834,26 @@ purpose, so nothing takes its place. A break for a sketch that sets a switch wit
 `-DMAXMATRIX_USE_SPI=STD_ON`, which reads as `0` once the name is gone: whether the pair stays
 defined for one version, or the README says what to write instead, is decided before it is built.
 `-Wundef` reports the name either way.
+
+### 49 Fast integer types for what the library computes with
+
+The template's CodingStyle T-1, since its v0.21.0, asks a value that lives only in a function, a
+counter, an index or an intermediate, for `uint_fast8_t` or `uint_fast16_t`: the exact type on the
+Uno, a register on the Uno R4, the Pico and the ESP32, which then spare the instructions that cut
+each result back to 8 or 16 bits. What is stored or sent keeps its exact width.
+
+Decided on 2026-12-06: in `src/` alone, as the host code gains nothing on 64 bits; the locals, and
+the parameters of the parts below the facade and of private functions, so that a value stays fast
+on its way down rather than being cut back at each call. Exact stay what is stored or sent, a
+return value, the public functions of the facade and of `Command`, which a sketch calls, and
+`Utility/`, whose classes follow Utl and the standard. `AGENTS.md` says so under "Integer types".
+
+As built, measured by CI against `main`, every example in every variant: on the Uno flash and RAM
+are the same to the byte, as the fast types are the exact ones there; on the Uno R4 40 to 56 bytes
+of flash smaller, on the Pico 56 to 88, on the ESP32 80 to 176; the RAM of all the same.
+`DrawLine()` and `DrawCircle()` keep their points as `int16_t`, as each use widens them to
+`int32_t`. A syntax check of `src/` for a Cortex-M0+ with `-Wconversion`, where the fast types are
+32 bits wide, found one sum that went unsigned there, `x` plus a column in `SetSprite()`.
 
 ## Decisions
 

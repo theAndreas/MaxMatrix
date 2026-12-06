@@ -250,7 +250,7 @@ class Panel {
    *         or the column does not exist.
    */
   MAXMATRIX_NODISCARD Result<Byte> GetColumn(Module module,
-                                             uint8_t column) const;
+                                             uint_fast8_t column) const;
 
   /*!
    * \brief Gives a row of the matrix, one byte per module.
@@ -274,7 +274,8 @@ class Panel {
    * \return The row, bit 7 the leftmost column, or Error::kOutOfRange if the
    *         module or the row does not exist.
    */
-  MAXMATRIX_NODISCARD Result<Byte> GetRow(Module module, uint8_t row) const;
+  MAXMATRIX_NODISCARD Result<Byte> GetRow(Module module,
+                                          uint_fast8_t row) const;
 
   /*!
    * \brief Returns whether a dot is lit.
@@ -304,7 +305,7 @@ class Panel {
    * \param[in] column The column within the module, 0 to 7.
    * \param[in] value The column, bit 0 the top row.
    */
-  void SetColumn(Module module, uint8_t column, Byte value);
+  void SetColumn(Module module, uint_fast8_t column, Byte value);
 
   /*!
    * \brief Sets a row of the matrix, one byte per module.
@@ -327,7 +328,7 @@ class Panel {
    * \param[in] row The row within the module, 0 to 7.
    * \param[in] value The row, bit 7 the leftmost column.
    */
-  void SetRow(Module module, uint8_t row, Byte value);
+  void SetRow(Module module, uint_fast8_t row, Byte value);
 
   /*!
    * \brief Lights a dot or turns it off.
@@ -392,7 +393,7 @@ class Panel {
    *                   height of the panel.
    * \param[in] value True to light the outline, false to turn it off.
    */
-  void DrawCircle(Point centre, int16_t radius, bool value);
+  void DrawCircle(Point centre, int_fast16_t radius, bool value);
 
   /*!
    * \brief Draws a picture from flash with its top left corner at a dot.
@@ -409,7 +410,8 @@ class Panel {
    *                   draws nothing.
    * \param[in] bitmap The columns, in `PROGMEM`; as many as it holds.
    */
-  void DrawBitmap(Point top_left, uint8_t height, span<uint8_t const> bitmap);
+  void DrawBitmap(Point top_left, uint_fast8_t height,
+                  span<uint8_t const> bitmap);
 
   /*!
    * \brief Draws one column of a picture, `height` rows from `top` down.
@@ -422,7 +424,7 @@ class Panel {
    *                   nothing.
    * \param[in] value The column, bit 0 at `top`.
    */
-  void DrawColumn(Point top, uint8_t height, Byte value);
+  void DrawColumn(Point top, uint_fast8_t height, Byte value);
 
   /*!
    * \brief Sets how the LEDs of every module are wired.
@@ -523,31 +525,33 @@ class Panel {
     return HasColumn(column) && HasRow(row);
   }
   MAXMATRIX_NODISCARD bool HasModuleColumn(Module module,
-                                           uint8_t column) const {
+                                           uint_fast8_t column) const {
     return (module.number < GetNumberOfModules()) &&
            (column < kColumnNumberOfModule);
   }
-  MAXMATRIX_NODISCARD bool HasModuleRow(Module module, uint8_t row) const {
+  MAXMATRIX_NODISCARD bool HasModuleRow(Module module, uint_fast8_t row) const {
     return (module.number < GetNumberOfModules()) && (row < kRowNumberOfModule);
   }
 
   static Byte ReverseByte(Byte input);
-  MAXMATRIX_NODISCARD BufferDot ConvertDotToBuffer(uint8_t column,
-                                                   uint8_t row) const;
-  MAXMATRIX_NODISCARD Byte GetLine(uint8_t column, uint8_t row,
+  MAXMATRIX_NODISCARD BufferDot ConvertDotToBuffer(uint_fast8_t column,
+                                                   uint_fast8_t row) const;
+  MAXMATRIX_NODISCARD Byte GetLine(uint_fast8_t column, uint_fast8_t row,
                                    bool vertical) const;
-  void SetLine(uint8_t column, uint8_t row, bool vertical, Byte value);
+  void SetLine(uint_fast8_t column, uint_fast8_t row, bool vertical,
+               Byte value);
   /*
    * SetDot() with its point unpacked, inline, before the call: avr-gcc 7.3
    * passes a Point to a function it does not inline as one value of four
    * bytes, and every caller that built one paid for it, 88 bytes of flash in
    * Basics and 30 in SerialControl. Only SetDot() calls it.
    */
-  void SetDotAt(int16_t column, int16_t row, bool value);
+  void SetDotAt(int_fast16_t column, int_fast16_t row, bool value);
   void SetFarDot(int32_t column, int32_t row, bool value);
   void ChangeMapping(MatrixOrientation matrix_orientation,
                      ModuleType module_type);
-  Byte GetFill(ShiftFill fill, uint8_t rotated_column, uint8_t kept_column);
+  Byte GetFill(ShiftFill fill, uint_fast8_t rotated_column,
+               uint_fast8_t kept_column);
   void ShiftRows(bool up, ShiftFill fill);
 
   Wired wired_;

@@ -98,7 +98,7 @@ Status Text::DrawText(Panel& panel, span<char const> text,
     }
     Glyph const glyph{found.GetValue()};
     SetGlyph(panel, Point{X{char_column}, Y{0}}, glyph);
-    auto const width{static_cast<int16_t>(glyph.columns.size())};
+    auto const width{static_cast<int_fast16_t>(glyph.columns.size())};
     char_column =
         static_cast<int16_t>(char_column + width + space_between_chars_);
     if (char_column > panel.GetNumberOfColumns()) {
@@ -174,7 +174,7 @@ void Text::SetSpaceBetweenChars(uint8_t space_between_chars) {
 }
 
 void Text::SetSprite(Panel& panel, Point top_left, Sprite const& sprite) {
-  int16_t const x{top_left.x.number};
+  int_fast16_t const x{top_left.x.number};
   int16_t const y{top_left.y.number};
 
   // As in Panel::DrawBitmap(): right of the panel x plus a column
@@ -183,10 +183,11 @@ void Text::SetSprite(Panel& panel, Point top_left, Sprite const& sprite) {
     return;
   }
   // A width beyond its columns read past them.
-  uint8_t const width{(sprite.width > kSpriteMaxWidth) ? kSpriteMaxWidth
-                                                       : sprite.width};
-  for (uint8_t sprite_column{0}; sprite_column < width; sprite_column++) {
-    X const column{static_cast<int16_t>(x + sprite_column)};
+  uint_fast8_t const width{(sprite.width > kSpriteMaxWidth) ? kSpriteMaxWidth
+                                                            : sprite.width};
+  for (uint_fast8_t sprite_column{0}; sprite_column < width; sprite_column++) {
+    X const column{
+        static_cast<int16_t>(x + static_cast<int_fast16_t>(sprite_column))};
     panel.DrawColumn(Point{column, Y{y}}, sprite.height,
                      Byte{sprite.columns[sprite_column]});
   }
@@ -200,8 +201,8 @@ bool Text::CharShiftStep(Panel& panel) {
   // An empty column comes in, by the column rather than ShiftFill, so
   // that a sketch that only shifts text does not link the other fills.
   panel.ShiftLeft(Byte{});
-  uint16_t const step{sprite_shift_counter_};
-  auto const width{static_cast<uint16_t>(glyph_.columns.size())};
+  uint_fast16_t const step{sprite_shift_counter_};
+  auto const width{static_cast<uint_fast16_t>(glyph_.columns.size())};
 
   if (step <= width) {
     X const left{static_cast<int16_t>(panel.GetNumberOfColumns() - step)};
@@ -209,7 +210,8 @@ bool Text::CharShiftStep(Panel& panel) {
   }
   // Done with the step that brings the last column of its space: one more
   // brought an empty column no char asked for.
-  auto const last_step{static_cast<uint16_t>(width + space_between_chars_)};
+  auto const last_step{
+      static_cast<uint_fast16_t>(width + space_between_chars_)};
   bool const going_on{step < last_step};
   sprite_shift_counter_ =
       going_on ? static_cast<uint16_t>(step + 1u) : kShiftIdle;

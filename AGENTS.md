@@ -426,6 +426,18 @@ than on the board. A coordinate that can lie off the panel to the left or above 
 (`int16_t`); a `uint8_t` that goes into a `std::ostream` is cast to `uint16_t` first, or it
 prints as a char. Only the mock keeps `byte`, as the core it stands in for declares it.
 
+In `src/`, a value that is computed with inside the library and neither stored nor sent is of the
+fast type of its width, as T-1 asks (OIL 49): a counter, an index, a coordinate unpacked from a
+`Point`, and the parameters of the parts below the facade and of private functions, so that a value
+stays fast on its way down: `uint_fast8_t`, `uint_fast16_t`, `int_fast16_t`. On the Uno they are
+the exact types, on the 32-bit boards a register, and on the host `uint_fast16_t` is 64 bits wide.
+What is stored or sent keeps its exact width: a member, a field of a struct, an element of an array
+or a `Point`, a value for the MAX7219, a return value, and the parameters of what a sketch calls,
+the public functions of the facade and of `Command`; so does what `Utility/` takes, as its classes
+follow Utl and the standard. A fast value goes there by `static_cast`, and a value that only
+arrives exact and is passed on to an exact parameter, as a bit's position to `ReadBit()`, stays
+exact. The host code keeps the exact types, as a 64-bit host gains nothing.
+
 A byte of dots is raw data, no number (T-17): a column or a row, the buffer, what a shift takes
 in and gives out is a `Byte`, which takes only the bitwise operators and is a number only
 through `ToInteger()`. A value of a configuration register of the MAX7219, as the intensity

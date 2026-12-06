@@ -123,20 +123,22 @@ class Command {
   MAXMATRIX_NODISCARD Result<CommandState> Execute(Matrix& matrix,
                                                    Interval& shift_interval,
                                                    Print& answer);
-  MAXMATRIX_NODISCARD uint8_t Find(uint8_t from, char c) const;
+  MAXMATRIX_NODISCARD uint8_t Find(uint_fast8_t from, char c) const;
   MAXMATRIX_NODISCARD bool IsName(char const* name) const;
   MAXMATRIX_NODISCARD Status ExecuteWithValue(Matrix& matrix,
                                               Interval& shift_interval,
-                                              uint8_t value);
-  MAXMATRIX_NODISCARD Status ExecuteTextShift(Matrix& matrix, uint8_t value);
-  MAXMATRIX_NODISCARD Status ExecuteText(Matrix& matrix, uint8_t value) const;
-  MAXMATRIX_NODISCARD Status ExecuteDot(Matrix& matrix, uint8_t value);
+                                              uint_fast8_t value);
+  MAXMATRIX_NODISCARD Status ExecuteTextShift(Matrix& matrix,
+                                              uint_fast8_t value);
+  MAXMATRIX_NODISCARD Status ExecuteText(Matrix& matrix,
+                                         uint_fast8_t value) const;
+  MAXMATRIX_NODISCARD Status ExecuteDot(Matrix& matrix, uint_fast8_t value);
   MAXMATRIX_NODISCARD Status ExecuteSetting(Matrix& matrix,
                                             Interval& shift_interval,
-                                            uint8_t value) const;
+                                            uint_fast8_t value) const;
   static void AnswerPicture(Matrix const& matrix, Print& answer);
-  MAXMATRIX_NODISCARD Result<uint16_t> ConvertToNumber(uint8_t text,
-                                                       uint16_t maximum) const;
+  MAXMATRIX_NODISCARD Result<uint16_t> ConvertToNumber(
+      uint_fast8_t text, uint_fast16_t maximum) const;
 
   /*
    * As internal::Text is, the class is handed the matrix by every call rather
