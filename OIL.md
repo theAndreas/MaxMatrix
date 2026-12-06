@@ -59,7 +59,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 47 | A SPI bus of the sketch's choice | 46 | done | #179 |
 | 48 | Switches as 1 and 0, without STD_ON and STD_OFF | – | open | |
 | 49 | Fast integer types for what the library computes with | – | done | #183 |
-| 50 | Families of functions as namespaces | – | in progress | #184 |
+| 50 | Families of functions as namespaces | – | done | #184 |
 
 ### 1 Build with CMake
 
@@ -1870,6 +1870,9 @@ code with the prefix its classes have, `simulator_terminal`; its file keeps its 
 `PascalCase`, against F-3, which names a family's file in lower case, as every other file of the
 repository is `PascalCase` (#45). A sketch that called `max_matrix::Font::GetGlyph()` now calls
 `max_matrix::font::GetGlyph()`; no example did.
+
+As built: every example in every variant is the same size on the Uno as before, to the byte, as
+CI measured against `main`.
 
 ## Decisions
 
