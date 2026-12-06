@@ -197,6 +197,19 @@ TEST_F(ShiftStepTest, NewShiftStartsWithTheNextStep) {
   EXPECT_EQ(RightEdge(matrix_, 2), (std::vector<uint8_t>{0x14, 0x08}));
 }
 
+/* a char shift that fails leaves the glyph that shifts in as it was: '#' goes
+ * on with its third column, 0x14, as the font leaves the glyph alone (OIL 51)
+ */
+TEST_F(ShiftStepTest, FailedCharShiftKeepsTheRunningGlyph) {
+  matrix_.ShiftStep();
+  matrix_.ShiftStep();
+  ASSERT_EQ(matrix_.SetCharWithShift('\x01').GetError(), Error::kUnknownChar);
+
+  matrix_.ShiftStep();
+
+  EXPECT_EQ(RightEdge(matrix_), (std::vector<uint8_t>{0x14, 0x3E, 0x14}));
+}
+
 TEST_F(MaxMatrixTest, ShutdownDarkensEveryModule) {
   ASSERT_EQ(matrix_.SetText("Hi").GetError(), Error::kOk);
 

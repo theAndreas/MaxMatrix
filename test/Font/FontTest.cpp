@@ -102,8 +102,9 @@ TEST_P(CharBeyondAsciiTest, DecodesToItsLatin1Code) {
 }
 
 TEST_P(CharBeyondAsciiTest, HasAGlyphInTheDefaultFont) {
+  Glyph glyph{};
   Error const error{
-      font::GetGlyph(kDefaultFont, static_cast<char>(GetParam().code))
+      font::GetGlyph(kDefaultFont, static_cast<char>(GetParam().code), glyph)
           .GetError()};
 
   EXPECT_EQ(error, Error::kOk);
@@ -111,7 +112,9 @@ TEST_P(CharBeyondAsciiTest, HasAGlyphInTheDefaultFont) {
 
 /* Bug: the sprite of the U umlaut was a copy of the O, which is 3E 41 41 3E */
 TEST_F(FontTest, UUmlautHasAGlyphOfItsOwn) {
-  Glyph const u_umlaut{font::GetGlyph(kDefaultFont, '\xDC').GetValue()};
+  Glyph u_umlaut{};
+  ASSERT_EQ(font::GetGlyph(kDefaultFont, '\xDC', u_umlaut).GetError(),
+            Error::kOk);
 
   EXPECT_EQ(Bytes(u_umlaut.columns),
             (std::vector<uint8_t>{0x3D, 0x40, 0x40, 0x3D}));
@@ -250,11 +253,13 @@ INSTANTIATE_TEST_SUITE_P(DefaultFont, AsciiCharTest,
                          CodeName);
 
 TEST_P(AsciiCharTest, HasAGlyphEightRowsHigh) {
-  Result<Glyph> const glyph{
-      font::GetGlyph(kDefaultFont, static_cast<char>(GetParam()))};
+  Glyph glyph{};
+  Error const error{
+      font::GetGlyph(kDefaultFont, static_cast<char>(GetParam()), glyph)
+          .GetError()};
 
-  EXPECT_EQ(glyph.GetError(), Error::kOk);
-  EXPECT_EQ(glyph.GetValue().height, 8);
+  EXPECT_EQ(error, Error::kOk);
+  EXPECT_EQ(glyph.height, 8);
 }
 
 /* no char between the tilde and the degree sign */
@@ -266,22 +271,47 @@ INSTANTIATE_TEST_SUITE_P(DefaultFont, CharBetweenTildeAndDegreeTest,
                          CodeName);
 
 TEST_P(CharBetweenTildeAndDegreeTest, HasNoGlyph) {
+  Glyph glyph{};
   Error const error{
-      font::GetGlyph(kDefaultFont, static_cast<char>(GetParam())).GetError()};
+      font::GetGlyph(kDefaultFont, static_cast<char>(GetParam()), glyph)
+          .GetError()};
 
   EXPECT_EQ(error, Error::kUnknownChar);
 }
 
 TEST_F(FontTest, CharBelowTheSpaceHasNoGlyph) {
-  Error const error{font::GetGlyph(kDefaultFont, '\x1F').GetError()};
+  Glyph glyph{};
+  Error const error{font::GetGlyph(kDefaultFont, '\x1F', glyph).GetError()};
 
   EXPECT_EQ(error, Error::kUnknownChar);
 }
 
 TEST_F(FontTest, CharAboveTheLastHasNoGlyph) {
-  Error const error{font::GetGlyph(kDefaultFont, '\xFF').GetError()};
+  Glyph glyph{};
+  Error const error{font::GetGlyph(kDefaultFont, '\xFF', glyph).GetError()};
 
   EXPECT_EQ(error, Error::kUnknownChar);
+}
+
+/* the glyph of a char the font lacks is left as it was, as a char shift that
+ * fails leaves the glyph that shifts in: past the last char, and within the
+ * font at a width of 0 */
+class CharWithoutAGlyphTest : public ::testing::TestWithParam<char> {};
+
+INSTANTIATE_TEST_SUITE_P(DefaultFont, CharWithoutAGlyphTest,
+                         ::testing::Values('\xFF', '\x7F'));
+
+TEST_P(CharWithoutAGlyphTest, LeavesTheGlyphAsItWas) {
+  Glyph glyph{};
+  ASSERT_EQ(font::GetGlyph(kDefaultFont, 'A', glyph).GetError(), Error::kOk);
+  Glyph const before{glyph};
+
+  ASSERT_EQ(font::GetGlyph(kDefaultFont, GetParam(), glyph).GetError(),
+            Error::kUnknownChar);
+
+  EXPECT_EQ(glyph.columns.data(), before.columns.data());
+  EXPECT_EQ(glyph.columns.size(), before.columns.size());
+  EXPECT_EQ(glyph.height, before.height);
 }
 
 TEST_F(FontTest, SetFontMakesItTheFont) {

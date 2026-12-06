@@ -46,23 +46,23 @@ Status Text::SetFont(span<uint8_t const> font) {
 }
 
 Status Text::SetChar(Panel& panel, Point top_left, char c) const {
-  Result<Glyph> const found{font::GetGlyph(GetFont(), c)};
+  Glyph glyph{};
+  Status const status{font::GetGlyph(GetFont(), c, glyph)};
 
-  if (found.IsOk()) {
-    SetGlyph(panel, top_left, found.GetValue());
+  if (status.IsOk()) {
+    SetGlyph(panel, top_left, glyph);
   }
-  return found.GetError();
+  return status;
 }
 
 // The glyph that shifts in stays as it was for a char the font lacks.
 Status Text::SetCharWithShift(char c) {
-  Result<Glyph> const found{font::GetGlyph(GetFont(), c)};
+  Status const status{font::GetGlyph(GetFont(), c, glyph_)};
 
-  if (found.IsOk()) {
-    glyph_ = found.GetValue();
+  if (status.IsOk()) {
     sprite_shift_counter_ = kShiftStart;
   }
-  return found.GetError();
+  return status;
 }
 
 Status Text::SetText(Panel& panel, span<char const> text) const {
@@ -92,11 +92,11 @@ Status Text::DrawText(Panel& panel, span<char const> text,
   while (!IsEndOfText(chars, 0)) {
     DecodedChar const decoded{font::DecodeChar(chars)};
     position += decoded.length;
-    Result<Glyph> const found{font::GetGlyph(GetFont(), decoded.c)};
-    if (!found.IsOk()) {
-      return found.GetError();
+    Glyph glyph{};
+    Status const status{font::GetGlyph(GetFont(), decoded.c, glyph)};
+    if (!status.IsOk()) {
+      return status;
     }
-    Glyph const glyph{found.GetValue()};
     SetGlyph(panel, Point{X{char_column}, Y{0}}, glyph);
     auto const width{static_cast<int_fast16_t>(glyph.columns.size())};
     char_column =
