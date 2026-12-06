@@ -10,6 +10,9 @@ declared in a header it did not read is "infinite", branches whose types it neve
 "identical". So each entry is changed:
 
 - the target is named, taken from the compiler's own name (avr-g++ -> avr);
+- clang is told the version of GCC the compiler is, as it says it is GCC 4.2.1 unless told: a
+  header that asks __GNUC__ takes the branch the compiler takes, as the ETL keeps Arduino's
+  macros min() and max() out of its own functions of those names only from GCC 4.6 on;
 - the compiler is asked where its headers are, and those folders are passed instead of clang's
   guesses for the host, in GCC's order, which #include_next depends on;
 - the flags clang does not know are dropped: options of code generation, none of which changes
@@ -27,7 +30,7 @@ declared in a header it did not read is "infinite", branches whose types it neve
 Out of Wordclock's tools/cross-clang-tidy.py, which reads the same three kinds of build.
 
 Usage:
-    tools/lib/clang_database.py BUILD OUTPUT
+    tools/lib/build_systems/clang_database.py BUILD OUTPUT
 """
 
 import argparse
@@ -76,6 +79,13 @@ def clang_target(compiler):
     return 'xtensa' if prefix.startswith('xtensa') else prefix
 
 
+def gnuc_version(compiler):
+    """The version of GCC the compiler is: -dumpfullversion prints it whole from GCC 7 on, and an
+    older GCC, which does not know it, answers -dumpversion."""
+    return subprocess.run([compiler, '-dumpfullversion', '-dumpversion'], capture_output=True,
+                          text=True, check=True).stdout.strip()
+
+
 def system_includes(compiler):
     """Exactly the list GCC prints for -v, in its order: the C++ library first and the C library
     last."""
@@ -103,13 +113,14 @@ def absolute_includes(arguments, directory):
     return result
 
 
-def clang_arguments(arguments, target, includes):
+def clang_arguments(arguments, target, version, includes):
     """-nostdlibinc rather than -nostdinc: it drops the host's /usr/include and keeps clang's own
     builtin headers, which GCC's include folders rely on for stdarg and the like as clang's do."""
     kept = [argument for argument in arguments[1:] if argument not in GCC_ONLY_FLAGS
             and not (argument.startswith('-D') and argument[2:].split('=')[0] in UNREAD_DEFINES)]
     flags = [flag for directory in includes for flag in ('-isystem', directory)]
-    return ([arguments[0], f'--target={target}', '-nostdlibinc', '-nostdinc++'] + flags + kept
+    return ([arguments[0], f'--target={target}', f'-fgnuc-version={version}', '-nostdlibinc',
+             '-nostdinc++'] + flags + kept
             + ['-Wno-unknown-attributes', '-Wno-unknown-warning-option',
                '-Wno-ignored-optimization-argument'])
 
@@ -124,10 +135,12 @@ def main():
     database = json.loads((arguments.build / 'compile_commands.json').read_text())
     compiler = cxx_compiler(database)
     target = clang_target(compiler)
+    version = gnuc_version(compiler)
     includes = system_includes(compiler)
     for entry in database:
         entry['arguments'] = clang_arguments(
-            absolute_includes(arguments_of(entry), entry['directory']), target, includes)
+            absolute_includes(arguments_of(entry), entry['directory']), target, version,
+            includes)
         entry.pop('command', None)
         # By its whole path, as tools/tidy.sh finds a file's entry: PlatformIO names one relative
         # to its project, as ../../src/Blinker/Blinker.cpp.

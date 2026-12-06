@@ -98,7 +98,8 @@ cmake_programs() {
   cat "${dir}/programs.txt"
 }
 
-# Prints where avr-gcc wrote the call graphs of a program, for tools/avr_stack.py, one per line.
+# Prints where avr-gcc wrote the call graphs of a program, for tools/lib/stack/avr_stack.py, one
+# per line.
 # Those of its link, where it was linked with -flto and -save-temps=obj: beside the ELF, as
 # <program>.elf.ltrans<N>.ltrans.ci, as the frames of the compile are those before LTO inlined
 # across sources. Else the folder its objects were compiled into, CMakeFiles/<program>.dir,
@@ -164,8 +165,8 @@ cmake_sizes() {
 }
 
 # Configures the build folder of a variant, writes its database rewritten for clang into <dir>
-# with tools/lib/clang_database.py, and prints the build folder, whose database names the
-# toolchain's own compiler. Configured, not built: clang-tidy compiles each file itself.
+# with tools/lib/build_systems/clang_database.py, and prints the build folder, whose database
+# names the toolchain's own compiler. Configured, not built: clang-tidy compiles each file itself.
 # Arguments:
 #   variant: one of TIDY_VARIANTS
 #   dir: the folder to write into
@@ -175,6 +176,7 @@ cmake_database() {
   cmake_configure "${variant}" || return
   local build
   build="$(cmake_dir "${variant}")"
-  python3 "${ROOT_DIR}/tools/lib/clang_database.py" "${build}" "${dir}" || return
+  python3 "${ROOT_DIR}/tools/lib/build_systems/clang_database.py" "${build}" "${dir}" \
+    || return
   echo "${build}"
 }

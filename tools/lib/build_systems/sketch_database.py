@@ -9,21 +9,21 @@ framework and those of the library the sketch uses: a source of src/ that no exa
 the other examples, are not in it, and clang-tidy would read them with no flags at all. So the
 database is replaced by one entry per file given, each with the arguments of the sketch's own
 entry, the file PlatformIO made of it as <sketch>.ino.cpp, as arduino-cli's database of a library
-is written in tools/lib/arduino_cli.sh:
+is written in tools/lib/build_systems/arduino_cli.sh:
 
 - its output, -o and the object file, is dropped, and the file named is the one given;
 - an include folder outside the repository, the core's and the board's, becomes -isystem, so that
-  nothing is reported from headers we do not own, as arduino_flags() of tools/lib/arduino_cli.sh
-  makes it: a check that reports in a header, as misc-header-include-cycle, reports there
-  whatever HeaderFilterRegex says;
+  nothing is reported from headers we do not own, as arduino_flags() of
+  tools/lib/build_systems/arduino_cli.sh makes it: a check that reports in a header, as
+  misc-header-include-cycle, reports there whatever HeaderFilterRegex says;
 - a sketch, *.ino, is read as C++ with Arduino.h included first, as the Arduino IDE and
   PlatformIO read it before they compile it.
 
 The database stays one of GCC's, which tools/self_contained_headers.py compiles each header with;
-tools/lib/clang_database.py rewrites it for clang-tidy after.
+tools/lib/build_systems/clang_database.py rewrites it for clang-tidy after.
 
 Usage:
-    tools/lib/sketch_database.py BUILD ROOT FILE...
+    tools/lib/build_systems/sketch_database.py BUILD ROOT FILE...
 """
 
 import argparse

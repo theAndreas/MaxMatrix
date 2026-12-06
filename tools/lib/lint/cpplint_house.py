@@ -14,7 +14,7 @@ The list is cpplint's own, not an option of it: if a version of cpplint names it
 this fails, and tools/lint.sh with it, rather than letting every NOLINT pass.
 
 Usage:
-    tools/lib/cpplint_house.py [CPPLINT ARGUMENT...]
+    tools/lib/lint/cpplint_house.py [CPPLINT ARGUMENT...]
 """
 
 import sys

@@ -7,16 +7,14 @@ through.
 
 | File | What it is |
 |---|---|
-| `setup.sh` | `make setup`: what each target needs, as its pinned Arduino core, and what `prepare()` of `project.sh` builds |
+| `setup.sh` | `make setup`: the submodules a clone left empty, what each target needs, as its pinned Arduino core, and what `prepare()` of `project.sh` builds |
 | `lint.sh` | `make lint` and `make fmt`: clang-format, cpplint, the Doxygen indent, shellcheck, actionlint, ruff |
 | `compile_examples.sh` | `make examples`: every example for each target and variant; the table of flash and RAM |
 | `documented_sizes.py` | `make sizes`: the README's table against the last `make examples` |
 | `self_check.sh` | `make self-check`: examples/SelfCheck in simavr, on each target simavr runs |
 | `fuzz.sh` | `make fuzz`: every fuzzer of `test/fuzz/` side by side, `FUZZ_SECONDS` each, from the corpus of the last run |
-| `stack.sh` | `make stack`: the deepest stack of each program on each AVR target CMake builds, by `avr_stack.py` |
-| `avr_stack.py` | The deepest stack of one AVR program, from avr-gcc's call graphs and its disassembly, against the RAM it leaves; a call through a pointer reaches every function whose address the program takes, but what a rule of `stack.toml` excludes |
+| `stack.sh` | `make stack`: the deepest stack of each program on each AVR target CMake builds, by `lib/stack/avr_stack.py` |
 | `stack.toml` | The project's, where it has one: what a call through a pointer never reaches, each rule with its reason, for `avr_stack.py` |
-| `stack_cuts.py` | `make stack`, after every program passed: what each rule of `stack.toml` cut against `stack_cuts.txt`, which `FIX=1` writes |
 | `stack_cuts.txt` | The project's, beside its `stack.toml`: the calls through a pointer each rule cuts, in which programs, as `make stack FIX=1` wrote them |
 | `coverage.sh` | `make coverage`: the tests with --coverage, failing on a line, branch or condition of `src/` that no test reaches |
 | `tidy.sh` | `make tidy`: clang-tidy, and each target's compilation database |
@@ -27,12 +25,33 @@ through.
 | `common.sh` | What the shell scripts share: the paths, the defaults of `project.sh`, the targets, `select_target()`, the `target_` functions each build system answers, and `download`, which tries a download three times. A script of the project's own sources it as well |
 | `project.sh` | The project's: the targets, each with its board and core, the variants and the hooks |
 | `project.mk` | The project's: its own targets of the `Makefile` |
-| `lib/` | What the scripts above call, a target of none: `arduino_cli.sh`, `cmake.sh` and `platformio.sh`, the build systems of those names, for the scripts that build a target, and `clang_database.py`, which rewrites the database of a CMake or a PlatformIO build for clang-tidy, after `sketch_database.py` has written that of one example of a library built by PlatformIO for each of its sources; `doc_indent.py` and `cpplint_house.py`, cpplint with the NOLINT of a check of our own, for `lint.sh`, `tidy_module.sh` and the clang-tidy module in `tidy_module/` for `tidy.sh`, and `tidy_cache.py`, through which it calls clang-tidy and which skips a file that passed before on the same input |
+| `lib/` | What the scripts above call, a target of none; below |
 
-`project.sh`, `project.mk`, `stack.toml` and `stack_cuts.txt` are the project's own: the template wrote the first
-two once, and `copier update` leaves them alone. Everything else here comes from the template and is brought up
-to date with `copier update`; a change of the project's own goes into `project.sh`, `project.mk`
-or a script of its own beside them.
+`project.sh`, `project.mk`, `stack.toml` and `stack_cuts.txt` are the project's own: the template
+wrote the first two once, and `copier update` leaves them alone. Everything else here, `lib/`
+too, comes from the template and is brought up to date with `copier update`; a change of the
+project's own goes into `project.sh`, `project.mk` or a script of its own beside them, never
+into `lib/`.
+
+### lib/
+
+What the scripts above call, in a folder for what it serves: `build_systems/` the build
+systems, for every script that builds a target (not `build/`, which `.gitignore` leaves out
+wherever it lies), `lint/` for `lint.sh`, `tidy/` for `tidy.sh` and `stack/` for `stack.sh`. A
+script of the project's own calls the scripts above or sources `common.sh`, not these, whose
+paths may change with the template.
+
+| File | What it is |
+|---|---|
+| `build_systems/arduino_cli.sh`, `build_systems/cmake.sh`, `build_systems/platformio.sh` | The build systems of those names: the functions `common.sh` sources and its `target_` functions call, for every script that builds a target |
+| `build_systems/clang_database.py` | The compilation database of a target's build, rewritten for clang-tidy: the target, the version of GCC and its include folders, and none of the flags clang does not know |
+| `build_systems/sketch_database.py` | The database of one example of a library built by PlatformIO, written for each source of the library and its examples, before `clang_database.py` |
+| `lint/doc_indent.py` | For `lint.sh`: the Doxygen blocks indented and wrapped to the `ColumnLimit`, after clang-format |
+| `lint/cpplint_house.py` | For `lint.sh`: cpplint, with the NOLINT of a check of our own, `house-*` |
+| `tidy/tidy_module.sh` | For `tidy.sh`: builds the clang-tidy module in `tidy/tidy_module/`, the checks of our own |
+| `tidy/tidy_cache.py` | For `tidy.sh`: clang-tidy is called through it, and it skips a file that passed before on the same input |
+| `stack/avr_stack.py` | For `stack.sh`: the deepest stack of one AVR program, from avr-gcc's call graphs and its disassembly, against the RAM it leaves; a call through a pointer reaches every function whose address the program takes, but what a rule of `stack.toml` excludes |
+| `stack/stack_cuts.py` | For `stack.sh`, after every program passed: what each rule of `stack.toml` cut against `stack_cuts.txt`, which `FIX=1` writes |
 
 ## Shell or Python
 

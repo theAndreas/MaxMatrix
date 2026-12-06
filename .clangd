@@ -18,6 +18,16 @@ CompileFlags:
         -Wdocumentation, -Wdocumentation-unknown-command,
         -fcomment-block-commands=stddiff]
 ---
+# A library is C++11, but clangd reads a header with the command of a source that includes it,
+# as a test, which is C++17, and then asks for what C++17 allows, as concatenated namespaces
+# (modernize-concat-nested-namespaces), which clang reports in gnu++11 (-Wc++17-extensions), an
+# error under make check. src/ is read as the C++11 it is, as tools/tidy.sh reads it: the last
+# -std wins.
+If:
+  PathMatch: src/.*
+CompileFlags:
+  Add: [-std=gnu++11]
+---
 If:
   PathMatch: (examples|platform)/.*
 CompileFlags:
@@ -38,11 +48,11 @@ CompileFlags:
   CompilationDatabase: build/fuzz
 ---
 # The clang-tidy module of our own, against the headers of LLVM the dev container keeps for it
-# (tools/lib/tidy_module.sh); the major version follows ARG LLVM_MAJOR of .devcontainer/Dockerfile.
-# It is written to LLVM's API, not to the library's rules, so the checks of .clang-tidy are
-# not applied to it.
+# (tools/lib/tidy/tidy_module.sh); the major version follows ARG LLVM_MAJOR of
+# .devcontainer/Dockerfile. It is written to LLVM's API, not to the library's rules, so the
+# checks of .clang-tidy are not applied to it.
 If:
-  PathMatch: tools/lib/tidy_module/.*
+  PathMatch: tools/lib/tidy/tidy_module/.*
 CompileFlags:
   CompilationDatabase: None
   Add: [-xc++, -std=c++17, -isystem/opt/llvm-23/include]

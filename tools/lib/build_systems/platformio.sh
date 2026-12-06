@@ -169,8 +169,8 @@ platformio_build() {
 }
 
 # Prints the name of every program: of a library its examples, as list_examples() of
-# tools/lib/arduino_cli.sh names them; of a firmware the image, named as the project is, as the
-# folder's, which cpplint requires it to be.
+# tools/lib/build_systems/arduino_cli.sh names them; of a firmware the image, named as the project
+# is, as the folder's, which cpplint requires it to be.
 platformio_programs() {
   if platformio_library; then
     list_examples
@@ -207,11 +207,12 @@ platformio_sizes() {
 }
 
 # Writes the database of a variant, as `pio run -t compiledb` writes it, rewritten for clang into
-# <dir> with tools/lib/clang_database.py, and prints the folder of the one as pio wrote it, which
-# names the target's own compiler. pio writes it into PIO_DIR, whatever else it is told, so it is
-# moved out of the sources at once. Of a library, pio writes the database of DATABASE_EXAMPLE, and
-# tools/lib/sketch_database.py writes its flags for each source of src/ and of the examples the
-# target compiles, as arduino_cli_database() of tools/lib/arduino_cli.sh does.
+# <dir> with tools/lib/build_systems/clang_database.py, and prints the folder of the one as pio
+# wrote it, which names the target's own compiler. pio writes it into PIO_DIR, whatever else it is
+# told, so it is moved out of the sources at once. Of a library, pio writes the database of
+# DATABASE_EXAMPLE, and tools/lib/build_systems/sketch_database.py writes its flags for each
+# source of src/ and of the examples the target compiles, as arduino_cli_database() of
+# tools/lib/build_systems/arduino_cli.sh does.
 # Arguments:
 #   variant: one of TIDY_VARIANTS
 #   dir: the folder to write into
@@ -238,9 +239,10 @@ platformio_database() {
     list_files files '\.(cpp|ino)$' 'src/*' 'examples/*'
     local sources
     target_files sources "${files[@]}"
-    python3 "${ROOT_DIR}/tools/lib/sketch_database.py" "${compiler_dir}" "${ROOT_DIR}" \
-      "${sources[@]/#/${ROOT_DIR}/}" || return
+    python3 "${ROOT_DIR}/tools/lib/build_systems/sketch_database.py" "${compiler_dir}" \
+      "${ROOT_DIR}" "${sources[@]/#/${ROOT_DIR}/}" || return
   fi
-  python3 "${ROOT_DIR}/tools/lib/clang_database.py" "${compiler_dir}" "${dir}" || return
+  python3 "${ROOT_DIR}/tools/lib/build_systems/clang_database.py" "${compiler_dir}" "${dir}" \
+    || return
   echo "${compiler_dir}"
 }
