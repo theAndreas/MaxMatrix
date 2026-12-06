@@ -1848,6 +1848,13 @@ on its way down rather than being cut back at each call. Exact stay what is stor
 return value, the public functions of the facade and of `Command`, which a sketch calls, and
 `Utility/`, whose classes follow Utl and the standard. `AGENTS.md` says so under "Integer types".
 
+As built, measured by CI against `main`, every example in every variant: on the Uno flash and RAM
+are the same to the byte, as the fast types are the exact ones there; on the Uno R4 40 to 56 bytes
+of flash smaller, on the Pico 56 to 88, on the ESP32 80 to 176; the RAM of all the same.
+`DrawLine()` and `DrawCircle()` keep their points as `int16_t`, as each use widens them to
+`int32_t`. A syntax check of `src/` for a Cortex-M0+ with `-Wconversion`, where the fast types are
+32 bits wide, found one sum that went unsigned there, `x` plus a column in `SetSprite()`.
+
 ## Decisions
 
 Why it is planned this way rather than the obvious alternative.
