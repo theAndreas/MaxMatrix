@@ -35,7 +35,11 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
+      # Every checkout with the submodules, which a project may build a library it depends on
+      # from; a project without any checks out as before.
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Compare
         run: |
@@ -68,13 +72,19 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       # The project in a folder named after it: what git tracks, without the dev container, CI
       # and the tools, which a user of it does not need. An Arduino library as the Arduino IDE
       # installs it, one of CMake alone with what add_subdirectory() reads, a firmware with its
-      # platform/ to build it from. Only what there is: git archive fails on a path it lacks.
+      # platform/ to build it from, and the submodules, which it builds with. Only what there is.
+      # Listed by git rather than packed by git archive, which leaves a submodule's files out; a
+      # submodule whole, as it tracks itself.
       - name: Pack the sources
         run: |
+          # A failure inside a pipe fails the step too, rather than packing what came before it.
+          set -o pipefail
           if [ -f library.properties ]; then
             name=$(sed -n 's/^name=//p' library.properties)
             files=(library.properties)
@@ -82,14 +92,23 @@ jobs:
             name=$(sed -n 's/^project(\([A-Za-z0-9]*\).*/\1/p' CMakeLists.txt)
             files=(CMakeLists.txt cmake)
           fi
-          for path in library.json LICENSE README.md src examples platform; do
+          paths=(library.json LICENSE README.md src examples platform)
+          if [ -f .gitmodules ]; then
+            mapfile -t submodules < <(git config --file .gitmodules --get-regexp '\.path$' |
+              cut -d ' ' -f 2)
+            paths+=("${submodules[@]}")
+          fi
+          for path in "${paths[@]}"; do
             if [ -e "$path" ]; then
               files+=("$path")
             fi
           done
-          git archive --format=zip --prefix="${name}/" \
-            --output="${name}-${GITHUB_REF_NAME}.zip" HEAD \
-            -- "${files[@]}"
+          stage="$(mktemp -d)"
+          mkdir "${stage}/${name}"
+          git ls-files -z --recurse-submodules -- "${files[@]}" |
+            tar --null --files-from=- --create --file=- |
+            tar --extract --file=- --directory="${stage}/${name}"
+          (cd "${stage}" && zip -q -r - "${name}") > "${name}-${GITHUB_REF_NAME}.zip"
 
       - name: Publish
         env:

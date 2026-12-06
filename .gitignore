@@ -8,6 +8,6 @@ build/
 # A dev container variant of the site, such as one on an internal base image, see
 # .devcontainer/README.md.
 /.devcontainer/vector/
-# The lock file VS Code writes beside a devcontainer.json; the shared feature is local and
-# has no version to pin.
+# The lock file VS Code writes beside a devcontainer.json: the shared feature is local, and the
+# official ones it depends on follow their major version, as .devcontainer/README.md says.
 /.devcontainer/*/devcontainer-lock.json

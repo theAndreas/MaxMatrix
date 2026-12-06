@@ -4,11 +4,11 @@
 """Checks what each rule of tools/stack.toml cuts against the list the project keeps of it.
 
 A rule of tools/stack.toml says that a call through a pointer never reaches some functions, and
-tools/avr_stack.py then leaves those calls out of the deepest stack. The rule is a fact of the
-project's programs as they are, and its reason says why it holds. A change of the programs can
-make it false without a word: an example that makes a function_ref of a function the rule says
-no function_ref is made of has a real call cut, and the bound make stack reports is too low, and
-passes.
+tools/lib/stack/avr_stack.py then leaves those calls out of the deepest stack. The rule is a fact
+of the project's programs as they are, and its reason says why it holds. A change of the
+programs can make it false without a word: an example that makes a function_ref of a function
+the rule says no function_ref is made of has a real call cut, and the bound make stack reports
+is too low, and passes.
 
 So what each rule cuts is kept in tools/stack_cuts.txt, and has to be what the last make stack
 found, line for line: each call a rule cut, its caller and its callee as avr-c++filt prints
@@ -20,7 +20,7 @@ tools/stack.sh runs this after every program passed, with the file avr_stack.py 
 A project without tools/stack.toml has no rules, and nothing to keep.
 
 Usage:
-    tools/stack_cuts.py [--fix] CUTS
+    tools/lib/stack/stack_cuts.py [--fix] CUTS
 """
 
 import argparse
@@ -29,7 +29,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 RULES = ROOT / 'tools' / 'stack.toml'
 LIST = ROOT / 'tools' / 'stack_cuts.txt'
 HEADER = """\

@@ -41,7 +41,11 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
+      # Every checkout with the submodules, which a project may build a library it depends on
+      # from; a project without any checks out as before.
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       # CMake and GoogleTest for the database of the tests, clang for that of the fuzzers, jq for
       # the board's.
@@ -69,6 +73,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Install cppcheck
         uses: ./.github/actions/apt-install
@@ -84,6 +90,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Install the toolchain
         uses: ./.github/actions/apt-install
@@ -104,6 +112,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       # clang with libFuzzer and the sanitizers, which it only recommends, and GoogleTest, as the
       # configuration of the preset fuzz finds it for the tests, which it does not build.

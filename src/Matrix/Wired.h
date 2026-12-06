@@ -13,10 +13,13 @@
 #ifndef MAXMATRIX_SRC_MATRIX_WIRED_H_
 #define MAXMATRIX_SRC_MATRIX_WIRED_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Max7219/Chain.h"
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixConfig.h"
+#include "MaxMatrixStandardTypes.h"
 #include "Utility/Byte.h"
 #include "Utility/span.h"
 #if (MAXMATRIX_USE_SPI == STD_ON)

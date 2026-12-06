@@ -12,15 +12,18 @@
 #ifndef MAXMATRIX_SRC_MAX7219_CHAIN_H_
 #define MAXMATRIX_SRC_MAX7219_CHAIN_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixConfig.h"
 #include "MaxMatrixError.h"
+#include "MaxMatrixStandardTypes.h"
 #include "Utility/Byte.h"
-#include "Utility/reference_wrapper.h"
 #include "Utility/span.h"
 #if (MAXMATRIX_USE_SPI == STD_ON)
 #include "SPI.h"
+#include "Utility/reference_wrapper.h"
 #endif
 
 namespace max_matrix {

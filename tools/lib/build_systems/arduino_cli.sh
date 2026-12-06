@@ -158,8 +158,12 @@ arduino_cli_sizes() {
 }
 
 # Writes the database of a variant for the sources of src/ and of the examples the target compiles
-# with the flags of arduino_flags(), and prints its folder: the same database serves clang-tidy and the headers,
-# as arduino_flags() already turned it into one that clang reads.
+# with the flags of arduino_flags(), rewritten for clang into <dir> with
+# tools/lib/build_systems/clang_database.py, and prints the folder of the one with avr-gcc's
+# flags, which tools/self_contained_headers.py compiles each header with. Read as avr-gcc's, clang
+# guesses the folders of the C library for the host: its <limits.h> goes on with #include_next to
+# the host's, which does not compile for the AVR, and every file that includes it, as through the
+# ETL, stops part of the way, with findings of what is left.
 # Arguments:
 #   variant: one of TIDY_VARIANTS
 #   dir: the folder to write into
@@ -170,14 +174,18 @@ arduino_cli_database() {
   list_files files '\.(cpp|ino)$' 'src/*' 'examples/*'
   local sources
   target_files sources "${files[@]}"
+  local build="${BUILD_DIR}/tidy/arduino/${TARGET}/${variant}"
   local flags
-  flags="$(arduino_flags "${variant}" "${BUILD_DIR}/tidy/arduino/${TARGET}/${variant}")"
-  write_database "${dir}" "${flags}" "${sources[@]}"
-  echo "${dir}"
+  flags="$(arduino_flags "${variant}" "${build}")"
+  local compiler_dir="${build}/compiledb"
+  write_database "${compiler_dir}" "${flags}" "${sources[@]}"
+  python3 "${ROOT_DIR}/tools/lib/build_systems/clang_database.py" "${compiler_dir}" "${dir}" \
+    || return
+  echo "${compiler_dir}"
 }
 
 # Writes <dir>/compile_commands.json for the files given, with the flags of arduino_flags() of
-# tools/lib/arduino_cli.sh.
+# tools/lib/build_systems/arduino_cli.sh.
 # Arguments:
 #   dir, flags, then the files
 write_database() {
@@ -206,7 +214,8 @@ elf_of() {
 }
 
 # Prints, as a JSON array, the arguments arduino-cli compiles a file of the sketch
-# DATABASE_EXAMPLE with in VARIANT, without the file, its output and -w, and changed for clang.
+# DATABASE_EXAMPLE with in VARIANT, without the file, its output and -w, and changed for the
+# checks; tools/lib/build_systems/clang_database.py changes them for clang after.
 # Compiled with the defines of the variant, as arduino-cli finds the libraries a sketch needs by
 # its includes: one that only a variant includes, as SPI under a switch, has its folder in the
 # database of that variant alone. Only the defines: a plugin or an optimization of avr-gcc means

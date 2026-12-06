@@ -28,7 +28,11 @@ jobs:
     permissions:
       contents: read
     steps:
+      # Every checkout with the submodules, which a project may build a library it depends on
+      # from; a project without any checks out as before.
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       # From apt, as in the Dockerfile, so that CI and the container warn alike.
       - name: Install Doxygen

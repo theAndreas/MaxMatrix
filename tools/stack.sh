@@ -5,13 +5,13 @@
 #
 # Checks that the deepest stack of every program, the examples of a library or the image of a
 # firmware, fits the RAM it leaves free, on every AVR target that CMake builds, in each variant:
-# tools/avr_stack.py adds it up from the call graphs avr-gcc writes beside the objects. Builds
-# first, as make examples does. Leaves out a target that CMake does not build: arduino:avr's
-# avr-gcc, and PlatformIO's atmelavr's, is 7.3, and -fcallgraph-info came with GCC 10; and one
-# that CMake builds for another processor than an AVR. tools/stack.toml, where the project has
-# one, says what a call through a pointer never reaches, as avr_stack.py describes it; when every
-# program passed, tools/stack_cuts.py checks what each of its rules cut against
-# tools/stack_cuts.txt, and with --fix writes it in.
+# tools/lib/stack/avr_stack.py adds it up from the call graphs avr-gcc writes beside the objects.
+# Builds first, as make examples does. Leaves out a target that CMake does not build:
+# arduino:avr's avr-gcc, and PlatformIO's atmelavr's, is 7.3, and -fcallgraph-info came with
+# GCC 10; and one that CMake builds for another processor than an AVR. tools/stack.toml, where
+# the project has one, says what a call through a pointer never reaches, as avr_stack.py
+# describes it; when every program passed, tools/lib/stack/stack_cuts.py checks what each of its
+# rules cut against tools/stack_cuts.txt, and with --fix writes it in.
 #
 # Usage: tools/stack.sh [--fix]
 
@@ -87,7 +87,7 @@ main() {
         if ((${#never[@]} > 0)); then
           rules+=(--cuts "${cuts}" --name "${program} (${label})")
         fi
-        python3 "${ROOT_DIR}/tools/avr_stack.py" --mcu "${mcu}" "${rules[@]}" "${elf}" \
+        python3 "${ROOT_DIR}/tools/lib/stack/avr_stack.py" --mcu "${mcu}" "${rules[@]}" "${elf}" \
           "${graphs[@]}" || failed=1
       done
     done
@@ -100,7 +100,7 @@ main() {
       echo "stack.sh: what the rules of tools/stack.toml cut is checked once every program passes."
     fi
   else
-    python3 "${ROOT_DIR}/tools/stack_cuts.py" "${fix[@]}" "${cuts}" || failed=1
+    python3 "${ROOT_DIR}/tools/lib/stack/stack_cuts.py" "${fix[@]}" "${cuts}" || failed=1
   fi
   exit "${failed}"
 }

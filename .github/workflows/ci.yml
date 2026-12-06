@@ -49,9 +49,13 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
+      # Every checkout with the submodules, which a project may build a library it depends on
+      # from; a project without any checks out as before.
       # cpplint derives the header guards from the path below the parent of the checkout, which
       # GitHub names after the repository.
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - uses: ./.github/actions/uv-sync
 
@@ -66,6 +70,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Install the toolchain
         uses: ./.github/actions/apt-install
@@ -92,6 +98,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Install the toolchain
         uses: ./.github/actions/apt-install
@@ -109,6 +117,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       # simavr, and for a target CMake builds, CMake and the toolchain apt-packages.txt names.
       - name: Install simavr and the toolchain
@@ -137,6 +147,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       # Only for an Arduino library: one of CMake alone and a firmware have no
       # library.properties, and the Library Manager's rules are not theirs; `make arduino-lint`

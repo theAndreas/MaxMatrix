@@ -10,7 +10,7 @@
 # tools/project.sh.
 #
 # A target is a board or chip the project is compiled for, by one build system: arduino-cli,
-# cmake or platformio, whose functions are in tools/lib/arduino_cli.sh, cmake.sh and
+# cmake or platformio, whose functions are in tools/lib/build_systems/arduino_cli.sh, cmake.sh and
 # platformio.sh. A script that
 # works on the targets walks TARGETS and calls select_target() for each, which sets the settings
 # of TARGET_SETTINGS to that target's; a project of one target need not name it. It then calls
@@ -93,12 +93,12 @@ readonly TARGET_SETTINGS=(BUILD_SYSTEM CMAKE_TOOLCHAIN CMAKE_DEFINES PIO_DIR PIO
 PROJECT_SETTINGS="$(declare -p "${TARGET_SETTINGS[@]}" | sed 's/^declare /declare -g /')"
 readonly PROJECT_SETTINGS
 
-# shellcheck source=tools/lib/arduino_cli.sh
-source "${ROOT_DIR}/tools/lib/arduino_cli.sh"
-# shellcheck source=tools/lib/cmake.sh
-source "${ROOT_DIR}/tools/lib/cmake.sh"
-# shellcheck source=tools/lib/platformio.sh
-source "${ROOT_DIR}/tools/lib/platformio.sh"
+# shellcheck source=tools/lib/build_systems/arduino_cli.sh
+source "${ROOT_DIR}/tools/lib/build_systems/arduino_cli.sh"
+# shellcheck source=tools/lib/build_systems/cmake.sh
+source "${ROOT_DIR}/tools/lib/build_systems/cmake.sh"
+# shellcheck source=tools/lib/build_systems/platformio.sh
+source "${ROOT_DIR}/tools/lib/build_systems/platformio.sh"
 
 err() {
   echo "$*" >&2

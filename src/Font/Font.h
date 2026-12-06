@@ -12,9 +12,13 @@
 #ifndef MAXMATRIX_SRC_FONT_FONT_H_
 #define MAXMATRIX_SRC_FONT_FONT_H_
 
+#include <stddef.h>
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixError.h"
+#include "MaxMatrixPgmspace.h"
 #include "MaxMatrixStandardTypes.h"
 #include "Utility/array.h"
 #include "Utility/span.h"

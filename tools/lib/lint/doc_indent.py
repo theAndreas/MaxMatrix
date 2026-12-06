@@ -18,8 +18,8 @@ sets another, counted in characters as clang-format counts them; \\code ...
 the start of a line or after its text, as the comment does.
 
 Usage:
-    tools/lib/doc_indent.py --fix FILE...
-    tools/lib/doc_indent.py --check FILE...
+    tools/lib/lint/doc_indent.py --fix FILE...
+    tools/lib/lint/doc_indent.py --check FILE...
 """
 
 import argparse
@@ -31,7 +31,7 @@ from pathlib import Path
 def column_limit():
     """The ColumnLimit of the repository's .clang-format, which clang-format wraps the rest of
     the comment to; 80, Google's, where it sets none."""
-    style = Path(__file__).resolve().parents[2] / '.clang-format'
+    style = Path(__file__).resolve().parents[3] / '.clang-format'
     found = re.findall(r'^ColumnLimit:\s*(\d+)\s*$', style.read_text(), re.MULTILINE)
     return int(found[-1]) if found else 80
 

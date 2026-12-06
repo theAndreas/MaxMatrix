@@ -50,9 +50,9 @@ image is byte for byte the same with or without them):
 
   A rule that does not hold makes the number a lower bound again, which is why each has its
   reason. Where a recursion goes through a pointer, the failure names each such call as a rule
-  names it. --cuts adds each call through a pointer a rule cut to a file, for tools/stack_cuts.py,
-  which fails where they change: a rule holds of the programs as they are, and one whose cuts
-  change has its reason read again.
+  names it. --cuts adds each call through a pointer a rule cut to a file, for
+  tools/lib/stack/stack_cuts.py, which fails where they change: a rule holds of the programs as
+  they are, and one whose cuts change has its reason read again.
 
 A call pushes its return address: two bytes, or three on a part with more than 128 KiB of
 flash, as avr-gcc's __AVR_3_BYTE_PC__ says of it.
@@ -70,7 +70,7 @@ cannot use.
 Out of Wordclock's tools/avr-stack.py, for the AVR128DA48 alone, made general.
 
 Usage:
-    tools/avr_stack.py --mcu atmega328p [--never RULES.toml [--cuts FILE --name NAME]]
+    tools/lib/stack/avr_stack.py --mcu atmega328p [--never RULES.toml [--cuts FILE --name NAME]]
                        PROGRAM.elf GRAPH... [--paths]
 
 GRAPH is a .ci file or a folder searched for them.

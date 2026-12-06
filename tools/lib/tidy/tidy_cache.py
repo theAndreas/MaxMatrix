@@ -24,7 +24,7 @@ The stamps are empty files in $XDG_CACHE_HOME/embedded-cpp-template/tidy, ~/.cac
 outside of build/, so that `make clean` keeps them; removing the folder empties the cache.
 
 Usage:
-    run-clang-tidy.py -clang-tidy-binary tools/lib/tidy_cache.py ...
+    run-clang-tidy.py -clang-tidy-binary tools/lib/tidy/tidy_cache.py ...
 """
 
 import hashlib
@@ -36,7 +36,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 # What -E must not get from a compile command: the output and the dependency files, which -E
 # would write into the project instead of the object's folder.

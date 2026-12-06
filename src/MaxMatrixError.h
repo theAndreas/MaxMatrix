@@ -13,9 +13,14 @@
 #ifndef MAXMATRIX_SRC_MAXMATRIXERROR_H_
 #define MAXMATRIX_SRC_MAXMATRIXERROR_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "MaxMatrixAttributes.h"
-#include "MaxMatrixConfig.h"
+// The default of MAXMATRIX_DEV_ERROR_DETECT; a build that sets it with -D uses
+// nothing else of the header, as the variant det does.
+#include "MaxMatrixConfig.h"  // IWYU pragma: keep
+#include "MaxMatrixStandardTypes.h"
 
 namespace max_matrix {
 

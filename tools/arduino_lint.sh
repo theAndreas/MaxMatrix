@@ -36,11 +36,13 @@ main() {
   local copy="${BUILD_DIR}/arduino-lint/${name}"
   rm -rf "${BUILD_DIR}/arduino-lint"
   mkdir -p "${copy}"
-  # Without a file deleted and not yet staged, which git still lists and tar could not read.
+  # Without a file deleted and not yet staged, which git still lists and tar could not read, and
+  # without a submodule, which git lists as its folder and tar would copy whole: another
+  # project's files, by this library's rules.
   local file
   git ls-files -z --cached --others --exclude-standard \
     | while IFS= read -r -d '' file; do
-      if [[ -e "${file}" ]]; then
+      if [[ -f "${file}" ]]; then
         printf '%s\0' "${file}"
       fi
     done \

@@ -13,13 +13,13 @@
 #ifndef MAXMATRIX_SRC_COMMAND_COMMAND_H_
 #define MAXMATRIX_SRC_COMMAND_COMMAND_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixConfig.h"
 #include "MaxMatrixError.h"
-#include "MaxMatrixStandardTypes.h"
 #include "Utility/array.h"
-#include "Utility/span.h"
 
 namespace max_matrix {
 

@@ -54,7 +54,7 @@ Checks: >
 #   library and all host code but the tests are built as gnu++11, as avr-gcc builds a sketch,
 #   where it does not compile; the check reports a header only where a test, built as C++17
 #   for GoogleTest, includes it.
-# house-*: the checks of our own, in tools/lib/tidy_module/; tools/tidy.sh loads them. Without
+# house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
 #   bit class to be any class named Bit (docs/CodingStyle.md H-9); a project whose class has
 #   another name sets house-bitwise-in-bit-class.BitClasses below, names separated by `;`.
@@ -84,7 +84,8 @@ Checks: >
 #   <cstdint>, only <stdint.h>.
 # modernize-return-braced-init-list: `return Error();` says what is returned, `return {};`
 #   hides it.
-# modernize-use-trailing-return-type: Google puts the return type in front.
+# modernize-use-trailing-return-type: Google puts the return type in front, as CodingStyle FN-17
+#   does; a trailing one only where the type needs a parameter, by review.
 # readability-identifier-length: Google allows `f` or `a` and `b` where the scope is a few
 #   lines.
 # readability-math-missing-parentheses: house-operator-precedence holds MISRA C++:2023 Rule 8.0.1
