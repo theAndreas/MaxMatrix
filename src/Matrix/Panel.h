@@ -13,10 +13,14 @@
 #ifndef MAXMATRIX_SRC_MATRIX_PANEL_H_
 #define MAXMATRIX_SRC_MATRIX_PANEL_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
+#include "Max7219/Chain.h"
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixConfig.h"
 #include "MaxMatrixError.h"
+#include "MaxMatrixStandardTypes.h"
 #include "Utility/Byte.h"
 #include "Utility/span.h"
 #include "Wired.h"

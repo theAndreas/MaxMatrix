@@ -12,11 +12,15 @@
 #ifndef MAXMATRIX_SRC_TEXT_TEXT_H_
 #define MAXMATRIX_SRC_TEXT_TEXT_H_
 
+#include <stddef.h>
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Font/Font.h"
 #include "Matrix/Panel.h"
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixConfig.h"
+#include "MaxMatrixError.h"
 #include "Utility/array.h"
 #include "Utility/span.h"
 

@@ -17,10 +17,12 @@
 #ifndef MAXMATRIX_SRC_MAXMATRIX_H_
 #define MAXMATRIX_SRC_MAXMATRIX_H_
 
+#include <stddef.h>
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "MaxMatrixAttributes.h"
 #include "Text/Text.h"
-#include "Utility/reference_wrapper.h"
 
 // What a sketch names, it has through this header alone.
 #include "Command/Command.h"         // IWYU pragma: export
