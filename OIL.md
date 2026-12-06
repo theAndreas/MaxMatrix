@@ -60,7 +60,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 48 | Switches as 1 and 0, without STD_ON and STD_OFF | – | open | |
 | 49 | Fast integer types for what the library computes with | – | done | #183 |
 | 50 | Families of functions as namespaces | – | done | #184 |
-| 51 | A glyph through a parameter | 50 | in progress | |
+| 51 | A glyph through a parameter | 50 | done | #186 |
 
 ### 1 Build with CMake
 
