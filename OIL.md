@@ -57,6 +57,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 45 | The pace of a shifting text in the sketch | 23, 41 | done | #173 |
 | 46 | ESP32, RP2040 and Uno R4 beside the AVR | 12 | done | #177, #178 |
 | 47 | A SPI bus of the sketch's choice | 46 | done | #179 |
+| 48 | Switches as 1 and 0, without STD_ON and STD_OFF | – | open | |
 
 ### 1 Build with CMake
 
@@ -1819,6 +1820,19 @@ matrix now keeps; a `MatrixOf<4>` stays at 66 bytes. Bit banging is unchanged. `
 compiled every example in every variant for the Uno R4, the Pico and the ESP32, and a sketch on a
 second bus compiled for the Pico, with `SPI1`, and for the ESP32, with `SPIClass hspi{HSPI}`; the
 Uno R4 has one bus, `SPI_HOWMANY` 1 in both of its variants. Not run on a board with two buses.
+
+### 48 Switches as 1 and 0, without STD_ON and STD_OFF
+
+The configuration's switches, `MAXMATRIX_USE_SPI`, `MAXMATRIX_USE_PORT_REGISTERS` and
+`MAXMATRIX_DEV_ERROR_DETECT`, take `STD_ON` and `STD_OFF` from `MaxMatrixStandardTypes.h` and are
+tested as `#if(X == STD_ON)`. The template's CodingStyle T-27 asks a switch to be `1` or `0`,
+tested as `#if X`: `#if` reads a name it does not know as `0`, so a test against `STD_ON` with
+neither defined is `0 == 0` and silently on, as Wordclock found when its reference documented a part
+that was switched off. The pair then goes from the library; MaxMatrix stays without Utl, on
+purpose, so nothing takes its place. A break for a sketch that sets a switch with
+`-DMAXMATRIX_USE_SPI=STD_ON`, which reads as `0` once the name is gone: whether the pair stays
+defined for one version, or the README says what to write instead, is decided before it is built.
+`-Wundef` reports the name either way.
 
 ## Decisions
 
