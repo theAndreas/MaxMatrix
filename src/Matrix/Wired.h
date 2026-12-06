@@ -15,7 +15,6 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "Max7219/Chain.h"
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixConfig.h"
