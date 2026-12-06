@@ -226,7 +226,7 @@ Status Font::CheckFont(span<uint8_t const> font) {
     return Error::kNotAFont;
   }
 
-  uint8_t const version{ReadByte(font, kVersionPosition)};
+  uint_fast8_t const version{ReadByte(font, kVersionPosition)};
   bool const header_whole{
       (version == kVersion1) ||
       ((version == kVersion2) && (font.size() >= kHeaderLength2))};
@@ -243,7 +243,7 @@ Status Font::CheckFont(span<uint8_t const> font) {
   size_t offset{header.offset};
   /* the loop ends at the last char rather than past it, as a last char of
    * 0xFFFF has no next; a count would wrap there */
-  uint16_t code{header.first};
+  uint_fast16_t code{header.first};
   bool walked{false};
   while (!walked) {
     if (offset >= font.size()) {
@@ -263,16 +263,16 @@ Status Font::CheckFont(span<uint8_t const> font) {
  */
 Result<Glyph> Font::GetGlyph(span<uint8_t const> font, char c) {
   FontHeader const header{ReadHeader(font)};
-  uint16_t const code{static_cast<uint8_t>(c)};
+  uint_fast16_t const code{static_cast<uint8_t>(c)};
 
   if ((code < header.first) || (code > header.last)) {
     return Error::kUnknownChar;
   }
   size_t offset{header.offset};
-  for (uint16_t skipped{header.first}; skipped < code; skipped++) {
+  for (uint_fast16_t skipped{header.first}; skipped < code; skipped++) {
     offset += ReadByte(font, offset) + 1u;
   }
-  uint8_t const width{ReadByte(font, offset)};
+  uint_fast8_t const width{ReadByte(font, offset)};
   if (width == 0) {
     return Error::kUnknownChar;
   }

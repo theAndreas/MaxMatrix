@@ -45,7 +45,7 @@ static_assert(kErrorTexts.size() ==
 
 __FlashStringHelper const* Status::GetErrorText() const {
   char const* text{kErrorTextUnknownError};
-  auto const index{static_cast<uint8_t>(error_)};
+  auto const index{static_cast<uint_fast8_t>(error_)};
 
   if (index < kErrorTexts.size()) {
     text = static_cast<char const*>(pgm_read_ptr(&kErrorTexts[index]));

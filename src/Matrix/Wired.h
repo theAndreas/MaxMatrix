@@ -102,7 +102,7 @@ class Wired {
    *
    * \param[in] column The column in the buffer.
    */
-  MAXMATRIX_NODISCARD Byte GetColumn(uint8_t column) const {
+  MAXMATRIX_NODISCARD Byte GetColumn(uint_fast8_t column) const {
     return matrix_buffer_[column];
   }
 
@@ -119,7 +119,7 @@ class Wired {
    * \pre `column` lies within the buffer and `bit` within a byte: Panel has
    *      checked and mapped them.
    */
-  void StoreBit(uint8_t column, uint8_t bit, bool value);
+  void StoreBit(uint_fast8_t column, uint8_t bit, bool value);
 
   /*!
    * \brief Turns every LED off in the buffer, and marks every column as

@@ -274,7 +274,7 @@ class Chain {
    *         up, and the chain drives the pins of the last Init() that
    *         succeeded.
    */
-  MAXMATRIX_NODISCARD Status Init(uint8_t number_of_modules);
+  MAXMATRIX_NODISCARD Status Init(uint_fast8_t number_of_modules);
 
   /*!
    * \brief Writes the same register of every MAX7219, with the same value.
@@ -287,7 +287,7 @@ class Chain {
    * \param[in] number_of_modules The MAX7219s in the chain.
    */
   void WriteRegisterAll(max7219::Register address, uint8_t value,
-                        uint8_t number_of_modules);
+                        uint_fast8_t number_of_modules);
 
   /*!
    * \brief Writes the same register of every MAX7219, each with its own value:
@@ -303,7 +303,7 @@ class Chain {
    * \param[in] column The column of a module to write, 0 to 7.
    */
   void WriteRegisterEach(max7219::Register address, span<Byte const> buffer,
-                         uint8_t column);
+                         uint_fast8_t column);
 
  private:
 #if (MAXMATRIX_USE_PORT_REGISTERS == STD_ON)

@@ -63,7 +63,7 @@ Chain::Chain(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
       clock_pin_{clock_pin.number} {}
 #endif
 
-Status Chain::Init(uint8_t number_of_modules) {
+Status Chain::Init(uint_fast8_t number_of_modules) {
   if (!HasBoardPins()) {
     return Error::kOutOfRange;
   }
@@ -106,28 +106,30 @@ Status Chain::Init(uint8_t number_of_modules) {
 // length
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void Chain::WriteRegisterAll(max7219::Register address, uint8_t value,
-                             uint8_t number_of_modules) {
+                             uint_fast8_t number_of_modules) {
   if (!IsSetUp()) {
     return;
   }
   StartTransmission();
-  for (uint8_t module{0}; module < number_of_modules; module++) {
+  for (uint_fast8_t module{0}; module < number_of_modules; module++) {
     Transfer(address, value);
   }
   StopTransmission();
 }
 
 void Chain::WriteRegisterEach(max7219::Register address,
-                              span<Byte const> buffer, uint8_t column) {
+                              span<Byte const> buffer, uint_fast8_t column) {
   if (!IsSetUp()) {
     return;
   }
-  // A byte, as the buffer of at most kMaxNumberOfModules modules is: the index
-  // then steps on in 8 bits, where the Uno would compute a size_t in 16.
-  auto const columns{static_cast<uint8_t>(buffer.size())};
+  // A byte on the Uno, as the buffer of at most kMaxNumberOfModules modules
+  // is: the index then steps on in 8 bits, where it would compute a size_t
+  // in 16.
+  auto const columns{static_cast<uint_fast8_t>(buffer.size())};
 
   StartTransmission();
-  for (uint8_t index{column}; index < columns; index += kColumnNumberOfModule) {
+  for (uint_fast8_t index{column}; index < columns;
+       index += kColumnNumberOfModule) {
     Transfer(address, buffer[index].ToInteger());
   }
   StopTransmission();

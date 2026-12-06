@@ -257,7 +257,7 @@ class Matrix {
     return MAXMATRIX_REPORT_ERROR("GetColumn", panel_.GetColumn(x));
   }
 
-  /*! \copydoc internal::Panel::GetColumn(Module, uint8_t) const */
+  /*! \copydoc internal::Panel::GetColumn(Module, uint_fast8_t) const */
   MAXMATRIX_NODISCARD Result<Byte> GetColumn(Module module,
                                              uint8_t column) const {
     return MAXMATRIX_REPORT_ERROR("GetColumn",
@@ -282,7 +282,7 @@ class Matrix {
     return MAXMATRIX_REPORT_ERROR("GetRow", panel_.GetRow(y, values));
   }
 
-  /*! \copydoc internal::Panel::GetRow(Module, uint8_t) const */
+  /*! \copydoc internal::Panel::GetRow(Module, uint_fast8_t) const */
   MAXMATRIX_NODISCARD Result<Byte> GetRow(Module module, uint8_t row) const {
     return MAXMATRIX_REPORT_ERROR("GetRow", panel_.GetRow(module, row));
   }
@@ -385,7 +385,7 @@ class Matrix {
   /*! \copydoc internal::Panel::SetColumn(X, Byte) */
   void SetColumn(X x, Byte value);
 
-  /*! \copydoc internal::Panel::SetColumn(Module, uint8_t, Byte) */
+  /*! \copydoc internal::Panel::SetColumn(Module, uint_fast8_t, Byte) */
   void SetColumn(Module module, uint8_t column, Byte value);
 
   /*!
@@ -400,7 +400,7 @@ class Matrix {
    */
   void SetRow(Y y, span<Byte const> values);
 
-  /*! \copydoc internal::Panel::SetRow(Module, uint8_t, Byte) */
+  /*! \copydoc internal::Panel::SetRow(Module, uint_fast8_t, Byte) */
   void SetRow(Module module, uint8_t row, Byte value);
 
   /*! \copydoc internal::Panel::SetDot(Point, bool) */
@@ -420,7 +420,7 @@ class Matrix {
   /*! \copydoc internal::Panel::FillRect(Point, Point, bool) */
   void FillRect(Point corner, Point opposite_corner, bool value);
 
-  /*! \copydoc internal::Panel::DrawCircle(Point, int16_t, bool) */
+  /*! \copydoc internal::Panel::DrawCircle(Point, int_fast16_t, bool) */
   void DrawCircle(Point centre, int16_t radius, bool value);
 
   /*!
@@ -444,7 +444,7 @@ class Matrix {
     DrawBitmap(top_left, kRowNumberOfModule, bitmap);
   }
 
-  /*! \copydoc internal::Panel::DrawBitmap(Point, uint8_t,
+  /*! \copydoc internal::Panel::DrawBitmap(Point, uint_fast8_t,
    * span<uint8_t const>) */
   void DrawBitmap(Point top_left, uint8_t height, span<uint8_t const> bitmap);
 
