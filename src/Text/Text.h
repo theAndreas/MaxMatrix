@@ -55,8 +55,9 @@ class Text {
    *
    * A char that shifts in already goes on in the font it started in.
    *
-   * \param[in] font The font, in flash, in the format Font describes.
-   * \return Error::kOk, or Error::kNotAFont if Font::CheckFont() does not take
+   * \param[in] font The font, in flash, in the format max_matrix::font
+   *                 describes.
+   * \return Error::kOk, or Error::kNotAFont if font::CheckFont() does not take
    *         it; the font then stays as it was.
    * \pre `font` lives as long as it is set; otherwise every char is drawn from
    *      memory that is no longer the font, which is undefined.

@@ -37,7 +37,7 @@ constexpr size_t kFlashTextLength{0xFFFFu};
 Text::Text() = default;
 
 Status Text::SetFont(span<uint8_t const> font) {
-  Status const status{Font::CheckFont(font)};
+  Status const status{font::CheckFont(font)};
 
   if (status.IsOk()) {
     font_ = font;
@@ -46,7 +46,7 @@ Status Text::SetFont(span<uint8_t const> font) {
 }
 
 Status Text::SetChar(Panel& panel, Point top_left, char c) const {
-  Result<Glyph> const found{Font::GetGlyph(GetFont(), c)};
+  Result<Glyph> const found{font::GetGlyph(GetFont(), c)};
 
   if (found.IsOk()) {
     SetGlyph(panel, top_left, found.GetValue());
@@ -56,7 +56,7 @@ Status Text::SetChar(Panel& panel, Point top_left, char c) const {
 
 // The glyph that shifts in stays as it was for a char the font lacks.
 Status Text::SetCharWithShift(char c) {
-  Result<Glyph> const found{Font::GetGlyph(GetFont(), c)};
+  Result<Glyph> const found{font::GetGlyph(GetFont(), c)};
 
   if (found.IsOk()) {
     glyph_ = found.GetValue();
@@ -90,9 +90,9 @@ Status Text::DrawText(Panel& panel, span<char const> text,
   span<char const> chars{ReadChars(text, position, in_flash, buffer)};
 
   while (!IsEndOfText(chars, 0)) {
-    DecodedChar const decoded{Font::DecodeChar(chars)};
+    DecodedChar const decoded{font::DecodeChar(chars)};
     position += decoded.length;
-    Result<Glyph> const found{Font::GetGlyph(GetFont(), decoded.c)};
+    Result<Glyph> const found{font::GetGlyph(GetFont(), decoded.c)};
     if (!found.IsOk()) {
       return found.GetError();
     }
@@ -261,7 +261,7 @@ void Text::ReadNextChar() {
       position_ = 0;
       may_start_over = false;
     } else {
-      DecodedChar const decoded{Font::DecodeChar(chars)};
+      DecodedChar const decoded{font::DecodeChar(chars)};
       position_ += decoded.length;
       // A char the font lacks leaves the counter idle, and the loop reads on.
       Discard(SetCharWithShift(decoded.c));

@@ -221,7 +221,7 @@ array<uint8_t, kDefaultFontSize> const kDefaultFont PROGMEM{make_array<uint8_t>(
  * The chars are walked by their offset into the span, which is checked against
  * its size before each read.
  */
-Status Font::CheckFont(span<uint8_t const> font) {
+Status font::CheckFont(span<uint8_t const> font) {
   if ((font.size() < kHeaderLength1) || (ReadByte(font, 0) != kFileIndicator)) {
     return Error::kNotAFont;
   }
@@ -261,7 +261,7 @@ Status Font::CheckFont(span<uint8_t const> font) {
  * many columns on. The header is read again on every call rather than kept:
  * five bytes from flash cost less than the RAM to keep them.
  */
-Result<Glyph> Font::GetGlyph(span<uint8_t const> font, char c) {
+Result<Glyph> font::GetGlyph(span<uint8_t const> font, char c) {
   FontHeader const header{ReadHeader(font)};
   uint_fast16_t const code{static_cast<uint8_t>(c)};
 
@@ -279,7 +279,7 @@ Result<Glyph> Font::GetGlyph(span<uint8_t const> font, char c) {
   return Glyph{font.subspan(offset + 1).first(width), header.height};
 }
 
-DecodedChar Font::DecodeChar(span<char const> text) {
+DecodedChar font::DecodeChar(span<char const> text) {
   uint8_t const lead_byte{static_cast<uint8_t>(text[0])};
   uint8_t const next_byte{internal::IsEndOfText(text, 1)
                               ? uint8_t{0}
