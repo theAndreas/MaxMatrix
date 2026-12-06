@@ -54,7 +54,7 @@ void ControlLink::AskForPicture(uint32_t now) {
   if (picture_timed_ && (waited < wait_for)) {
     return;
   }
-  if (!port_.get().Write(ControlCommand::MakePicture() + "\n")) {
+  if (!port_.get().Write(control_command::MakePicture() + "\n")) {
     return;
   }
   picture_asked_ = true;
@@ -102,7 +102,7 @@ bool ControlLink::Take(std::string const& line) {
     ready_ = true;
     picture_asked_ = false;
   }
-  ControlPicture picture{ControlCommand::DecodePicture(line)};
+  ControlPicture picture{control_command::DecodePicture(line)};
   if (!picture.answers_picture) {
     return true;
   }

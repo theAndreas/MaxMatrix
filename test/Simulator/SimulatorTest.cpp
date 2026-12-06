@@ -187,7 +187,7 @@ TEST(SimulatorTest, StatusLineListsTheIntensitiesFromTheLeft) {
   SimulatorPanel const panel;
   ResetChainWithDistinctIntensities();
 
-  std::string const line{SimulatorTerminal::GetStatusLine(panel)};
+  std::string const line{simulator_terminal::GetStatusLine(panel)};
 
   EXPECT_EQ(line, "FC16, 4 modules, intensity 3 2 1 0, 0 frames");
 }
@@ -200,7 +200,7 @@ TEST(SimulatorTest, StatusLineFollowsTheMounting) {
   ResetChainWithDistinctIntensities();
   panel.SetUpsideDown(true);
 
-  std::string const line{SimulatorTerminal::GetStatusLine(panel)};
+  std::string const line{simulator_terminal::GetStatusLine(panel)};
 
   EXPECT_EQ(line, "FC16, 4 modules, upside down, intensity 0 1 2 3, 0 frames");
 }

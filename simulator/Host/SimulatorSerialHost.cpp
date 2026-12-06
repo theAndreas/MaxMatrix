@@ -31,15 +31,15 @@ SimulatorSerialHost::SimulatorSerialHost()
 
 SimulatorSerialHost::~SimulatorSerialHost() {
   if (client_ != kSimulatorSocketNone) {
-    SimulatorSocket::Close(client_);
+    simulator_socket::Close(client_);
   }
   if (listener_ != kSimulatorSocketNone) {
-    SimulatorSocket::Close(listener_);
+    simulator_socket::Close(listener_);
   }
 }
 
 bool SimulatorSerialHost::Begin(uint16_t port) {
-  listener_ = SimulatorSocket::OpenListener(port);
+  listener_ = simulator_socket::OpenListener(port);
   return listener_ != kSimulatorSocketNone;
 }
 
@@ -58,7 +58,7 @@ std::string SimulatorSerialHost::Task() {
     if (length > 0) {
       received.append(chunk.data(), static_cast<size_t>(length));
     } else {
-      if (SimulatorSocket::IsGone(length)) {
+      if (simulator_socket::IsGone(length)) {
         DropClient();
       }
       break;
@@ -71,7 +71,7 @@ std::string SimulatorSerialHost::Task() {
 void SimulatorSerialHost::Send(std::string const& text) {
   bool const to_send{(client_ != kSimulatorSocketNone) && !text.empty()};
 
-  if (to_send && !SimulatorSocket::SendAll(client_, text)) {
+  if (to_send && !simulator_socket::SendAll(client_, text)) {
     DropClient();
   }
 }
@@ -88,16 +88,16 @@ void SimulatorSerialHost::AcceptClient() {
       break;
     }
     if ((client_ == kSimulatorSocketNone) &&
-        SimulatorSocket::SetNonBlocking(accepted)) {
+        simulator_socket::SetNonBlocking(accepted)) {
       client_ = accepted;
     } else {
-      SimulatorSocket::Close(accepted);
+      simulator_socket::Close(accepted);
     }
   }
 }
 
 // Closes the client's connection, so that the next one may connect.
 void SimulatorSerialHost::DropClient() {
-  SimulatorSocket::Close(client_);
+  simulator_socket::Close(client_);
   client_ = kSimulatorSocketNone;
 }

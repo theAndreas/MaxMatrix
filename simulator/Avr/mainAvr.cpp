@@ -88,7 +88,7 @@ bool RunAvr() {
  *         `kSimulatorRunExitUsage` if the command line is wrong.
  */
 int main(int argc, char** argv) {
-  if (!SimulatorRun::SetUp(argc, argv, options, panel) ||
+  if (!simulator_run::SetUp(argc, argv, options, panel) ||
       (options.GetElfFile() == nullptr)) {
     SimulatorOptions::PrintUsage(*argv);
     return kSimulatorRunExitUsage;
@@ -104,5 +104,5 @@ int main(int argc, char** argv) {
   if (!RunAvr()) {
     return kSimulatorRunExitFailed;
   }
-  return SimulatorRun::End(options, panel);
+  return simulator_run::End(options, panel);
 }

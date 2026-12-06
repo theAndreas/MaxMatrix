@@ -235,7 +235,7 @@ bool ControlSerialPort::Write(std::string const& data) {
     return false;
   }
   int const descriptor{descriptor_};
-  bool const sent{ControlStream::SendAll(
+  bool const sent{control_stream::SendAll(
       data,
       [descriptor](char const* bytes, size_t length) {
         return write(descriptor, bytes, length);
@@ -256,7 +256,7 @@ bool ControlSerialPort::Read(std::string& data) {
     return false;
   }
   int const descriptor{descriptor_};
-  bool const open{ControlStream::ReceiveAvailable(
+  bool const open{control_stream::ReceiveAvailable(
       data,
       [descriptor](char* bytes, size_t length) {
         return read(descriptor, bytes, length);

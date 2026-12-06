@@ -50,7 +50,7 @@ bool SimulatorFrontEnd::Begin(SimulatorOptions const& options) {
   }
   std::cout.flush();
   if (terminal_on_) {
-    SimulatorTerminal::Clear();
+    simulator_terminal::Clear();
   }
   return true;
 }
@@ -72,7 +72,7 @@ void SimulatorFrontEnd::Follow(SimulatorPanel& panel, uint32_t now) {
     if (web_on_) {
       web_.Send(panel);
     } else if (terminal_on_) {
-      SimulatorTerminal::Draw(panel);
+      simulator_terminal::Draw(panel);
     } else {
       // neither draws while the run lasts: --for prints the panel at its end
     }

@@ -131,7 +131,7 @@ bool ControlTcpPort::Write(std::string const& data) {
     return false;
   }
   Socket const connection{ToSocket(socket_)};
-  bool const sent{ControlStream::SendAll(
+  bool const sent{control_stream::SendAll(
       data,
       [connection](char const* bytes, size_t length) {
         return send(connection, bytes, ToLength(length), kSendFlags);
@@ -152,7 +152,7 @@ bool ControlTcpPort::Read(std::string& data) {
     return false;
   }
   Socket const connection{ToSocket(socket_)};
-  bool const open{ControlStream::ReceiveAvailable(
+  bool const open{control_stream::ReceiveAvailable(
       data,
       [connection](char* bytes, size_t length) {
         return recv(connection, bytes, ToLength(length), 0);

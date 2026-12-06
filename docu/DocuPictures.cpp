@@ -734,7 +734,7 @@ uint8_t CheckPictures(Pictures const& pictures, std::string const& folder) {
 
   for (Picture const& picture : pictures) {
     std::string const path = folder + "/" + picture.first;
-    SimulatorFileText const file{SimulatorFile::Read(path.c_str())};
+    SimulatorFileText const file{simulator_file::Read(path.c_str())};
     if (!picture.second.empty() &&
         (!file.complete || (file.text != picture.second))) {
       std::cerr << path
