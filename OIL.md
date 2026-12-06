@@ -59,6 +59,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 47 | A SPI bus of the sketch's choice | 46 | done | #179 |
 | 48 | Switches as 1 and 0, without STD_ON and STD_OFF | – | open | |
 | 49 | Fast integer types for what the library computes with | – | done | #183 |
+| 50 | Families of functions as namespaces | – | in progress | #184 |
 
 ### 1 Build with CMake
 
@@ -1854,6 +1855,21 @@ of flash smaller, on the Pico 56 to 88, on the ESP32 80 to 176; the RAM of all t
 `DrawLine()` and `DrawCircle()` keep their points as `int16_t`, as each use widens them to
 `int32_t`. A syntax check of `src/` for a Cortex-M0+ with `-Wconversion`, where the fast types are
 32 bits wide, found one sum that went unsigned there, `x` plus a column in `SetSprite()`.
+
+### 50 Families of functions as namespaces
+
+The template's CodingStyle C-18, since its v0.21.0, asks a family of functions without state for a
+namespace rather than a class whose every function is `static`. Seven classes were such a family:
+`Font` in the library, `ControlCommand` and `ControlStream` in the control program, and
+`SimulatorFile`, `SimulatorSocket`, `SimulatorRun` and `SimulatorTerminal` in the simulator.
+`Bit<T>` and `ArrayElement` stay classes, a class template whose functions take their type from
+its parameter and a trait a template reads, which C-18 leaves out.
+
+Decided on 2026-12-06: the namespace is named in `snake_case`, `max_matrix::font`, and in the host
+code with the prefix its classes have, `simulator_terminal`; its file keeps its name in
+`PascalCase`, against F-3, which names a family's file in lower case, as every other file of the
+repository is `PascalCase` (#45). A sketch that called `max_matrix::Font::GetGlyph()` now calls
+`max_matrix::font::GetGlyph()`; no example did.
 
 ## Decisions
 
