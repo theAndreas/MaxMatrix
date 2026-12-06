@@ -6,7 +6,8 @@
 # Checks the style of the C++ sources (clang-format, cpplint, and the indent
 # of the lines that continue a Doxygen command, tools/lib/lint/doc_indent.py), of the
 # scripts (shellcheck, with the checks .shellcheckrc turns on) and of the CI
-# workflow (actionlint). With --fix, formats the C++ sources instead of only
+# workflow (actionlint), and that every C++ source, script and Python file of the
+# repository is ASCII. With --fix, formats the C++ sources instead of only
 # checking them. The Python scripts are read by ruff. The tools run from the
 # environment uv.lock pins, through `uv run --frozen`, so that every machine
 # checks the same; doc_indent.py needs only Python's standard library.
@@ -62,6 +63,20 @@ main() {
   "${UV_RUN[@]}" python tools/lib/lint/cpplint_house.py --quiet "${sources[@]}" || failed=1
   "${UV_RUN[@]}" shellcheck -x "${scripts[@]}" || failed=1
   "${UV_RUN[@]}" actionlint || failed=1
+  # CodingStyle F-10: a source is ASCII, the template's own in tools/ as well. grep names the file
+  # and the line of each byte above 0x7F, -a also in a file with a NUL; /dev/null keeps it from
+  # reading standard input where there is no file. Its status 1 is no match, 2 a file it could
+  # not read.
+  local text
+  list_files text '\.(h|cpp|ino|sh|py)$' '*'
+  local status=0
+  LC_ALL=C grep -naH $'[\x80-\xff]' /dev/null "${text[@]}" || status=$?
+  if ((status == 0)); then
+    err "Not ASCII (CodingStyle F-10): write a char beyond it as an escape, or by its name."
+    failed=1
+  elif ((status > 1)); then
+    failed=1
+  fi
   "${UV_RUN[@]}" ruff check --quiet --force-exclude "${python[@]}" || failed=1
   exit "${failed}"
 }
