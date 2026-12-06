@@ -15,7 +15,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "MaxMatrixAttributes.h"
 #include "MaxMatrixError.h"
 #include "MaxMatrixPgmspace.h"
