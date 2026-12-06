@@ -8,7 +8,7 @@ through.
 | File | What it is |
 |---|---|
 | `setup.sh` | `make setup`: the submodules a clone left empty, what each target needs, as its pinned Arduino core, and what `prepare()` of `project.sh` builds |
-| `lint.sh` | `make lint` and `make fmt`: clang-format, cpplint, the Doxygen indent, shellcheck, actionlint, ruff |
+| `lint.sh` | `make lint` and `make fmt`: clang-format, cpplint, the Doxygen indent, shellcheck, actionlint, ruff, and that every source is ASCII |
 | `compile_examples.sh` | `make examples`: every example for each target and variant; the table of flash and RAM |
 | `documented_sizes.py` | `make sizes`: the README's table against the last `make examples` |
 | `self_check.sh` | `make self-check`: examples/SelfCheck in simavr, on each target simavr runs |

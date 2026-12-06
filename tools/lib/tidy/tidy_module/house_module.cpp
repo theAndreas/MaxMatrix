@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The module house: checks of the rules every project made from the template
-// keeps, which clang-tidy's own checks do not. tools/lib/tidy/tidy_module.sh builds
-// it, and tools/tidy.sh loads it with --load; .clang-tidy turns its checks on
-// as house-*.
+// keeps, which clang-tidy's own checks do not. tools/lib/tidy/tidy_module.sh
+// builds it, and tools/tidy.sh loads it with --load; .clang-tidy turns its
+// checks on as house-*.
 
+#include "arduino_byte_check.h"
 #include "bitwise_in_bit_class_check.h"
 #include "braced_member_init_check.h"
 #include "braced_var_init_check.h"
@@ -24,6 +25,7 @@ class HouseModule : public clang::tidy::ClangTidyModule {
  public:
   void addCheckFactories(
       clang::tidy::ClangTidyCheckFactories& factories) override {
+    factories.registerCheck<ArduinoByteCheck>("house-arduino-byte");
     factories.registerCheck<BitwiseInBitClassCheck>(
         "house-bitwise-in-bit-class");
     factories.registerCheck<BracedMemberInitCheck>("house-braced-member-init");
