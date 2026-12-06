@@ -540,7 +540,12 @@ parameter, and returned as a `Result<Glyph>` it cost the examples that draw text
 of flash on the Uno (OIL 51). A new reason gets its own value in the enum, a text in `kErrorTexts`
 (`src/MaxMatrixError.cpp`), a case in `kTextCases` of `test/MaxMatrixErrorTest.cpp`, and each
 way to fail a case of `ErrorCaseTest` there, which checks the reason and that the call changes
-nothing. `Command::Feed()` answers a failed line with
+nothing. One function does change something when it fails: `SetText()` draws the chars before
+one the font lacks, and returns `Error::kUnknownChar`, so that a text from outside shows as far
+as it can; its cases in `ErrorCaseTest` fail on the first char, and `TextTest` pins the chars
+drawn before one that fails, from RAM and from flash.
+Checking the text first walks it twice, 130 to 166 bytes of flash more on the Uno (OIL 51).
+`Command::Feed()` answers a failed line with
 `GetErrorText()` on the `Print` it is given, and returns the reason as well.
 
 A result whose drop is a mistake is `MAXMATRIX_NODISCARD` (FN-10): a getter's, whose value would
