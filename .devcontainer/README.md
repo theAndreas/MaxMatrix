@@ -20,7 +20,7 @@ another container is lost with that container.
 | `g++`, `gdb` (from the base image) | the tests on the host, and what `tools/project.sh` prepares |
 | `cmake`, `ninja`, GoogleTest | the tests on the host: `cmake --workflow --preset default` |
 | `uv` | the Python tools that `uv.lock` pins, in `.venv-devcontainer`: clang-format, clang-tidy, cpplint, gcovr, shellcheck, actionlint, ruff, copier |
-| `clang` | the tests a second time, by another compiler: `make clang` |
+| `clang` | the tests a second time, by another compiler: `make clang`, and as C++20 by both: `make cxx20` |
 | `clangd` | IntelliSense, see below |
 | LLVM's headers, in `/opt/llvm-23/include` | the checks of our own, `house-*`, a module that `tools/lib/tidy/tidy_module.sh` builds and `tools/tidy.sh` loads |
 | `jq` | the compilation database of `tools/tidy.sh` |

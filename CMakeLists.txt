@@ -1,6 +1,7 @@
 # Host-side tests against the Arduino stand-in in test/mock/, built once per transfer path.
 #
 #   make tests      # cmake --workflow --preset default, and the presets clang, sanitize, coverage
+#   make cxx20      # the same as C++20, by GCC and by clang: MAXMATRIX_CXX20
 #   make avr        # the examples as the Uno runs them, in simavr: MAXMATRIX_AVR_TESTS
 #
 # In the root rather than under test/, so that compile_commands.json covers the library itself and
@@ -15,8 +16,18 @@ option(MAXMATRIX_AVR_TESTS "Build every example for the Uno and run it in simavr
 
 # The library and the mock are built as gnu++11, which is what avr-gcc compiles a sketch with, so a
 # construct the Uno cannot take fails here too. Only the tests are C++17, because GoogleTest 1.17
-# needs it.
-set(CMAKE_CXX_STANDARD 11)
+# needs it. Under the presets cxx20 and clang-cxx20 all of it is C++20, as a newer core builds a
+# sketch, which removes and changes what C++17 still allows, as an increment of a volatile.
+if(MAXMATRIX_CXX20)
+    set(LibraryStandard 20)
+    set(TestStandard 20)
+    set(CheckStandards c++20)
+else()
+    set(LibraryStandard 11)
+    set(TestStandard 17)
+    set(CheckStandards gnu++11 c++17)
+endif()
+set(CMAKE_CXX_STANDARD ${LibraryStandard})
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
@@ -48,7 +59,7 @@ target_compile_definitions(ArduinoMock PUBLIC ARDUINO_ARCH_AVR)
 
 # The MAX7219 model on its own, once: it does not depend on the transfer path.
 add_executable(Max7219Test test/model/Max7219Test.cpp)
-set_target_properties(Max7219Test PROPERTIES CXX_STANDARD 17)
+set_target_properties(Max7219Test PROPERTIES CXX_STANDARD ${TestStandard})
 target_link_libraries(Max7219Test PRIVATE Max7219Model GTest::gtest_main)
 target_include_directories(Max7219Test PRIVATE test)
 gtest_discover_tests(Max7219Test TEST_PREFIX "model/" NO_PRETTY_VALUES)
@@ -62,7 +73,7 @@ add_library(SimulatorHosts STATIC simulator/Host/SimulatorSocket.cpp simulator/H
 target_include_directories(SimulatorHosts PUBLIC simulator src)
 foreach(Test SimulatorWebSocketTest SimulatorWebHostTest SimulatorSerialHostTest)
     add_executable(${Test} test/Simulator/${Test}.cpp)
-    set_target_properties(${Test} PROPERTIES CXX_STANDARD 17)
+    set_target_properties(${Test} PROPERTIES CXX_STANDARD ${TestStandard})
     target_link_libraries(${Test} PRIVATE SimulatorHosts GTest::gtest_main)
     # test/ for CaseName.h, which names the cases of a table
     target_include_directories(${Test} PRIVATE test)
@@ -79,7 +90,7 @@ target_link_libraries(Simulator PUBLIC SimulatorHosts ArduinoMock)
 # read at run time, so that a change to the page needs a reload in the browser rather than a rebuild
 target_compile_definitions(Simulator PRIVATE SIMULATOR_PAGE="${PROJECT_SOURCE_DIR}/simulator/Web/index.html")
 add_executable(SimulatorTest test/Simulator/SimulatorTest.cpp)
-set_target_properties(SimulatorTest PROPERTIES CXX_STANDARD 17)
+set_target_properties(SimulatorTest PROPERTIES CXX_STANDARD ${TestStandard})
 target_link_libraries(SimulatorTest PRIVATE Simulator GTest::gtest_main)
 target_include_directories(SimulatorTest PRIVATE test)
 gtest_discover_tests(SimulatorTest TEST_PREFIX "simulator/" NO_PRETTY_VALUES)
@@ -89,7 +100,7 @@ gtest_discover_tests(SimulatorTest TEST_PREFIX "simulator/" NO_PRETTY_VALUES)
 add_subdirectory(control)
 foreach(Test ControlCommandTest ControlLinkTest ControlPortTest)
     add_executable(${Test} test/Control/${Test}.cpp)
-    set_target_properties(${Test} PROPERTIES CXX_STANDARD 17)
+    set_target_properties(${Test} PROPERTIES CXX_STANDARD ${TestStandard})
     target_link_libraries(${Test} PRIVATE Control SimulatorHosts GTest::gtest_main)
     # test/ for CaseName.h, which names the cases of a table
     target_include_directories(${Test} PRIVATE test)
@@ -131,7 +142,7 @@ function(add_maxmatrix_variant Variant)
 
     # The support once per variant, its objects linked into every binary, the report of the det variant among them.
     add_library(MaxMatrixTestSupport-${Variant} OBJECT test/MaxMatrixTestSupport.cpp)
-    set_target_properties(MaxMatrixTestSupport-${Variant} PROPERTIES CXX_STANDARD 17)
+    set_target_properties(MaxMatrixTestSupport-${Variant} PROPERTIES CXX_STANDARD ${TestStandard})
     # MaxMatrixTestSupport.h for the tests in the folders below test/, by its name, as src/ is
     target_include_directories(MaxMatrixTestSupport-${Variant} PUBLIC ${PROJECT_SOURCE_DIR}/test)
     target_link_libraries(MaxMatrixTestSupport-${Variant} PUBLIC MaxMatrix-${Variant} GTest::gtest)
@@ -139,7 +150,7 @@ function(add_maxmatrix_variant Variant)
     foreach(Folder ${MaxMatrixTestFolders})
         set(Test MaxMatrixTest-${Variant}-${Folder})
         add_executable(${Test} ${MaxMatrix${Folder}Tests})
-        set_target_properties(${Test} PROPERTIES CXX_STANDARD 17)
+        set_target_properties(${Test} PROPERTIES CXX_STANDARD ${TestStandard})
         target_link_libraries(${Test} PRIVATE MaxMatrixTestSupport-${Variant} GTest::gtest_main)
         # NO_PRETTY_VALUES keeps the names the tests give their parameters - /90 rather than the enum's /1.
         gtest_discover_tests(${Test} TEST_PREFIX "${Variant}/" NO_PRETTY_VALUES)
@@ -197,18 +208,20 @@ add_maxmatrix_variant(portable MAXMATRIX_USE_PORT_REGISTERS=0)
 # The library's own report, which prints on Serial: in a binary of its own, as the tests above define the report
 # themselves to record it, and the default is linked only where nothing else defines it.
 add_executable(MaxMatrixErrorReportTest test/MaxMatrixErrorReportTest.cpp)
-set_target_properties(MaxMatrixErrorReportTest PROPERTIES CXX_STANDARD 17)
+set_target_properties(MaxMatrixErrorReportTest PROPERTIES CXX_STANDARD ${TestStandard})
 target_link_libraries(MaxMatrixErrorReportTest PRIVATE MaxMatrix-det GTest::gtest_main)
 gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/")
 
-# What the compiler has to warn of, test/compile_warn/: in gnu++11, as a sketch is built, and in C++17, as the tests are.
-add_compile_warn_tests(DIRECTORY ${PROJECT_SOURCE_DIR}/test/compile_warn STANDARDS gnu++11 c++17
+# What the compiler has to warn of, test/compile_warn/: in gnu++11, as a sketch is built, and in C++17, as the tests
+# are; or in C++20 alone.
+add_compile_warn_tests(DIRECTORY ${PROJECT_SOURCE_DIR}/test/compile_warn STANDARDS ${CheckStandards}
                        INCLUDES ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/test/mock ${PROJECT_SOURCE_DIR}/test/model)
 # What must not compile, test/compile_fail/: make_array() given a value that does not fit, which stops the constant
 # evaluation with a call of ValueOutOfRange(), and arguments in swapped places, which FN-16 of CodingStyle.md gives a
 # type each; each case's "// Expected:" line names the message. In gnu++11, as a sketch is built, and in C++17, as the
-# tests are. The facade includes the core, so the mock and the model are on the path, as for test/compile_warn/.
-add_compile_fail_tests(DIRECTORY ${PROJECT_SOURCE_DIR}/test/compile_fail STANDARDS gnu++11 c++17
+# tests are; or in C++20 alone. The facade includes the core, so the mock and the model are on the path, as for
+# test/compile_warn/.
+add_compile_fail_tests(DIRECTORY ${PROJECT_SOURCE_DIR}/test/compile_fail STANDARDS ${CheckStandards}
                        INCLUDES ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/test/mock ${PROJECT_SOURCE_DIR}/test/model)
 
 # The pictures in docu/ are drawn from the library and the model rather than by hand: DocuPictures writes them, and the
@@ -234,7 +247,7 @@ if(Simavr_FOUND)
     add_executable(SimulatorAvr simulator/Avr/mainAvr.cpp simulator/Avr/SimulatorAvr.cpp)
     target_link_libraries(SimulatorAvr PRIVATE Simulator PkgConfig::Simavr)
     add_executable(SimulatorAvrTest test/Simulator/SimulatorAvrTest.cpp)
-    set_target_properties(SimulatorAvrTest PROPERTIES CXX_STANDARD 17)
+    set_target_properties(SimulatorAvrTest PROPERTIES CXX_STANDARD ${TestStandard})
     target_link_libraries(SimulatorAvrTest PRIVATE Simulator PkgConfig::Simavr GTest::gtest_main)
     gtest_discover_tests(SimulatorAvrTest TEST_PREFIX "simulator/")
 elseif(MAXMATRIX_AVR_TESTS)
