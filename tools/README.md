@@ -22,7 +22,7 @@ through.
 | `self_contained_headers.py` | `make headers`: every header compiled on its own |
 | `docs.sh` | `make docs`: Doxygen, failing on a gap |
 | `arduino_lint.sh` | `make arduino-lint` |
-| `changelog.py` | `make changelog`: the entries of `changelog.d/`, a file for each change, gathered into `CHANGELOG.md` for a release, and the version written into `library.properties`, `library.json` and `project()` of `CMakeLists.txt`, which `release.yml` compares with the tag; `make lint` checks that each is an entry |
+| `changelog.py` | `make changelog`: the entries of `changelog.d/`, a file for each change, gathered into `CHANGELOG.md` for a release, and the version written into `library.properties`, `library.json` and `project()` of `CMakeLists.txt`, which `release.yml` compares with the tag, and into the headers `tools/project.mk` adds to `VERSION_HEADERS`; `make lint` checks that each is an entry |
 | `common.sh` | What the shell scripts share: the paths, the defaults of `project.sh`, the targets, `select_target()`, the `target_` functions each build system answers, and `download`, which tries a download three times. A script of the project's own sources it as well |
 | `project.sh` | The project's: the targets, each with its board and core, the variants and the hooks |
 | `project.mk` | The project's: its own targets of the `Makefile` |

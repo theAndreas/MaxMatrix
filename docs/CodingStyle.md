@@ -205,19 +205,15 @@ class Duration {
 
 ## Names
 
-A name says what the entity is or does, in the terms of its domain: `brightness`, not `val`;
-`ReadTemperature()`, not `Process()`. No abbreviation but the common ones (`i` for an index,
-`n` for a count) and those of the domain (`pwm`, `adc`). A short name is fine where its scope is
-a few lines, as Google allows; the further a name is seen, the more it says. Checked by review:
-`readability-identifier-length` is off for that reason.
+| Id | Rule | Checked by |
+|---|---|---|
+| N-1 | A name says what the entity is or does, in the terms of its domain: `brightness`, not `val`; `ReadTemperature()`, not `Process()`. No abbreviation but the common ones (`i` for an index, `n` for a count) and those of the domain (`pwm`, `adc`). A short name is fine where its scope is a few lines, as Google allows; the further a name is seen, the more it says. | Review; `readability-identifier-length` is off for that reason |
+| N-2 | A template parameter is named for its role, as any other name, never by a single letter, not even where the scope is short: `template <typename Value, typename Error> class Result`, `\tparam Element`, not `T` and `E`. A pack is plural: `typename... Args`. | Review; no check of clang-tidy asks for a length of a template parameter alone, a candidate for a check of our own (ROADMAP C-3) |
+| N-3 | Names as Google gives them, in the table below. | `readability-identifier-naming`; `.clang-tidy` is the authority |
+| N-4 | A type that mimics one of the standard library takes its names, as `array`, `size_type`; the project lists it in `.clang-tidy`. | `readability-identifier-naming`, with the project's list |
+| N-5 | No name belongs to the compiler and its library: none with two underscores in a row, none that begins with an underscore and a capital letter, and none at namespace scope that begins with an underscore. The headers of a vendor are full of them. | `bugprone-reserved-identifier` |
 
-A template parameter is named for its role, as any other name, never by a single letter, not
-even where the scope is short: `template <typename Value, typename Error> class Result`,
-`\tparam Element`, not `T` and `E`. A pack is plural: `typename... Args`. Checked by review; no
-check of clang-tidy asks for a length of a template parameter alone, a candidate for a check of
-our own (ROADMAP C-3).
-
-As Google names, enforced by `readability-identifier-naming`; `.clang-tidy` is the authority.
+The names of N-3:
 
 | What | How | Example |
 |---|---|---|
@@ -229,13 +225,6 @@ As Google names, enforced by `readability-identifier-naming`; `.clang-tidy` is t
 | Private member | `lower_case_` | `head_` |
 | Constant, enum value | `kCamelCase` | `kMaxSize` |
 | Macro | `MAXMATRIX_UPPER_CASE` | `MAXMATRIX_NODISCARD` |
-
-A type that mimics one of the standard library takes its names, as `array`, `size_type`; the
-project lists it in `.clang-tidy`.
-
-No name belongs to the compiler and its library: none with two underscores in a row, none that
-begins with an underscore and a capital letter, and none at namespace scope that begins with an
-underscore. The headers of a vendor are full of them. Checked by `bugprone-reserved-identifier`.
 
 ## Where we depart from Google
 

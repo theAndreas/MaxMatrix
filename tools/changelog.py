@@ -36,12 +36,16 @@ and join what they say twice.
                        release workflow compares them with the tag: library.properties,
                        library.json and project() of CMakeLists.txt, where there are. Prints
                        the version, for its tag.
+    --header PATH      With release: a header of the project that names its version as well,
+                       as a firmware does for what it reports of itself, in the one line
+                       `#define <NAME>_VERSION "x.y.z"` it has. Given once for each header,
+                       relative to the root; `make changelog` gives those of VERSION_HEADERS.
 
 --root names the repository, the folder above tools/ by default.
 
 Usage:
     tools/changelog.py [--root DIR] check
-    tools/changelog.py [--root DIR] release [VERSION]
+    tools/changelog.py [--root DIR] release [VERSION] [--header PATH]...
 """
 
 import argparse
@@ -65,6 +69,9 @@ VERSION_FILES = (
     # rather than written where release.yml would not find it.
     ('CMakeLists.txt', re.compile(r'^(project\([^)\n]*? VERSION )[0-9.]+', re.MULTILINE)),
 )
+# The version as a header names it: a macro of the project's prefix and _VERSION, as a string.
+VERSION_MACRO = re.compile(r'^([ \t]*#[ \t]*define[ \t]+\w+_VERSION[ \t]+")[^"\n]*(?=")',
+                           re.MULTILINE)
 
 
 def is_version(name: str, text: str, new: str, number: str) -> bool:
@@ -195,7 +202,32 @@ def versioned(root: Path, number: str) -> dict[Path, str]:
     return texts
 
 
-def release(root: Path, version: str | None) -> int:
+def versioned_headers(root: Path, headers: list[str], number: str) -> dict[Path, str]:
+    """Each header given, with number as the version its macro names. One macro and no more,
+    as two would leave it open which is the project's."""
+    texts = {}
+    for header in headers:
+        path = root / header
+        if not path.is_file():
+            raise ValueError(f'{path} is no file')
+        # Its line endings kept, so that the release changes the one line and no other.
+        try:
+            with path.open(encoding='utf-8', newline='') as file:
+                text = file.read()
+        except OSError as error:
+            raise ValueError(f'{path} cannot be read: {error.strerror}') from error
+        except UnicodeDecodeError as error:
+            raise ValueError(f'{path} is not UTF-8') from error
+        found = list(VERSION_MACRO.finditer(text))
+        if len(found) != 1:
+            raise ValueError(f'{path} defines {"no" if not found else "more than one"} '
+                             f'macro <NAME>_VERSION as a string to write {number} into')
+        match = found[0]
+        texts[path] = text[:match.start()] + match.group(1) + number + text[match.end():]
+    return texts
+
+
+def release(root: Path, version: str | None, headers: list[str]) -> int:
     if check(root):
         return 1
     gathered = entries(root)
@@ -231,11 +263,12 @@ def release(root: Path, version: str | None) -> int:
         version = (last[0] if last else 'v') + '.'.join(given.groups())
     try:
         texts = versioned(root, version.removeprefix('v'))
+        texts.update(versioned_headers(root, headers, version.removeprefix('v')))
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1
     for versioned_path, text in texts.items():
-        versioned_path.write_text(text, encoding='utf-8')
+        versioned_path.write_text(text, encoding='utf-8', newline='')
     path.write_text(insert(changelog, section(version, gathered)), encoding='utf-8')
     for entry in gathered:
         entry.path.unlink()
@@ -250,10 +283,11 @@ def main() -> int:
     commands.add_parser('check')
     release_parser = commands.add_parser('release')
     release_parser.add_argument('version', nargs='?')
+    release_parser.add_argument('--header', action='append', default=[])
     args = parser.parse_args()
     if args.command == 'check':
         return check(args.root)
-    return release(args.root, args.version)
+    return release(args.root, args.version, args.header)
 
 
 if __name__ == '__main__':

@@ -15,7 +15,9 @@ the host by GCC and clang, and for each target of `tools/project.sh` through ard
 - [docs/targets/avr.md](docs/targets/avr.md): what holds on the AVR only, beyond the rules
   that hold for every target.
 
-They hold without exception. Where they and your habits differ, they win.
+They hold without exception, but where a note of the project's own, at the end of this file,
+names a rule by its id and gives the reason to depart from it. Where they and your habits
+differ, they win.
 
 ## How to work
 
@@ -114,6 +116,12 @@ answer says that it had none, and why.
 `.claude/agents/code-reviewer.md` come from the template and are updated by `copier update`.
 Change them only when asked; a project's own exception goes at the end of a list, with its
 reason.
+
+A note below departs from `docs/` only as a `NOLINT` departs from a check (S-1): it names the
+rule by its id and says why the project departs from it, as "F-3: the files keep their names,
+as a sketch includes them by these". A note that asks for what a rule forbids and names no id
+is no exception: the rule holds. Follow the rule, and say in your answer which note goes against
+it, so that the note is given its id and reason or is taken out.
 
 ## The project's own notes
 
@@ -379,11 +387,11 @@ Google's names, as in Utl and Wordclock, so that every project names alike; clan
   `control_stream`. Its file keeps the name in `PascalCase`, `SimulatorTerminal.h`, against
   F-3, which names a family's file in lower case: every other file is `PascalCase` (#45), and
   the user decided on 2026-12-06 that a family's is too (OIL 50).
-- `Byte` stands in for `std::byte`, and is named `Byte` against the names of
-  `docs/CodingStyle.md`, which give such a type the standard's name: a `max_matrix::byte` would
-  meet Arduino's `byte` in a sketch that is `using namespace max_matrix` (OIL 41).
-- What Arduino names keeps its name: `setup()` and `loop()` in a sketch, and the stand-ins of
-  the Arduino core in `test/mock/` (`digitalWrite()`, `Serial`, `SPI`), which carry a NOLINT.
+- N-4: `Byte` stands in for `std::byte` and is named `Byte`, not as the standard names it: a
+  `max_matrix::byte` would meet Arduino's `byte` in a sketch that is `using namespace max_matrix`
+  (OIL 41).
+- N-3: What Arduino names keeps its name: `setup()` and `loop()` in a sketch, and the stand-ins
+  of the Arduino core in `test/mock/` (`digitalWrite()`, `Serial`, `SPI`), which carry a NOLINT.
 - Files are named exactly as the class they hold (F-3), in `PascalCase`, as Arduino names its own
   (`Arduino.h`, `HardwareSerial.h`, `Servo.h`): `Matrix/Panel.h` for `internal::Panel`,
   `simulator/Host/SimulatorWebHost.cpp`. Google's `snake_case` for files was tried and dropped

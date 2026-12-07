@@ -206,12 +206,12 @@ CheckOptions:
   # wx/generic/, which wx/panel.h or wx/app.h include, and which a build on
   # Windows does not have.
   misc-include-cleaner.IgnoreHeaders: '.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\.h;.*/avr/common\.h;.*/bits/.*;.*/sys/poll\.h;.*/asm-generic/.*;.*/wx/(gtk|generic)/.*'
-  # Google's names, which readability-identifier-naming checks only once it is told them; the
-  # same block in every project, so that every project names alike. Two exceptions Google
-  # makes itself are general: an accessor is named like the variable it gives (group(),
+  # Google's names (CodingStyle N-3), which readability-identifier-naming checks only once it is
+  # told them; the same block in every project, so that every project names alike. Two exceptions
+  # Google makes itself are general: an accessor is named like the variable it gives (group(),
   # size()), as are the aliases of a type that mimics the standard (value_type); and an include
-  # guard ends in an underscore. The third, an entity that mimics one of the standard library
-  # and takes its names (array, span, make_array), is the project's: it lists them below, as
+  # guard ends in an underscore. The third, an entity that mimics one of the standard library and
+  # takes its names (array, span, make_array; N-4), is the project's: it lists them below, as
   # ClassIgnoredRegexp, StructIgnoredRegexp, FunctionIgnoredRegexp and
   # ConstexprVariableIgnoredRegexp.
   readability-identifier-naming.NamespaceCase: lower_case
