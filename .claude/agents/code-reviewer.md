@@ -42,6 +42,9 @@ commit messages claim; do not guess the task from the code.
    - "Done" of `AGENTS.md`: the documentation, the README's table of flash and RAM, the rules
      of `tools/stack.toml`, the entry of `changelog.d/`, and that every deviation from a rule is
      named with its id and reason;
+   - the project's own notes at the end of `AGENTS.md`: a note the change adds or follows that
+     departs from `docs/` names the rule's id and the reason; one without them is no exception,
+     and a change that follows it against the rule is a finding of that rule;
    - the commits and the pull request's description, as "How to work" of `AGENTS.md` asks.
 5. **Run `make check`** and report what it really did: what passed, and of what failed the
    output that shows why. It runs for many minutes, the fuzzers alone a minute each: run it in
