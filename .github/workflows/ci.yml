@@ -7,6 +7,8 @@
 #   tests          the tests on the host, by GCC, also under ASan and UBSan, and what they reach
 #                  of src/ into the job's summary
 #   clang          the same tests by clang, which warns about other things than GCC
+#   cxx20          the same tests as C++20, by GCC and by clang, as a newer toolchain builds the
+#                  code than the C++11 or C++17 of the other jobs
 #   examples       SelfCheck in simavr, and every example for every target and variant, without a
 #                  warning; flash and RAM into the job's summary; the deepest stack of each on an
 #                  AVR that CMake builds
@@ -110,6 +112,26 @@ jobs:
 
       - name: Tests
         run: make clang
+
+  cxx20:
+    name: Host tests in C++20
+    runs-on: ubuntu-26.04
+    # two builds and two runs of every test, by GCC and by clang
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install the toolchain
+        uses: ./.github/actions/apt-install
+        with:
+          packages: cmake ninja-build libgtest-dev clang
+          # And the project's own, as its dev container has them.
+          file: .devcontainer/apt-packages.txt
+
+      - name: Tests
+        run: make cxx20
 
   examples:
     name: Examples

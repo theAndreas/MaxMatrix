@@ -38,8 +38,8 @@ VERSION_HEADERS :=
 # these all the same, as `make help` reads the files in turn.
 -include tools/project.mk
 
-.PHONY: help check lint fmt setup tests clang sanitize coverage examples sizes self-check stack fuzz \
-        tidy cppcheck headers docs arduino-lint changelog clean
+.PHONY: help check lint fmt setup tests clang cxx20 sanitize coverage examples sizes self-check \
+        stack fuzz tidy cppcheck headers docs arduino-lint changelog clean
 
 help: ## This list
 	@awk 'BEGIN { FS = ":.*## " } /^## / { printf "\n%s\n", substr($$0, 4) } \
@@ -52,7 +52,7 @@ help: ## This list
 # Cheap first, so that a typo fails in seconds rather than after the analysers.
 check: STRICT := 1
 check: ## What CI runs, all of it
-check: lint arduino-lint tests clang tidy cppcheck headers docs sanitize coverage examples \
+check: lint arduino-lint tests clang cxx20 tidy cppcheck headers docs sanitize coverage examples \
        sizes self-check stack fuzz $(PROJECT_CHECKS)
 
 lint: ## The checks of seconds: clang-format, cpplint, shellcheck, actionlint, ruff, changelog.d/
@@ -71,6 +71,10 @@ tests: ## The tests on the host, by GCC
 
 clang: ## The same tests by clang, which warns about other things
 	cmake --workflow --preset $(PRESET)clang
+
+cxx20: ## The same tests as C++20, by GCC and by clang, as a newer toolchain builds the code
+	cmake --workflow --preset $(PRESET)cxx20
+	cmake --workflow --preset $(PRESET)clang-cxx20
 
 sanitize: ## The tests under AddressSanitizer and UBSan
 	cmake --workflow --preset $(PRESET)sanitize
