@@ -69,7 +69,7 @@ PVS-Studio or Cppcheck Premium, fills the rows marked *Review* (ROADMAP I-4).
 | Rule 5.0.1 | Advisory | No trigraph-like sequences | `-Wtrigraphs` |  |
 | Rule 5.7.1 | Required | No `/*` inside a C comment | `-Wcomment` |  |
 | Rule 5.7.3 | Required | No line splicing in a `//` comment | `-Wcomment` |  |
-| Rule 5.10.1 | Required | Form of identifiers | `readability-identifier-naming`, `bugprone-reserved-identifier` |  |
+| Rule 5.10.1 | Required | Form of identifiers | `readability-identifier-naming`, `bugprone-reserved-identifier`, CodingStyle N-3 to N-5 |  |
 | Rule 5.13.1 | Required | Backslash only in defined escapes | `-Wunknown-escape-sequence` |  |
 | Rule 5.13.2 | Required | Escape sequences terminated | Review |  |
 | Rule 5.13.3 | Required | No octal constants | Review |  |
