@@ -25,9 +25,10 @@
 # 16 bits on the AVR and 32 on the host, and a check that only saw the host would never meet the
 # code as the board does. A header is read where a source includes it, and every header of src/
 # through build/tidy/headers.cpp as well, which includes them all: one that no source includes,
-# as one of templates alone, is read so too. misc-include-cleaner reports in the main file of a
-# translation unit alone, and neither way makes a header one; so each header is read once more
-# as a file of its own, with that check alone, where the .clang-tidy of its folder turns it on.
+# as one of templates alone, is read so too. misc-include-cleaner and house-unused-core-include
+# report in the main file of a translation unit alone, and neither way makes a header one; so
+# each header is read once more as a file of its own, with those two checks alone, each where the
+# .clang-tidy of its folder turns it on.
 #
 # A firmware of several targets has a folder of platform/ for each, and a target compiles its own
 # and leaves the others' out. So a source of src/ or examples/ is read with every target, and one
@@ -163,39 +164,48 @@ in_database() {
     "${dir}/compile_commands.json" --args "$@"
 }
 
-# Prints those of the headers given whose configuration turns misc-include-cleaner on, one per
-# line. The pass of the includes of each header names that check itself, and would bring it back
-# where a project turns it off in its .clang-tidy, for src/ or for a folder of it, with a reason
-# of its own. Asked once per folder, as a .clang-tidy holds for a folder, of the clang-tidy uv.lock
-# pins, found once rather than through uv run on every call. clang-tidy exits with 1 and says "No
-# checks enabled." for a folder that turns every check off, which is an answer, the check off;
-# any other failure stops the run, as a folder whose headers were left out unasked would pass.
+# Prints, for each of the headers given whose configuration turns on misc-include-cleaner or
+# house-unused-core-include, the checks of the two it turns on, separated by a comma, then a tab
+# and the header, one per line. The pass of the includes of each header names those checks
+# itself, and would bring one back where a project turns it off in its .clang-tidy, for src/ or
+# for a folder of it, with a reason of its own. Asked once per folder, as a .clang-tidy holds for
+# a folder, of the clang-tidy uv.lock pins, found once rather than through uv run on every call,
+# with the module loaded, without which it lists no check of the house. clang-tidy exits with 1
+# and says "No checks enabled." for a folder that turns every check off, which is an answer,
+# both off; any other failure stops the run, as a folder whose headers were left out unasked
+# would pass.
 # Arguments:
 #   the headers, relative to the repository
-include_cleaner_headers() {
+include_checks() {
   local clang_tidy
   clang_tidy="$(uv run --frozen sh -c 'command -v clang-tidy')"
   local -A on=()
   local header
   local folder
-  local checks
+  local listed
   local status
+  local check
   for header in "$@"; do
     folder="${header%/*}"
     if [[ -z "${on[${folder}]+set}" ]]; then
       status=0
-      checks="$("${clang_tidy}" --list-checks "${header}" -- 2>&1)" || status=$?
-      on["${folder}"]=0
-      if grep -qx '[[:space:]]*misc-include-cleaner' <<< "${checks}"; then
-        on["${folder}"]=1
-      elif ((status != 0)) && ! grep -q 'No checks enabled\.' <<< "${checks}"; then
-        err "${checks}"
+      listed="$("${clang_tidy}" "-load=${MODULE}" --list-checks "${header}" -- 2>&1)" ||
+        status=$?
+      on["${folder}"]=''
+      for check in misc-include-cleaner house-unused-core-include; do
+        if grep -qx "[[:space:]]*${check}" <<< "${listed}"; then
+          on["${folder}"]+="${on[${folder}]:+,}${check}"
+        fi
+      done
+      if [[ -z "${on[${folder}]}" ]] && ((status != 0)) &&
+        ! grep -q 'No checks enabled\.' <<< "${listed}"; then
+        err "${listed}"
         err "clang-tidy could not say which checks the .clang-tidy of ${folder}/ turns on."
         return 1
       fi
     fi
-    if [[ "${on[${folder}]}" == 1 ]]; then
-      echo "${header}"
+    if [[ -n "${on[${folder}]}" ]]; then
+      printf '%s\t%s\n' "${on[${folder}]}" "${header}"
     fi
   done
 }
@@ -228,7 +238,12 @@ main() {
   local -A compiled=()
   MODULE=''
   local headers=()
-  local include_headers=()
+  # The headers of the pass of the includes, by the checks their folder turns on: one run each.
+  local -A include_headers=()
+  local include_groups=()
+  local include_checks_found
+  local header
+  local found_headers=()
   local headers_source=()
   local found
   if ((!database_only)); then
@@ -239,9 +254,13 @@ main() {
       mapfile -t headers <<< "${found}"
       write_headers_source "${headers[@]}"
       headers_source=("${HEADERS_SOURCE}")
-      found="$(include_cleaner_headers "${headers[@]}")"
+      found="$(include_checks "${headers[@]}")"
       if [[ -n "${found}" ]]; then
-        mapfile -t include_headers <<< "${found}"
+        while IFS=$'\t' read -r include_checks_found header; do
+          include_headers["${include_checks_found}"]+="${header}"$'\n'
+        done <<< "${found}"
+        found="$(printf '%s\n' "${!include_headers[@]}" | sort)"
+        mapfile -t include_groups <<< "${found}"
       fi
     fi
   fi
@@ -286,14 +305,15 @@ main() {
       echo "clang-tidy, ${label}:"
       run_tidy "${dir}" '' '' "${target_sources[@]}" "${own[@]}" "${headers_source[@]}" ||
         failed=1
-      # misc-include-cleaner reports in the main file alone, so each header is read as one, with
-      # no other check: a warning such as -Wunused-macros reports in the main file alone as well,
-      # and on a header, whose macros a sketch uses, it would be wrong. Only the headers whose
-      # .clang-tidy turns the check on.
-      if ((${#include_headers[@]} > 0)); then
-        echo "clang-tidy, ${label}, the includes of each header:"
-        run_tidy "${dir}" '' '-*,misc-include-cleaner' "${include_headers[@]}" || failed=1
-      fi
+      # misc-include-cleaner and house-unused-core-include report in the main file alone, so each
+      # header is read as one, with no other check: a warning such as -Wunused-macros reports in
+      # the main file alone as well, and on a header, whose macros a sketch uses, it would be
+      # wrong. Each header with those of the two that its .clang-tidy turns on.
+      for include_checks_found in "${include_groups[@]}"; do
+        mapfile -t found_headers < <(printf '%s' "${include_headers[${include_checks_found}]}")
+        echo "clang-tidy, ${label}, the includes of each header (${include_checks_found}):"
+        run_tidy "${dir}" '' "-*,${include_checks_found}" "${found_headers[@]}" || failed=1
+      done
     done
   done
   if ((!database_only)); then

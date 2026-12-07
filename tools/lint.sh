@@ -6,8 +6,9 @@
 # Checks the style of the C++ sources (clang-format, cpplint, and the indent
 # of the lines that continue a Doxygen command, tools/lib/lint/doc_indent.py), of the
 # scripts (shellcheck, with the checks .shellcheckrc turns on) and of the CI
-# workflow (actionlint), and that every C++ source, script and Python file of the
-# repository is ASCII. With --fix, formats the C++ sources instead of only
+# workflow (actionlint), that every C++ source, script and Python file of the
+# repository is ASCII, and that every file of changelog.d/ is an entry as
+# tools/changelog.py reads it. With --fix, formats the C++ sources instead of only
 # checking them. The Python scripts are read by ruff. The tools run from the
 # environment uv.lock pins, through `uv run --frozen`, so that every machine
 # checks the same; doc_indent.py needs only Python's standard library.
@@ -78,6 +79,7 @@ main() {
     failed=1
   fi
   "${UV_RUN[@]}" ruff check --quiet --force-exclude "${python[@]}" || failed=1
+  tools/changelog.py check || failed=1
   exit "${failed}"
 }
 
