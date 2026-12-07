@@ -45,7 +45,7 @@ it:
 | F-2 | A header includes what its declarations need, not what its bodies need. In the class body stay only a template, which every caller has to see, a `constexpr` function, and an accessor of one statement; anything more, a state machine, an `#if` ladder, a body that would pull in a header for itself, is defined in the `.cpp`. Inlining is no reason to keep a body in the header: with `-flto` the compiler inlines across sources as readily as within one, and what a header costs is every file that includes it. A header that one source alone includes may keep its bodies, until a second one includes it. | Review, `make headers` |
 | F-3 | One class, or one family of functions, per header and source. A file is named exactly as the class it holds: `RingBuffer.h` and `RingBuffer.cpp` for `RingBuffer`, `array.h` for a class that mimics the standard's `array`; a family of functions after the family, in lower case: `clamp.h`. | Review |
 | F-4 | Every header compiles as the only include of an empty file. | `make headers` |
-| F-5 | A file includes what it uses, and nothing it does not ("include what you use"). | `misc-include-cleaner` |
+| F-5 | A file includes what it uses, and nothing it does not ("include what you use"). | `misc-include-cleaner`; an include of the core's header, `Arduino.h` or `<avr/io.h>`, which that check leaves out, `house-unused-core-include` |
 | F-6 | Header guards as `PROJECT_PATH_FILE_H_`, from the path. | cpplint |
 | F-7 | Includes in Google's order, each group sorted. | clang-format |
 | F-8 | Every file starts with the copyright and the SPDX licence as `//` lines. | Review |

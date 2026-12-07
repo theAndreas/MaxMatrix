@@ -85,7 +85,9 @@ A change is done when all of these hold, not when it compiles:
 - Each rule of `tools/stack.toml`, if there is one, still holds: where `make stack` finds that a
   rule cuts other calls than `tools/stack_cuts.txt` lists, read its reason against the changed
   programs, and only where it holds, `make stack FIX=1`; where it does not, change the rule.
-- What a user of the library notices is in `CHANGELOG.md`, if the project keeps one.
+- What a user of the library notices is in an entry of `changelog.d/`: a file of its own, named
+  after the branch with `-` for `/`, not a change to `CHANGELOG.md`, which only a release writes
+  (`make changelog`). `tools/changelog.py` says how it is written.
 - Your answer names every rule you deviated from, and why.
 
 Before a pull request that adds or changes behaviour, and before further commits of new

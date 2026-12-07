@@ -17,6 +17,7 @@
 #include "operator_form_check.h"
 #include "operator_precedence_check.h"
 #include "unary_minus_unsigned_check.h"
+#include "unused_core_include_check.h"
 
 namespace house {
 namespace {
@@ -40,6 +41,8 @@ class HouseModule : public clang::tidy::ClangTidyModule {
         "house-operator-precedence");
     factories.registerCheck<UnaryMinusUnsignedCheck>(
         "house-unary-minus-unsigned");
+    factories.registerCheck<UnusedCoreIncludeCheck>(
+        "house-unused-core-include");
   }
 };
 

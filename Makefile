@@ -36,7 +36,7 @@ PROJECT_CHECKS :=
 -include tools/project.mk
 
 .PHONY: help check lint fmt setup tests clang sanitize coverage examples sizes self-check stack fuzz \
-        tidy cppcheck headers docs arduino-lint clean
+        tidy cppcheck headers docs arduino-lint changelog clean
 
 help: ## This list
 	@awk 'BEGIN { FS = ":.*## " } /^## / { printf "\n%s\n", substr($$0, 4) } \
@@ -52,7 +52,7 @@ check: ## What CI runs, all of it
 check: lint arduino-lint tests clang tidy cppcheck headers docs sanitize coverage examples \
        sizes self-check stack fuzz $(PROJECT_CHECKS)
 
-lint: ## The checks of seconds: clang-format, cpplint, shellcheck, actionlint, ruff
+lint: ## The checks of seconds: clang-format, cpplint, shellcheck, actionlint, ruff, changelog.d/
 	tools/lint.sh
 
 fmt: ## Format the C++ sources and the Doxygen blocks in place
@@ -127,6 +127,13 @@ arduino-lint: ## The rules of the Arduino Library Manager
 	tools/arduino_lint.sh
 
 ## Housekeeping
+
+# A change adds its entry to changelog.d/ rather than to CHANGELOG.md, so that two pull requests do
+# not write the same lines; tools/changelog.py says how an entry is written. The version goes into
+# library.properties, library.json and project() of CMakeLists.txt as well, where there are, which
+# release.yml compares with the tag; it is printed, for the tag: commit, then `git tag -a`.
+changelog: ## The entries of changelog.d/ into CHANGELOG.md, for a release; VERSION=x.y.z to name it
+	python3 tools/changelog.py release $(VERSION)
 
 clean: ## Every build directory
 	rm -rf build

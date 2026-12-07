@@ -196,6 +196,9 @@ CheckOptions:
   # cores/xmega/ of XMegaForArduino's, where Serial comes from. And
   # avr/common.h, which <avr/io.h> includes as well, for the registers every
   # AVR has, SREG and the stack pointer among them.
+  # house-unused-core-include reads this list as well: an include of a header
+  # it names, which this check leaves out, used or not, is reported where the
+  # file names nothing that a header of the list declares.
   # MaxMatrix's own, at the end, alike: a header that a public one includes and
   # include-cleaner takes for the provider of a name. glibc's bits/ and
   # sys/poll.h, which <poll.h>, <sys/socket.h> and <sys/time.h> include; Linux's
