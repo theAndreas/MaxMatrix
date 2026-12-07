@@ -387,11 +387,11 @@ Google's names, as in Utl and Wordclock, so that every project names alike; clan
   `control_stream`. Its file keeps the name in `PascalCase`, `SimulatorTerminal.h`, against
   F-3, which names a family's file in lower case: every other file is `PascalCase` (#45), and
   the user decided on 2026-12-06 that a family's is too (OIL 50).
-- `Byte` stands in for `std::byte`, and is named `Byte` against the names of
-  `docs/CodingStyle.md`, which give such a type the standard's name: a `max_matrix::byte` would
-  meet Arduino's `byte` in a sketch that is `using namespace max_matrix` (OIL 41).
-- What Arduino names keeps its name: `setup()` and `loop()` in a sketch, and the stand-ins of
-  the Arduino core in `test/mock/` (`digitalWrite()`, `Serial`, `SPI`), which carry a NOLINT.
+- N-4: `Byte` stands in for `std::byte` and is named `Byte`, not as the standard names it: a
+  `max_matrix::byte` would meet Arduino's `byte` in a sketch that is `using namespace max_matrix`
+  (OIL 41).
+- N-3: What Arduino names keeps its name: `setup()` and `loop()` in a sketch, and the stand-ins
+  of the Arduino core in `test/mock/` (`digitalWrite()`, `Serial`, `SPI`), which carry a NOLINT.
 - Files are named exactly as the class they hold (F-3), in `PascalCase`, as Arduino names its own
   (`Arduino.h`, `HardwareSerial.h`, `Servo.h`): `Matrix/Panel.h` for `internal::Panel`,
   `simulator/Host/SimulatorWebHost.cpp`. Google's `snake_case` for files was tried and dropped
