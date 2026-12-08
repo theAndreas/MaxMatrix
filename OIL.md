@@ -54,7 +54,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 42 | A newer avr-gcc as a cross-check | 41 | done | |
 | 43 | Bit operations in one class, from the template | 41 | done | #109 |
 | 44 | A text in flash | 41 | done | #176 |
-| 45 | The pace of a shifting text in the sketch | 23, 41 | done | #173 |
+| 45 | The pace of a shifting text in the sketch | 23, 41 | done | #173, #175 |
 | 46 | ESP32, RP2040 and Uno R4 beside the AVR | 12 | done | #177, #178 |
 | 47 | A SPI bus of the sketch's choice | 46 | done | #179 |
 | 48 | Switches as 1 and 0, without STD_ON and STD_OFF | – | done | #185 |
