@@ -2,7 +2,7 @@
 # our own, house-*, are a module that tools/lib/tidy/tidy_module.sh compiles against them.
 #
 # The major version is ARG LLVM_MAJOR of .devcontainer/Dockerfile, read from there as uv-sync
-# reads uv's, so that the dev container and CI have the same; .devcontainer/llvm-headers.sh
+# reads uv's, so that the dev container and CI have the same; .devcontainer/llvm_headers.sh
 # fetches them, the script the Dockerfile runs. They are kept between runs, keyed by the major
 # version alone: within one, LLVM keeps its ABI, and a newer patch release changes nothing a
 # module sees. After this action LLVM_INCLUDE_DIR names the folder.
@@ -40,5 +40,5 @@ runs:
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: |
-        "${{ inputs.root }}/.devcontainer/llvm-headers.sh" "${{ steps.version.outputs.major }}" \
+        "${{ inputs.root }}/.devcontainer/llvm_headers.sh" "${{ steps.version.outputs.major }}" \
           "$LLVM_INCLUDE_DIR"

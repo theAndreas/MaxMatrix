@@ -10,7 +10,7 @@ namespace house {
 
 /*!
  * \brief house-unary-minus-unsigned: the built-in unary minus only on a signed
- *        type, CodingStyle T-25 and MISRA C++:2023 Rule 8.3.1.
+ *        type, coding-style.md T-25 and MISRA C++:2023 Rule 8.3.1.
  *
  * Reported: the built-in unary minus on an operand whose type, before the
  * promotion, is an unsigned integer, as `-count` of a `uint8_t` or `-1u`; an

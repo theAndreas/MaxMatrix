@@ -10,8 +10,8 @@ namespace house {
 
 /*!
  * \brief house-operator-precedence: an operand that is an operation of higher
- *        precedence stands in parentheses, `(a == b) && ready`, CodingStyle
- *        T-23 and MISRA C++:2023 Rule 8.0.1.
+ *        precedence stands in parentheses, `(a == b) && ready`,
+ *        coding-style.md T-23 and MISRA C++:2023 Rule 8.0.1.
  *
  * By the ranks of the rule: reported is an operand of a binary operator, built
  * in or overloaded, or the condition or a branch of `?:`, that is itself a

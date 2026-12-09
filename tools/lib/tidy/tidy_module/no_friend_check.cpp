@@ -156,7 +156,8 @@ void NoFriendCheck::check(
   }
   diag(friend_decl->getFriendLoc(),
        "friend declaration; reach the class through its public functions, a "
-       "friend only as an operator defined in the class (CodingStyle C-12)");
+       "friend only as an operator defined in the class "
+       "(coding-style.md C-12)");
 }
 
 }  // namespace house

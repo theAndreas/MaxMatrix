@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // A bare number where a byte of dots belongs: SetColumn() has to refuse it, so
-// that a number is never taken for dots unnoticed (CodingStyle.md T-17, E-3).
+// that a number is never taken for dots unnoticed (coding-style.md T-17, E-3).
 // Expected: from [^ ]*int[^ ]* to [^ ]*Byte
 
 #include "MaxMatrix.h"

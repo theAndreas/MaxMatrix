@@ -3,7 +3,7 @@
 
 // Arithmetic on a byte of dots, which is raw data and no number: a Byte has to
 // refuse it, so that a column is shifted or masked, never added to
-// (CodingStyle.md T-17, E-3).
+// (coding-style.md T-17, E-3).
 // Expected: (operand types are|binary expression) [^ ]*Byte
 
 #include "MaxMatrix.h"

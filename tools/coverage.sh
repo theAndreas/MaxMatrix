@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Runs the tests on the host with --coverage and fails unless they reach every line, branch and
-# condition of src/ (docs/Testing.md TS-4), or as much of them as COVERAGE_MINIMUM of
+# condition of src/ (docs/testing.md TS-4), or as much of them as COVERAGE_MINIMUM of
 # tools/project.sh says: what no test reaches on the terminal, and all of it as HTML in
 # build/coverage/html/. The variants of CMakeLists.txt count together, as each takes other
 # branches of #if, and with them the suites coverage_suites() of tools/project.sh runs. gcovr
@@ -50,7 +50,7 @@ remove_stale_notes() {
   done <<< "${notes}"
 }
 
-# Fails on a line of src/ excluded from coverage without its reason (Testing.md TS-4): a marker
+# Fails on a line of src/ excluded from coverage without its reason (testing.md TS-4): a marker
 # that starts an exclusion is followed by a colon and the reason, as
 # `// GCOVR_EXCL_LINE: the bus may hang, no test can make it`. The end of a block needs none.
 check_exclusions() {
@@ -58,7 +58,7 @@ check_exclusions() {
   bare="$(grep -rnE 'GCOVR_EXCL_(BR_)?(LINE|START)' src/ \
     | grep -vE 'GCOVR_EXCL_(BR_)?(LINE|START): [^ ]' || true)"
   if [[ -n "${bare}" ]]; then
-    err "An exclusion from coverage without its reason (Testing.md TS-4):"
+    err "An exclusion from coverage without its reason (testing.md TS-4):"
     err "${bare}"
     exit 1
   fi
@@ -169,10 +169,10 @@ main() {
   fi
   if (( status != 0 )); then
     if [[ "${COVERAGE_MINIMUM[*]}" == "100 100 100" ]]; then
-      err "Not every line, branch and condition of src/ is reached by a test (Testing.md TS-4)."
+      err "Not every line, branch and condition of src/ is reached by a test (testing.md TS-4)."
     else
       err "The tests reach less of src/ than COVERAGE_MINIMUM of tools/project.sh, the lines," \
-        "branches and conditions in percent: ${COVERAGE_MINIMUM[*]} (Testing.md TS-4)."
+        "branches and conditions in percent: ${COVERAGE_MINIMUM[*]} (testing.md TS-4)."
     fi
     err "The conditions missed are marked in ${COVERAGE_DIR}/html/index.html."
     exit 1

@@ -1,7 +1,7 @@
 # The reference from the Doxygen blocks, on GitHub Pages. Every pull request builds it and fails
 # on a warning, so that a block Doxygen cannot read, or an entity of the API without one, is
 # found before the merge; only main publishes it. Which warnings count is in tools/docs.sh,
-# what Doxygen reads in the Doxyfile, how a block is written in docs/Documentation.md.
+# what Doxygen reads in the Doxyfile, how a block is written in docs/documentation.md.
 name: docs
 
 on:

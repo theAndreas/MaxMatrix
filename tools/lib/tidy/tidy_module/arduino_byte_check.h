@@ -9,7 +9,7 @@
 namespace house {
 
 /*!
- * \brief house-arduino-byte: never Arduino's `byte`, CodingStyle T-17.
+ * \brief house-arduino-byte: never Arduino's `byte`, coding-style.md T-17.
  *
  * Reported: every place the type `::byte` is written, the alias the Arduino
  * core declares in the global namespace for `uint8_t`, as a variable's, a

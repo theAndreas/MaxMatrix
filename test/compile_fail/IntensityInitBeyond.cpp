@@ -3,7 +3,7 @@
 
 // An intensity Init() sets beyond the MAX7219's 15: Init() dropped the error of
 // SetIntensity(), and the matrix started at whatever intensity the chips had
-// (CodingStyle.md E-2).
+// (coding-style.md E-2).
 // Expected: MAXMATRIX_INTENSITY_INIT_VALUE
 
 #define MAXMATRIX_INTENSITY_INIT_VALUE 16

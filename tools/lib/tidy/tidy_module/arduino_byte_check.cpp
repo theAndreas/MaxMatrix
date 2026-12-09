@@ -34,7 +34,7 @@ void ArduinoByteCheck::check(
   auto const* const written = result.Nodes.getNodeAs<clang::TypeLoc>("byte");
   diag(written->getBeginLoc(),
        "Arduino's 'byte' says nothing of what it holds: uint8_t for a number, "
-       "the project's type of a byte for raw data (CodingStyle T-17)");
+       "the project's type of a byte for raw data (coding-style.md T-17)");
 }
 
 }  // namespace house

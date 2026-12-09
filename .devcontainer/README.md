@@ -129,7 +129,7 @@ by GitHub, so the first SSH operation does not fail with `Host key verification 
 published SHA-256 in the `Dockerfile`; `clangd` is pinned on PyPI. Bumping a version means bumping
 its checksums as well.
 
-LLVM's headers are not pinned closer than their major version, `ARG LLVM_MAJOR`: `llvm-headers.sh`
+LLVM's headers are not pinned closer than their major version, `ARG LLVM_MAJOR`: `llvm_headers.sh`
 takes them from apt.llvm.org, which keeps only the newest build of a release branch, and checks the
 archive's signature against the fingerprint in the script. Within a major version LLVM keeps its
 ABI. When `uv.lock` moves clang-tidy to the next major version, `make tidy` says so, and

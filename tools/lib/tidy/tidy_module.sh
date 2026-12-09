@@ -14,7 +14,7 @@
 #
 # The module is compiled against the headers of the LLVM whose major version the clang-tidy of
 # uv.lock has, which the dev container keeps in /opt/llvm-<major>/include and CI's action
-# llvm-headers in LLVM_INCLUDE_DIR; .devcontainer/llvm-headers.sh puts them there. The clang-tidy
+# llvm-headers in LLVM_INCLUDE_DIR; .devcontainer/llvm_headers.sh puts them there. The clang-tidy
 # from PyPI exports the symbols of LLVM and clang that a module needs. Without RTTI, as LLVM is
 # built.
 
@@ -38,7 +38,7 @@ main() {
   if [[ ! -f "${config}" || ! -f "${include}/clang-tidy/ClangTidyCheck.h" ]]; then
     err "tidy_module: no headers of LLVM ${major} in ${include}. The dev container has them" \
       "once ARG LLVM_MAJOR of .devcontainer/Dockerfile is ${major}; or run" \
-      ".devcontainer/llvm-headers.sh ${major} DIR and set LLVM_INCLUDE_DIR=DIR."
+      ".devcontainer/llvm_headers.sh ${major} DIR and set LLVM_INCLUDE_DIR=DIR."
     exit 1
   fi
   local header_major

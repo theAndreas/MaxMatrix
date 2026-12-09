@@ -65,8 +65,9 @@ constexpr int kSliderHeight{140};
 
 /* What a sizer does with an item and a control looks like, each combination of
  * wxWidgets' flags named once: a | of named masks in a constexpr, the one place
- * it may stand outside the bit class (CodingStyle H-9). Or'ed as uint32_t, as
- * H-8 asks; wxWidgets takes a sizer's flags as an int and a style as a long. */
+ * it may stand outside the bit class (coding-style.md H-9). Or'ed as uint32_t,
+ * as H-8 asks; wxWidgets takes a sizer's flags as an int and a style as a long.
+ */
 constexpr int kFillWithBorder{
     static_cast<int>(static_cast<uint32_t>(wxEXPAND) | wxALL)};
 constexpr int kFillBorderButTop{static_cast<int>(

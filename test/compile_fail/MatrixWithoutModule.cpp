@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // A chain of no module: MatrixOf has to refuse it when compiling rather than
-// give a buffer of no byte (CodingStyle.md E-3).
+// give a buffer of no byte (coding-style.md E-3).
 // Expected: a chain has 1 to kMaxNumberOfModules modules
 
 #include "MaxMatrix.h"

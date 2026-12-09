@@ -34,9 +34,9 @@ namespace max_matrix {
  *          needs more yet. No array of no elements.
  */
 /*
- * MaxMatrix's own, by CodingStyle.md M-3: avr-gcc brings no <array>, and
+ * MaxMatrix's own, by coding-style.md M-3: avr-gcc brings no <array>, and
  * MaxMatrix depends on neither the ETL nor Utl, whose utl::array this follows
- * (OIL 28, 41).
+ * (roadmap.md items 28 and 41).
  */
 template <typename Element, size_t Size>
 struct array {

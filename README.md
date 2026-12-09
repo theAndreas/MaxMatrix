@@ -145,7 +145,7 @@ More examples can be found in [examples/](https://github.com/theAndreas/MaxMatri
 
 ## Coordinates
 
-![Coordinates as a sketch uses them](docu/Coordinates.svg)
+![Coordinates as a sketch uses them](docs/wiring/coordinates.svg)
 
 A dot is a `max_matrix::Point` of its column x, counted from the left across all modules, and its row y, counted
 from the top: x from 0 to `GetNumberOfColumns() - 1`, eight columns per module, y from 0 to 7. Module 0 is the
@@ -360,7 +360,7 @@ Two settings make the text upright:
 
 For a module of unknown type, try the four named ones first; if none of them shows the text upright, one of the four others does. With the input on the right, the matrix orientation stays at `max_matrix::MatrixOrientation::k0`; mounted upside down, it is `max_matrix::MatrixOrientation::k180` with the same module type.
 
-How the bytes of the MAX7219 lie on the LEDs of each module type is drawn in [docu/](docu/README.md); a sketch
+How the bytes of the MAX7219 lie on the LEDs of each module type is drawn in [docs/wiring/](docs/wiring/README.md); a sketch
 does not need it, only work on the library does.
 
 ## Umlauts
@@ -445,5 +445,5 @@ tools/wokwi.py Sprites          # or with --spi, for hardware SPI on the same pi
 
 Wokwi has two of the eight module types (FC-16 and Parola) and shows no frames; the simulator above covers those.
 
-The pictures in [docu/](docu/README.md) are drawn from the library and the MAX7219 model, not by hand. After a change
-that moves a dot, `build/DocuPictures --write docu` draws them again; until then the test `docu/pictures` fails.
+The pictures in [docs/wiring/](docs/wiring/README.md) are drawn from the library and the MAX7219 model, not by hand. After a change
+that moves a dot, `build/host/DocuPictures --write docs/wiring` draws them again; until then the test `wiring/pictures` fails.

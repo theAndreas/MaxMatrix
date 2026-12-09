@@ -32,15 +32,15 @@ namespace max_matrix {
  * made without braces holds any bits, and one made with empty braces none:
  * `Byte column{};`. It is one `uint8_t` and costs no RAM of its own; the
  * examples are 34 to 50 bytes of flash smaller with it than with `uint8_t` on
- * the Uno (OIL 41).
+ * the Uno (roadmap.md item 41).
  */
 /*
- * A class rather than the enum class of CodingStyle.md T-17: before C++17 an
+ * A class rather than the enum class of coding-style.md T-17: before C++17 an
  * enum class cannot be made from a number in braces, Byte{0x3C}, and a sketch
- * would have to write a static_cast (OIL 41). Named Byte against the names of
- * CodingStyle.md, which give a type that mimics the standard's its name: a
- * max_matrix::byte would meet Arduino's byte in a sketch that is using
- * namespace max_matrix.
+ * would have to write a static_cast (roadmap.md item 41). Named Byte against
+ * the names of coding-style.md, which give a type that mimics the standard's
+ * its name: a max_matrix::byte would meet Arduino's byte in a sketch that is
+ * using namespace max_matrix.
  */
 class Byte {
  public:

@@ -54,7 +54,7 @@ void UnaryMinusUnsignedCheck::check(
   diag(minus->getOperatorLoc(),
        "unary minus on '%0', an unsigned type: the result is unsigned, or "
        "after the promotion signed, by the width of the type; make the "
-       "operand signed first (CodingStyle T-25, MISRA C++:2023 8.3.1)")
+       "operand signed first (coding-style.md T-25, MISRA C++:2023 8.3.1)")
       << type.getUnqualifiedType().getAsString();
 }
 

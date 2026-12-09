@@ -19,9 +19,9 @@ namespace internal {
  * \brief A reference to a `Referred` that is never null and owns nothing.
  *
  * It is meant for a member that refers to an object another owns, as
- * CodingStyle.md FN-15 asks: a `Referred&` member takes the assignment from the
- * class, and a `Referred*` leaves open whether it may be null. Inside it is a
- * pointer, 2 bytes on the Uno.
+ * coding-style.md FN-15 asks: a `Referred&` member takes the assignment from
+ * the class, and a `Referred*` leaves open whether it may be null. Inside it is
+ * a pointer, 2 bytes on the Uno.
  *
  * It binds an lvalue only, never a temporary, which would be gone before the
  * first use. Assigning one rebinds it, as in the standard; to write through
@@ -36,9 +36,9 @@ namespace internal {
  *          as no class of the project overloads unary `&`.
  */
 /*
- * MaxMatrix's own, by CodingStyle.md M-3: avr-gcc brings no <functional>, and
+ * MaxMatrix's own, by coding-style.md M-3: avr-gcc brings no <functional>, and
  * MaxMatrix depends on neither the ETL nor Utl, whose utl::reference_wrapper
- * this follows (OIL 28, 41).
+ * this follows (roadmap.md items 28 and 41).
  */
 template <typename Referred>
 class reference_wrapper {

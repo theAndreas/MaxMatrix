@@ -36,7 +36,7 @@ namespace max7219 {
  * \brief The registers, by their addresses.
  *
  * A type of its own rather than a number, so that a value cannot take the place
- * of the address unnoticed (CodingStyle.md FN-16).
+ * of the address unnoticed (coding-style.md FN-16).
  */
 enum class Register : uint8_t {
   /*! No-op: a module that is not addressed in a frame gets it. */
@@ -133,7 +133,7 @@ constexpr uint8_t kDisplayTestDisplayTestMode{0x01};
 
 /*
  * The three pins of the chain, a type each, so that a sketch cannot swap them
- * unnoticed (CodingStyle.md FN-16). Explicit, as a bare number would be any of
+ * unnoticed (coding-style.md FN-16). Explicit, as a bare number would be any of
  * them again.
  */
 

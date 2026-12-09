@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Indents the lines that continue a command of a Doxygen block under the text after it.
 
-The commands are \\param, \\return, \\pre and the others of docs/Documentation.md; a line that
+The commands are \\param, \\return, \\pre and the others of docs/documentation.md; a line that
 continues one starts where the text after the command starts:
 
     * \\return The view of them, or IndexError::kOutOfRange if `position` lies

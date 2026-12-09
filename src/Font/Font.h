@@ -121,7 +121,7 @@ extern array<uint8_t, kDefaultFontSize> const kDefaultFont PROGMEM;
  *
  * It keeps no font of its own: every function is handed the font, and
  * internal::Text keeps which one is set. A namespace rather than a class of
- * static functions, as it has no state (CodingStyle C-18).
+ * static functions, as it has no state (coding-style.md C-18).
  */
 namespace font {
 /*!

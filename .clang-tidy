@@ -56,7 +56,7 @@ Checks: >
 #   for GoogleTest, includes it.
 # house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
-#   bit class to be any class named Bit (docs/CodingStyle.md H-9); a project whose class has
+#   bit class to be any class named Bit (docs/coding-style.md H-9); a project whose class has
 #   another name sets house-bitwise-in-bit-class.BitClasses below, names separated by `;`.
 # cert-dcl37-c, cert-dcl51-cpp, cert-dcl58-cpp: aliases of bugprone-reserved-identifier and
 #   bugprone-std-namespace-modification, which are on; two names would want two NOLINTs.
@@ -70,7 +70,7 @@ Checks: >
 #   misc-explicit-constructor: cpplint checks the same rule for a constructor as
 #   runtime/explicit, and the implicit constructors that are meant carry their NOLINT there;
 #   two tools would want two per line. A conversion operator, which cpplint leaves out, is
-#   reviewed (CodingStyle C-4).
+#   reviewed (coding-style.md C-4).
 # cppcoreguidelines-missing-std-forward, -rvalue-reference-param-not-moved: they want
 #   std::forward and std::move, which avr-gcc does not have without a standard library; a
 #   static_cast<T&&> is what both are, and the checks do not know it.
@@ -84,7 +84,7 @@ Checks: >
 #   <cstdint>, only <stdint.h>.
 # modernize-return-braced-init-list: `return Error();` says what is returned, `return {};`
 #   hides it.
-# modernize-use-trailing-return-type: Google puts the return type in front, as CodingStyle FN-17
+# modernize-use-trailing-return-type: Google puts the return type in front, as coding-style.md FN-17
 #   does; a trailing one only where the type needs a parameter, by review.
 # readability-identifier-length: Google allows `f` or `a` and `b` where the scope is a few
 #   lines.
@@ -105,7 +105,7 @@ WarningsAsErrors: '*'
 #
 # And the Doxygen blocks, checked against the declaration they stand at: a \param whose name
 # the function does not have, a \return on a function that returns nothing, an unknown
-# command. \stddiff is the alias of the Doxyfile. See docs/Documentation.md.
+# command. \stddiff is the alias of the Doxyfile. See docs/documentation.md.
 #
 # .clangd adds the same, so that the editor shows them.
 ExtraArgs:
@@ -139,7 +139,7 @@ ExtraArgs:
 # backends, whose headers tools/tidy.sh reads with the target that compiles them.
 HeaderFilterRegex: '(^|/)(src|examples|platform)/'
 CheckOptions:
-  # The size of a function, docs/CodingStyle.md FN-2 to FN-5: 40 lines of body,
+  # The size of a function, docs/coding-style.md FN-2 to FN-5: 40 lines of body,
   # 4 parameters, 3 levels within the body (the body itself is level 1 to the
   # check), a cognitive complexity of 15. Without a threshold the check
   # reports nothing.
@@ -166,7 +166,7 @@ CheckOptions:
     ^(abort|exit|_Exit|quick_exit|terminate)$,,ends the program without unwinding the stack (MISRA C++:2023 Rule 18.5.2);
     ^(signal|raise)$,,handles signals in which a handler can do little that is defined (MISRA C++:2023 Rule 21.10.3);
     ^(setlocale|::std::locale::global)$,,changes the locale of the whole program (MISRA C++:2023 Rule 25.5.1)
-  # A literal's suffix, docs/CodingStyle.md T-22: every L upper case, which MISRA 5.13.5 asks
+  # A literal's suffix, docs/coding-style.md T-22: every L upper case, which MISRA 5.13.5 asks
   # and the check exists for; the u lower case rather than the check's U, which a hexadecimal
   # value reads on as a digit. The check looks a suffix up in the list in either case and
   # reports one written otherwise; one the list does not name, as the f of 1.0f, it leaves.
@@ -206,7 +206,7 @@ CheckOptions:
   # wx/generic/, which wx/panel.h or wx/app.h include, and which a build on
   # Windows does not have.
   misc-include-cleaner.IgnoreHeaders: '.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\.h;.*/avr/common\.h;.*/bits/.*;.*/sys/poll\.h;.*/asm-generic/.*;.*/wx/(gtk|generic)/.*'
-  # Google's names (CodingStyle N-3), which readability-identifier-naming checks only once it is
+  # Google's names (coding-style.md N-3), which readability-identifier-naming checks only once it is
   # told them; the same block in every project, so that every project names alike. Two exceptions
   # Google makes itself are general: an accessor is named like the variable it gives (group(),
   # size()), as are the aliases of a type that mimics the standard (value_type); and an include

@@ -25,8 +25,8 @@ std::vector<std::string> Dark() {
 }
 
 /* A text in flash, as F() and FromFlash() give one, draws and shifts as the
- * same text in RAM (OIL 44): the tests compare the two, as the picture of each
- * is pinned by the tests of the text in RAM. */
+ * same text in RAM (roadmap.md item 44): the tests compare the two, as the
+ * picture of each is pinned by the tests of the text in RAM. */
 
 TEST_F(TextTest, TextInFlashDrawsAsInRam) {
   ASSERT_EQ(matrix_.SetText("Hi!").GetError(), Error::kOk);
@@ -133,9 +133,9 @@ TEST_F(TextTest, ConstTextShiftsToItsEnd) {
 }
 
 /* A text that repeats goes on with its first char right after the space behind
- * its last (OIL item 31), with no column more between them: "Hi" is 7F 08 08
- * 7F, the space, 44 7D 40, the space, nine columns, so that two passes are the
- * eighteen columns at the right edge. */
+ * its last (roadmap.md item 31), with no column more between them: "Hi" is 7F
+ * 08 08 7F, the space, 44 7D 40, the space, nine columns, so that two passes
+ * are the eighteen columns at the right edge. */
 TEST_F(TextTest, RepeatingTextStartsOverAfterTheSpaceBehindItsLastChar) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hi", true).GetError(), Error::kOk);
 

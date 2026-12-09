@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // The row where the column of a point belongs: a Point has to refuse it rather
-// than light the dot at column 2, row 3 (CodingStyle.md FN-16).
+// than light the dot at column 2, row 3 (coding-style.md FN-16).
 // Expected: from [^ ]*Y[^ ]* to [^ ]*X
 
 #include "MaxMatrix.h"

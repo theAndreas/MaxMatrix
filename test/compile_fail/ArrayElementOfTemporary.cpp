@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // The element of a temporary array: the reference would dangle at the end of
-// the statement, so the index operator refuses it (CodingStyle.md C-16).
+// the statement, so the index operator refuses it (coding-style.md C-16).
 // Expected: deleted (function|operator)
 
 #include <stdint.h>

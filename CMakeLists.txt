@@ -119,7 +119,7 @@ endif()
 
 # One library per variant: the two transfer paths are separate code, and the reports of MAXMATRIX_DEV_ERROR_DETECT
 # are compiled in only where it is on.
-# The tests of the library, a file per header as in src/ (TS-5 of docs/Testing.md), so that clang-tidy reads them side
+# The tests of the library, a file per header as in src/ (TS-5 of docs/testing.md), so that clang-tidy reads them side
 # by side; what they share is in MaxMatrixTestSupport. A binary per folder of test/ and variant: ctest runs every test as
 # a process of its own, and each process registers every test of its binary before it runs one, which under the
 # sanitizers took 121 ms with the 2031 tests of a variant in one binary, against 14 ms for the 41 of the model's.
@@ -217,18 +217,18 @@ gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/")
 add_compile_warn_tests(DIRECTORY ${PROJECT_SOURCE_DIR}/test/compile_warn STANDARDS ${CheckStandards}
                        INCLUDES ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/test/mock ${PROJECT_SOURCE_DIR}/test/model)
 # What must not compile, test/compile_fail/: make_array() given a value that does not fit, which stops the constant
-# evaluation with a call of ValueOutOfRange(), and arguments in swapped places, which FN-16 of CodingStyle.md gives a
+# evaluation with a call of ValueOutOfRange(), and arguments in swapped places, which FN-16 of coding-style.md gives a
 # type each; each case's "// Expected:" line names the message. In gnu++11, as a sketch is built, and in C++17, as the
 # tests are; or in C++20 alone. The facade includes the core, so the mock and the model are on the path, as for
 # test/compile_warn/.
 add_compile_fail_tests(DIRECTORY ${PROJECT_SOURCE_DIR}/test/compile_fail STANDARDS ${CheckStandards}
                        INCLUDES ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/test/mock ${PROJECT_SOURCE_DIR}/test/model)
 
-# The pictures in docu/ are drawn from the library and the model rather than by hand: DocuPictures writes them, and the
-# test fails when one in docu/ is no longer what the library would draw. Once, as the transfer path does not matter.
-add_executable(DocuPictures docu/DocuPictures.cpp docu/DocuSvg.cpp)
+# The pictures in docs/wiring/ are drawn from the library and the model rather than by hand: DocuPictures writes them, and the
+# test fails when one in docs/wiring/ is no longer what the library would draw. Once, as the transfer path does not matter.
+add_executable(DocuPictures docs/wiring/DocuPictures.cpp docs/wiring/DocuSvg.cpp)
 target_link_libraries(DocuPictures PRIVATE MaxMatrix-bitbang SimulatorHosts)
-add_test(NAME docu/pictures COMMAND DocuPictures --check ${PROJECT_SOURCE_DIR}/docu)
+add_test(NAME wiring/pictures COMMAND DocuPictures --check ${PROJECT_SOURCE_DIR}/docs/wiring)
 
 # The examples as the Uno runs them: the .elf avr-gcc makes of each, with bit banging and with SPI, in simavr against the
 # MAX7219 model. Both transfer paths have to light what the one expectation of an example says, at a simulated time,

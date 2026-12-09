@@ -3,7 +3,7 @@
 
 /*!
  * \file
- * \brief A picture as SVG text, for the pictures in docu/.
+ * \brief A picture as SVG text, for the pictures in docs/wiring/.
  *
  * Written by hand rather than with a library: the pictures need three shapes,
  * and the text is checked into the repository, so it has to come out the same
@@ -27,7 +27,7 @@ constexpr int32_t kArrowHeadHalfWidth{6};
 }  // namespace
 
 // FN-16: the size of the picture and its top, as SVG names them;
-// docu/pictures fails on a picture that changes
+// wiring/pictures fails on a picture that changes
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 DocuSvg::DocuSvg(uint16_t width, uint16_t height, int32_t top)
     : width_{width}, height_{height}, top_{top} {
