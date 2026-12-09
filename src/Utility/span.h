@@ -58,8 +58,9 @@ using IfPointerConverts =
  *          yet.
  */
 /*
- * MaxMatrix's own, by CodingStyle.md M-3: avr-gcc brings no <span>, which is
- * C++20, and MaxMatrix depends on neither the ETL nor Utl (OIL 28, 41).
+ * MaxMatrix's own, by coding-style.md M-3: avr-gcc brings no <span>, which is
+ * C++20, and MaxMatrix depends on neither the ETL nor Utl (roadmap.md items
+ * 28 and 41).
  */
 template <typename Element>
 class span {

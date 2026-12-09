@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /* Bit: the bits of an unsigned integer, read and written by static functions,
- * the one place for bitwise operators (CodingStyle H-9). */
+ * the one place for bitwise operators (coding-style.md H-9). */
 
 #include "Utility/Bit.h"
 

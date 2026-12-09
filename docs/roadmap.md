@@ -1,4 +1,4 @@
-# Open Issue List
+# Roadmap
 
 What is planned for MaxMatrix, in the order it can be done. A pull request that works on an
 item sets its status and links itself in the same PR; an item is `done` once that PR is
@@ -172,7 +172,7 @@ setting would have kept the README's table of which rotation fits which module, 
 rows; a module type is what a sketch knows of its module, and what MD_MAX72XX already calls it.
 `ConvertDotToBuffer()` follows the three bits, as the model does, rather than a case per
 rotation, which made every example 12 bytes smaller. `MaxMatrixModuleTest` checks every type,
-upright and upside down, on the wiring of its name, and the four pictures of `docu/` became
+upright and upside down, on the wiring of its name, and the four pictures of `docs/wiring/` became
 eight; the four that the rotations reached are the same LED for LED. Not tried on a mirrored
 module.
 
@@ -314,7 +314,7 @@ chain; `Send()` hands the chain a column of every module straight from the buffe
 whole panel is an array the sketch passes, whose length the template of `GetRow()` and `SetRow()`
 takes from its type, rather than `MaxMatrixRow`, a reference so that `GetRow(module, 0)` stays
 unambiguous. The simulator draws as many modules as its model has; the control program, the
-tests and `docu/` name their chain of four themselves. The tests run again over chains of 1, 3
+tests and `docs/wiring/` name their chain of four themselves. The tests run again over chains of 1, 3
 and 6 modules in all eight orientations.
 
 What it costs on the Uno, against main: RAM +3 bytes, the pointer to the buffer and the number of
@@ -384,10 +384,10 @@ cppcheck found nothing; that it reads the tree was checked with a write past `ma
 ### 17 Documentation from the Doxygen blocks
 
 Every function already carries a Doxygen block; generate HTML from them, for instance on
-GitHub Pages, together with the pictures in `docu/`.
+GitHub Pages, together with the pictures in `docs/wiring/`.
 
 As built, `.github/workflows/docs.yml` runs Doxygen over `src/`, with the README as the main page
-and `docu/README.md` with the pictures of the wirings as the page of `docu/`, and publishes the
+and `docs/wiring/README.md` with the pictures of the wirings as the page of `docs/wiring/`, and publishes the
 HTML on GitHub Pages from `main`. Every pull request builds it, and `tools/docs.py` fails on any
 warning but a member left undocumented below the facade.
 
@@ -403,7 +403,7 @@ Version tags, a changelog, and the submission to the Arduino Library Manager -
 `arduino-lint --library-manager submit` already passes. After 13, so the first published
 version has the API that is meant to stay.
 
-A version is tagged only once `docu/HardwareCheck.md` has passed on a matrix, and the release says on
+A version is tagged only once `docs/hardware-check.md` has passed on a matrix, and the release says on
 which board.
 
 ### 19 More of the MAX7219 in the public API
@@ -419,7 +419,7 @@ on a dot matrix the LEDs no longer show the buffer, which every getter and every
 rely on. `RegisterWrite()` still reaches it for whoever drives a 7-segment display.
 
 That the LEDs really go dark and light up is checked on a matrix with the example `Shutdown`, as
-`docu/HardwareCheck.md` lists it; the registers it writes are the model's, tested against the
+`docs/hardware-check.md` lists it; the registers it writes are the model's, tested against the
 datasheet.
 
 ### 20 More examples
@@ -631,7 +631,7 @@ In four steps, a PR each: drawing clips; the enum, the wrapper and `MaxMatrixRes
 page of 21 reads those answers; `MAXMATRIX_DEV_ERROR_DETECT`.
 
 The alternatives weighed, AUTOSAR's error domains and Rust's enums among them, and what each
-costs on the Uno are in `docu/ErrorHandling.md`.
+costs on the Uno are in `docs/error-handling.md`.
 
 *Done when* every function that can fail says why, the tests check each reason in both
 variants and with the switch on, and the PR gives flash and RAM of every example against
@@ -644,7 +644,7 @@ today.
 own, and found a way around both: a GCC plugin that moves the vtables into flash, leaving 2 bytes
 of RAM a group, and a switch that leaves the texts out. It also brings what avr-gcc lacks of the
 standard library: `array`, `span`, `optional`, `string_view`, and a `flash_string_view` that
-compares a line in RAM with a keyword in flash. What it showed is in `docu/ErrorHandling.md`,
+compares a line in RAM with a keyword in flash. What it showed is in `docs/error-handling.md`,
 "Tried out: the domain by its address, in Utl".
 
 To decide is whether MaxMatrix takes it over:
@@ -661,7 +661,7 @@ To decide is whether MaxMatrix takes it over:
 After Utl is released, as a dependency has to come from the Library Manager. *Done when* it is
 decided, and if taken, the examples' flash and RAM against today are in the PR.
 
-Dropped, after a prototype that was not merged; its numbers are in `docu/ErrorHandling.md`, "Tried
+Dropped, after a prototype that was not merged; its numbers are in `docs/error-handling.md`, "Tried
 out: MaxMatrix on Utl". The vtable and the texts linked into every sketch that draws text, 144 to
 166 bytes of flash, are gone with Utl's groups without `virtual` (Utl #24, #25): a sketch that
 prints no error is where it is today. So are the warnings at every dropped status (Utl #27) and the
@@ -703,7 +703,7 @@ low bit first fails all six of its tests. The CI job "Examples in simavr" runs t
 The comments followed a style of their own: banners around every section and function, a name
 after every closing brace, and the Doxygen blocks of a function at its definition in the `.cpp`,
 where a sketch's author does not look, in columns and in lower case. Utl has a style written
-down in its `docs/Documentation.md`; MaxMatrix takes it, so that every project documents alike.
+down in its `docs/documentation.md`; MaxMatrix takes it, so that every project documents alike.
 
 In steps, each its own pull request: the banners go and the header of a file becomes the one of
 Utl, and the rules move into `docu/Documentation.md`, with clang's `-Wdocumentation` reading
@@ -777,9 +777,9 @@ The checks, CI and the dev container from the copier template
 [embedded-cpp-template](https://github.com/theAndreas/embedded-cpp-template), which Utl and
 Wordclock share, so that a change to one reaches the others with `copier update`. What is
 MaxMatrix's own stays its own: the variants, the simulator, the tests in simavr (`make avr`), the
-control program, the pictures of `docu/`. The template's tools replace `tools/apt-install.sh`,
+control program, the pictures of `docs/wiring/`. The template's tools replace `tools/apt-install.sh`,
 `cross-clang-tidy.py`, `east-const.py`, `doc-indent.py` and `docs.py`, and its
-`docs/Documentation.md` `docu/Documentation.md`, as 30 meant it to.
+`docs/documentation.md` `docu/Documentation.md`, as 30 meant it to.
 
 In small steps, as the template checks more than MaxMatrix did: clang-format once, the warnings
 of `-Wconversion`, `-Wsign-conversion` and `-Wshadow`, and of clang-tidy what the groups
@@ -788,7 +788,7 @@ MaxMatrix checked before find. The other groups wait for 35 and 36.
 ### 35 Version 2.0.0: a namespace, and constants for macros
 
 The classes in a namespace `max_matrix`, without the prefix: `max_matrix::Matrix`,
-`max_matrix::MatrixOf<4>`, `max_matrix::ModuleType::kFc16`, as the template's CodingStyle.md asks
+`max_matrix::MatrixOf<4>`, `max_matrix::ModuleType::kFc16`, as the template's coding-style.md asks
 of a library (F-9) and Utl does. The macros that are constants become `constexpr` in it, which
 takes most of the some 670 places clang-tidy's groups find in `src/`; what a sketch sets with
 `-D` stays a macro. The parts below the facade go into `max_matrix::internal`. A sketch has to
@@ -837,7 +837,7 @@ its source, which `tools/tidy.sh` left out with the mock until then, had 19 plac
 
 `readability-*` came on last, at first without its `function-size`,
 `function-cognitive-complexity` and `magic-numbers` in the host code, `simulator/`, `control/`
-and `docu/`; a pull request of their own then named the 65 sizes, ports and constants of SHA-1,
+and `docs/wiring/`; a pull request of their own then named the 65 sizes, ports and constants of SHA-1,
 and split the long functions. Two of the window's functions keep a `NOLINT`: wxWidgets tabs
 through the controls in the order they are made, which splitting them would change, and only a
 look at the window shows.
@@ -845,7 +845,7 @@ look at the window shows.
 ### 37 Files named as their class
 
 35 put the classes into `max_matrix` without the prefix, and left the files as they were:
-`internal::Panel` lay in `Matrix/MaxMatrixPanel.h`, which F-3 of CodingStyle.md does not allow.
+`internal::Panel` lay in `Matrix/MaxMatrixPanel.h`, which F-3 of coding-style.md does not allow.
 The files in the folders of `src/` now take the name of their class, `Matrix/Panel.h`,
 `Font/Font.h` and so on. Those at the root keep the prefix: `MaxMatrix.h`, as a sketch includes
 it by the library's name, and the others because Arduino puts `src/` on the include path of
@@ -855,7 +855,7 @@ nothing, as it includes `MaxMatrix.h` only.
 
 ### 38 Results that must not be ignored
 
-FN-10 of CodingStyle.md marks a result that must not be dropped, as an error, with
+FN-10 of coding-style.md marks a result that must not be dropped, as an error, with
 `MAXMATRIX_NODISCARD`: `[[nodiscard]]` from C++17, GCC's `warn_unused_result` before it, chosen by
 `__cplusplus` in a header of the library's own; a result dropped on purpose goes to `Discard()` of
 that header, with the reason in a comment. MaxMatrix has neither yet, so `Status` and
@@ -863,7 +863,7 @@ that header, with the reason in a comment. MaxMatrix has neither yet, so `Status
 `modernize-use-nodiscard` is off: it would write `[[nodiscard]]`, which does not compile as
 gnu++11. With the header, the library's results that say why a call failed are marked, the
 host code's as the check finds them, and the check comes on with `ReplacementString` naming the
-macro. `make examples` alone sees what avr-gcc 7 reports through a cast (Testing.md).
+macro. `make examples` alone sees what avr-gcc 7 reports through a cast (testing.md).
 
 As built, `src/MaxMatrixAttributes.h` holds the macro and `Discard()`, named as the other headers at
 the root of `src/` rather than `max_matrix/attributes.h` as FN-10 has it, since Arduino puts `src/`
@@ -917,7 +917,7 @@ those. The same release chooses the template's nodiscard macro as 38 found, and 
 
 ### 40 Braced initialization checked
 
-T-3 of CodingStyle.md has every variable initialized in braces, `int count{0};`, which refuses a
+T-3 of coding-style.md has every variable initialized in braces, `int count{0};`, which refuses a
 narrowing conversion. Only the member initializer list was checked, by `house-braced-member-init`;
 a variable was left to review.
 
@@ -935,7 +935,7 @@ simulator's build showed.
 ### 41 The template's rules that review checks
 
 34 to 40 made the code pass every rule of the template that a tool checks. The rules that
-`docs/` marks "Review", 53 of CodingStyle.md, 25 of Testing.md, 84 of Misra.md and 7 of
+`docs/` marks "Review", 53 of coding-style.md, 25 of testing.md, 84 of misra.md and 7 of
 `targets/avr.md`, were never gone through one by one: they held as far as each pull request's
 author and reviewer saw them.
 
@@ -951,7 +951,7 @@ rule wins, and the notes change with the code:
   would have to write as a `static_cast` (tried with avr-gcc 7.3 and GCC in gnu++11). Being no
   number, it keeps a column and its value from being swapped, the reason
   `bugprone-easily-swappable-parameters` is off. It is named `Byte` against the names of
-  CodingStyle.md, which give a type that mimics the standard's its name: a `max_matrix::byte`
+  coding-style.md, which give a type that mimics the standard's its name: a `max_matrix::byte`
   would meet Arduino's `byte` in a sketch that is `using namespace max_matrix`. Not taken from
   Utl, which is in no Library Manager yet and would be a dependency for every user for one type;
   Utl gets a `utl::byte` of its own, and the template's T-17 the class for C++11, once MaxMatrix
@@ -1069,7 +1069,7 @@ A first look found, besides those two:
   `bugprone-too-small-loop-variable` name `MaxMatrixChain` and `MAXMATRIX_NUMBER_OF_COLUMNS`,
   which are gone. As built, every check the project turns off was run again with clang-tidy 23.
   `bugprone-too-small-loop-variable` found nothing in `src/` any more, but eight loops of the
-  tests, `docu/` and the simulator that counted to a size in a `uint8_t`, against T-1: they
+  tests, `docs/wiring/` and the simulator that counted to a size in a `uint8_t`, against T-1: they
   count in `size_t` now, and the check is on. `cert-err33-c` found one call left, whose result
   goes to `Discard()` now, and is on as well. `bugprone-easily-swappable-parameters` still
   reports coordinates and pins; its reason names them as they are now, and it waits for the
@@ -1153,7 +1153,7 @@ of `Byte` in `ChangeMapping()`, 30 to 50 bytes larger, see 42. A sketch writes
 `SetColumn(X{3}, max_matrix::Byte{0x3C})` now, the column an `X` since #121 (FN-16).
 
 As reviewed for the chapter Functions on 2026-11-17, in `src/`, `simulator/`, `control/` and
-`docu/`, the tests keeping their lighter style. The library had three findings, the host code
+`docs/wiring/`, the tests keeping their lighter style. The library had three findings, the host code
 more; decided the same day: in the host code a result is returned, several as a small struct,
 rather than written through a pointer (FN-8, FN-15), and every result dropped on purpose goes to
 `Discard()` with its reason, a system call's as well (FN-10). A pull request for the library
@@ -1203,14 +1203,14 @@ with `--expect` are two functions (FN-1), as are writing the pictures of `DocuPi
 checking them, which reports a picture it cannot write now; `IsUpright()` returns at the first
 dot that differs, and the name MD_MAX72XX gives a wiring is found by a function of its own
 (FN-14); `DocuSvg` takes its paint and font by `const&`, the control program a `wxPoint` by
-value (FN-7); a few helpers of `control/` and `docu/` are `constexpr` (FN-9); the panel of the
+value (FN-7); a few helpers of `control/` and `docs/wiring/` are `constexpr` (FN-9); the panel of the
 simulator holds its wiring by `std::reference_wrapper`, as it always has one (FN-15);
 `SimulatorAvr::TakeByte()` is not `const`, as it writes the frame (FN-11); and `DocuPictures`
 reads a file through `SimulatorFile` (FN-13). Left as they are for FN-16, as clang-tidy does not
 see them and a test fails on a swap of each: `ControlCommand::MakeDot(column, row)` and the
 column and row of `ControlDotPanel`, which `ControlCommandTest` and the order of the line pin;
 `DocuSvg::AddArrow(from, to_x, thickness)`, `CountLit(chip, digit)` and `FindLedOfDot(x, y)`, which
-`docu/pictures` pins; and `SimulatorWebHost::SendResponse(status, content_type)`, which
+`wiring/pictures` pins; and `SimulatorWebHost::SendResponse(status, content_type)`, which
 `simulator/web` pins for the page and a 404, the page's now as well. `SimulatorWeb::ConvertToHex(value,
 digits)` is left too: `SimulatorTest` pins the call that escapes a char, the frame log of the page
 only the eye.
@@ -1313,7 +1313,7 @@ writing the register itself, which made `Basics` 14 bytes larger, as its own cal
 
 As built for the preconditions of the chapter Errors (E-2): what a sketch has to keep alive, the
 buffer of a `Matrix`, the text that shifts, the font and the matrix of a `Batch`, is a `\pre`
-that says what happens otherwise, as Documentation.md asks, rather than a half sentence of a
+that says what happens otherwise, as documentation.md asks, rather than a half sentence of a
 `\param`; `ShiftTask()` names no precondition, as without a shift it changes nothing, and
 SerialControl calls it on every `loop()`; and `Command` passes the status of `SetIntensity()` on
 rather than dropping it (E-1), which costs SerialControl 2 bytes of flash with
@@ -1349,7 +1349,7 @@ live a few lines, as the matrix `m` of a lambda, or are the domain's or another'
 `a` to `e` of RFC 3174, wxWidgets' `dc` and the `Ms` of a time in milliseconds; and `c` stays
 for a char, as common as `i` for an index.
 
-As reviewed for the chapter Tests on 2026-11-18, the rules of `docs/Testing.md` that review
+As reviewed for the chapter Tests on 2026-11-18, the rules of `docs/testing.md` that review
 checks. Decided the same day: the tests reach the library through its API only, as TS-8 asks,
 rather than through `#define private public`, which AGENTS.md had laid down; they lie in the
 library's namespace, as TS-6 asks, rather than naming what they use with using-declarations;
@@ -1540,8 +1540,8 @@ went out broken, the interrupts stayed off, a line was answered twice or an answ
 program knows. A wrong answer planted in `Command` made it abort on its first input. It starts from
 a line of each command and a dictionary of their words.
 
-As reviewed for the chapter MISRA on 2026-11-19, the rows of `docs/Misra.md` that review checks,
-in `src/`, `simulator/`, `control/`, `docu/` and the examples. Decided the same day: the numeric
+As reviewed for the chapter MISRA on 2026-11-19, the rows of `docs/misra.md` that review checks,
+in `src/`, `simulator/`, `control/`, `docs/wiring/` and the examples. Decided the same day: the numeric
 value of a char, where a digit is parsed or printed, a char's code is an index or UTF-8 is
 decoded, is a deviation of the template (7.0.3); the functions of the C library that the rules
 ban by name are reported by `bugprone-unsafe-functions`, by a list of the template, and replaced
@@ -1549,7 +1549,7 @@ in MaxMatrix's code, but for three that keep a `NOLINT`: `strcmp_P()`, which com
 in flash, `vfprintf()`, the one taker of simavr's `va_list`, and `exit()`, the one way out of a
 sketch's `loop()` (21.2.2, 24.5.1, 30.0.1, 18.5.2); a member function that returns a reference
 into its object is ref-qualified (6.8.4); and a `for` loop that does more than count is a `while`
-(9.5.1). The last two are rules of the template's CodingStyle, T-26 and C-16.
+(9.5.1). The last two are rules of the template's coding-style.md, T-26 and C-16.
 
 As built for the small findings of the chapter: the escape sequences of the terminal end their
 literal (5.13.2), the greatest shift interval is an unsigned literal, as `0xFFFF` is unsigned on
@@ -1649,7 +1649,7 @@ and Base64 need, a rotation, a toggle, an inversion and the shifts; its tests ar
 as the mock's port registers are objects. Everything that read or wrote bits goes through it,
 the simulator, the control program, the model and the tests among it; `Byte` passes
 `ReadBit()` and `WriteBit()` on to it and keeps the built-in operators in its own, as H-9
-allows a type of raw data. The core's macros were gone from `src/` already; `docu/` used
+allows a type of raw data. The core's macros were gone from `src/` already; `docs/wiring/` used
 `bitRead()` once. A friend, `Byte`'s `ToInteger()`, is a member now, and the operators of
 `Byte`, `Status` and `Result` are hidden friends or members, as C-15 asks. Measured on the Uno
 with avr-gcc 7.3, every example in all three variants: the same size as before, SerialControl
@@ -1828,7 +1828,7 @@ Uno R4 has one bus, `SPI_HOWMANY` 1 in both of its variants. Not run on a board 
 
 The configuration's switches, `MAXMATRIX_USE_SPI`, `MAXMATRIX_USE_PORT_REGISTERS` and
 `MAXMATRIX_DEV_ERROR_DETECT`, take `STD_ON` and `STD_OFF` from `MaxMatrixStandardTypes.h` and are
-tested as `#if(X == STD_ON)`. The template's CodingStyle T-27 asks a switch to be `1` or `0`,
+tested as `#if(X == STD_ON)`. The template's coding-style.md T-27 asks a switch to be `1` or `0`,
 tested as `#if X`: `#if` reads a name it does not know as `0`, so a test against `STD_ON` with
 neither defined is `0 == 0` and silently on, as Wordclock found when its reference documented a part
 that was switched off. The pair then goes from the library; MaxMatrix stays without Utl, on
@@ -1853,7 +1853,7 @@ The reference had shown both transfer paths only by the same accident, both `== 
 
 ### 49 Fast integer types for what the library computes with
 
-The template's CodingStyle T-1, since its v0.21.0, asks a value that lives only in a function, a
+The template's coding-style.md T-1, since its v0.21.0, asks a value that lives only in a function, a
 counter, an index or an intermediate, for `uint_fast8_t` or `uint_fast16_t`: the exact type on the
 Uno, a register on the Uno R4, the Pico and the ESP32, which then spare the instructions that cut
 each result back to 8 or 16 bits. What is stored or sent keeps its exact width.
@@ -1873,7 +1873,7 @@ of flash smaller, on the Pico 56 to 88, on the ESP32 80 to 176; the RAM of all t
 
 ### 50 Families of functions as namespaces
 
-The template's CodingStyle C-18, since its v0.21.0, asks a family of functions without state for a
+The template's coding-style.md C-18, since its v0.21.0, asks a family of functions without state for a
 namespace rather than a class whose every function is `static`. Seven classes were such a family:
 `Font` in the library, `ControlCommand` and `ControlStream` in the control program, and
 `SimulatorFile`, `SimulatorSocket`, `SimulatorRun` and `SimulatorTerminal` in the simulator.
@@ -1891,7 +1891,7 @@ CI measured against `main`.
 
 ### 51 A glyph through a parameter
 
-The template's CodingStyle FN-8 and its AVR profile's AVR-8, since its v0.21.0, send a value of
+The template's coding-style.md FN-8 and its AVR profile's AVR-8, since its v0.21.0, send a value of
 more than about four bytes that comes with an error through a parameter on the AVR, and return the
 error alone: avr-gcc returns up to eight bytes in registers, so a value with its error is built on
 the stack and copied into them and back. `font::GetGlyph()` returned a `Result<Glyph>`, a glyph of

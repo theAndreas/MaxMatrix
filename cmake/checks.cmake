@@ -65,7 +65,7 @@ set(CHECK_INSTRUMENT)
 if(MAXMATRIX_COVERAGE)
   list(APPEND CHECK_INSTRUMENT --coverage)
   # And whether each condition of a decision alone turns its outcome, MC/DC, which gcovr reads
-  # beside the lines and branches (docs/Testing.md TS-4): GCC from 14. Without it,
+  # beside the lines and branches (docs/testing.md TS-4): GCC from 14. Without it,
   # tools/coverage.sh checks no condition and would not say so, so the configuration does.
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 14)
     list(APPEND CHECK_INSTRUMENT -fcondition-coverage)

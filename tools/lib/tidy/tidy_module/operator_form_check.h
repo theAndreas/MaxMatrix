@@ -10,7 +10,7 @@ namespace house {
 
 /*!
  * \brief house-operator-form: an operator is a member or a hidden friend, by
- *        what it does, CodingStyle C-15.
+ *        what it does, coding-style.md C-15.
  *
  * - A binary operator that leaves its operands as they are, `+`, `==`, `<`,
  *   `<<` and the others, is a hidden friend: reported as a member, and as a

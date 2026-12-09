@@ -36,7 +36,7 @@ void ElseIfWithoutElseCheck::check(
   }
   diag(last->getIfLoc(),
        "the if ... else if chain ends without else; add one, with what is left "
-       "to do or why there is nothing (CodingStyle T-24, MISRA C++:2023 "
+       "to do or why there is nothing (coding-style.md T-24, MISRA C++:2023 "
        "9.4.1)");
 }
 

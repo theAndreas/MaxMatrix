@@ -10,7 +10,7 @@ namespace house {
 
 /*!
  * \brief house-else-if-without-else: an `if ... else if` chain ends with
- *        `else`, CodingStyle T-24 and MISRA C++:2023 Rule 9.4.1.
+ *        `else`, coding-style.md T-24 and MISRA C++:2023 Rule 9.4.1.
  *
  * Reported: the `if` of the last `else if` of a chain that has no `else`, an
  * `if constexpr` as well. Not reported: an `if` alone, with or without `else`;

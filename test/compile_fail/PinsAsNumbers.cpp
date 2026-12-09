@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Pins as bare numbers, whose order nothing checks: the constructor has to
-// refuse them (CodingStyle.md FN-16).
+// refuse them (coding-style.md FN-16).
 // Expected: from [^ ]*int[^ ]* to [^ ]*DataInPin
 
 #include "MaxMatrix.h"

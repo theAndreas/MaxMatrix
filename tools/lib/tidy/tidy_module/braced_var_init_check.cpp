@@ -452,7 +452,7 @@ void BracedVarInitCheck::check(
     case Verdict::kText:
       diag(finding->where,
            "initialize '%0', a text in a C array, with '=' and the literal "
-           "alone, not %1 (CodingStyle T-20)")
+           "alone, not %1 (coding-style.md T-20)")
           << name << finding->written << finding->fixes;
       break;
     case Verdict::kNarrowing:

@@ -39,7 +39,7 @@ ARDUINO_BOARD_URLS=""
 SIMAVR_MCU=""
 SIMAVR_FREQUENCY="16000000"
 
-# The boards beyond the AVR (OIL 46), which `make boards` and the workflow boards.yml compile
+# The boards beyond the AVR (roadmap.md item 46), which `make boards` and the workflow boards.yml compile
 # every example for, each alone, as their cores take 8 GB: TARGETS stays the Uno, the default
 # target, for every other check, which compiles the code that differs on them, the pins through
 # digitalWrite(), as the variant portable. MAXMATRIX_BOARDS names the boards to build instead.
@@ -82,6 +82,6 @@ variant_flags() {
   esac
 }
 
-# The simulator, the control program and what draws the pictures of docu/: host code beside the
+# The simulator, the control program and what draws the pictures of docs/wiring/: host code beside the
 # library, built by CMakeLists.txt and formatted and checked as src/ is.
-HOST_CODE=(simulator control docu)
+HOST_CODE=(simulator control docs/wiring)

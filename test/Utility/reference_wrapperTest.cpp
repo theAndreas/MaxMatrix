@@ -53,7 +53,7 @@ TEST(ReferenceWrapperTest, IsMadeWhenCompiling) {
   EXPECT_EQ(kReference.get(), 5);
 }
 
-/* the reason of CodingStyle.md FN-15: a class with one as a member stays
+/* the reason of coding-style.md FN-15: a class with one as a member stays
  * assignable, which a reference member would not */
 TEST(ReferenceWrapperTest, RebindsWhenAssigned) {
   int16_t first{1};

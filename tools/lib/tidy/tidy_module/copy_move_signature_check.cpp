@@ -239,12 +239,12 @@ void CopyMoveSignatureCheck::check(
   std::string const name{member->getParent()->getName().str()};
   if (fix) {
     diag(member->getLocation(),
-         "%0 of '%1' %2 (CodingStyle C-17, MISRA C++:2023 15.0.2)")
+         "%0 of '%1' %2 (coding-style.md C-17, MISRA C++:2023 15.0.2)")
         << NameOf(kind) << name << faults.Text() << *fix;
     return;
   }
   diag(member->getLocation(),
-       "%0 of '%1' %2; write it as '%3' (CodingStyle C-17, MISRA C++:2023 "
+       "%0 of '%1' %2; write it as '%3' (coding-style.md C-17, MISRA C++:2023 "
        "15.0.2)")
       << NameOf(kind) << name << faults.Text() << SignatureOf(kind, name);
 }

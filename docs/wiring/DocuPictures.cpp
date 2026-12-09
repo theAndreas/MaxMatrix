@@ -3,17 +3,18 @@
 
 /*!
  * \file
- * \brief Draws the pictures in docu/ from what the library does.
+ * \brief Draws the pictures in docs/wiring/ from what the library does.
  *
- * `build/DocuPictures --write docu` writes them; `build/DocuPictures --check
- * docu` fails if one in docu/ is not what it would write.
+ * `build/host/DocuPictures --write docs/wiring` writes them;
+ * `build/host/DocuPictures --check docs/wiring` fails if one in docs/wiring/ is
+ * not what it would write.
  *
  * Nothing in the pictures is drawn by hand. Every LED is placed by calling the
  * library, with SetDot(), SetColumn() or SetRow(), and reading back which
  * register bit of which MAX7219 the model in test/model/ latched, or which dot
  * GetDot() reports. The module types in the titles are the wirings of the model
  * on which a pattern set with that module type appears upright. So a picture
- * cannot say something the library does not do, and the test docu/pictures
+ * cannot say something the library does not do, and the test wiring/pictures
  * fails when the library changes and the pictures were not written again.
  */
 
@@ -535,7 +536,8 @@ void DrawWiringLegend(DocuSvg& svg) {
       {kLeft, legend + kLegendLine},
       "A blue band joins the LEDs of one byte, the darker one is its bit 0. "
       "Matrix orientation 0. "
-      "Drawn by docu/DocuPictures.cpp from SetDot() and the MAX7219 model.",
+      "Drawn by docs/wiring/DocuPictures.cpp from SetDot() and the MAX7219 "
+      "model.",
       kLegendText);
 }
 
@@ -659,6 +661,25 @@ std::string DrawCoordinates() {
 }
 
 /*!
+ * \brief The file of a wiring's picture: its name in lower case, as
+ *        coding-style.md F-16 names a file, `wiring-dr0cr0rr1.svg`.
+ *
+ * \param[in] wiring_name The name of the wiring, `DR0CR0RR1`.
+ * \return The file name.
+ */
+std::string WiringFileName(char const* wiring_name) {
+  std::string name{wiring_name};
+  for (char& letter : name) {
+    // Compared rather than asked of tolower(), which depends on the locale
+    // (MISRA 24.5.1); the names are ASCII.
+    if ((letter >= 'A') && (letter <= 'Z')) {
+      letter = static_cast<char>((letter - 'A') + 'a');
+    }
+  }
+  return "wiring-" + name + ".svg";
+}
+
+/*!
  * \brief Draws every picture.
  *
  * \return Each picture's file name and its SVG text, which is empty if a dot
@@ -667,12 +688,12 @@ std::string DrawCoordinates() {
 Pictures DrawPictures() {
   Pictures pictures;
 
-  pictures.emplace_back("Coordinates.svg", DrawCoordinates());
+  pictures.emplace_back("coordinates.svg", DrawCoordinates());
   // The module types in the order of the model's wirings, whose names the files
   // take.
   for (size_t type{0}; type < kMax7219Wirings.size(); type++) {
     pictures.emplace_back(
-        std::string("Wiring_") + kMax7219Wirings[type].name + ".svg",
+        WiringFileName(kMax7219Wirings[type].name),
         DrawWiring(static_cast<max_matrix::ModuleType>(type)));
   }
   return pictures;

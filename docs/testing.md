@@ -2,8 +2,8 @@
 
 How MaxMatrix is tested: which kind of test proves what, how a test is named and
 written, and what the mock of the Arduino core may do. The code of a test follows
-[CodingStyle.md](CodingStyle.md), but for the exceptions `test/.clang-tidy` makes and gives its
-reasons for. Like CodingStyle.md, each rule has an id and says what checks it.
+[coding-style.md](coding-style.md), but for the exceptions `test/.clang-tidy` makes and gives its
+reasons for. Like coding-style.md, each rule has an id and says what checks it.
 
 ## Five kinds of test
 
@@ -20,11 +20,11 @@ what catches it:
 
 | Difference | Host | Smallest target | Caught by |
 |---|---|---|---|
-| Width of `int` | 32 bits | 16 bits | CodingStyle T-1 and T-19, a check in SelfCheck where it matters |
-| Width of a pointer | 64 bits | 16 bits | CodingStyle T-9 |
-| Width of `double` | 64 bits | 32 bits | CodingStyle H-7 |
+| Width of `int` | 32 bits | 16 bits | coding-style.md T-1 and T-19, a check in SelfCheck where it matters |
+| Width of a pointer | 64 bits | 16 bits | coding-style.md T-9 |
+| Width of `double` | 64 bits | 32 bits | coding-style.md H-7 |
 | Constant data | in RAM | in flash, read by its own functions | the profile, SelfCheck |
-| Compiler and standard | a recent GCC and clang | the target's, as avr-gcc 7 in C++11 | `make examples`, which alone sees what that compiler reports, as `warn_unused_result` through a cast (CodingStyle FN-10) |
+| Compiler and standard | a recent GCC and clang | the target's, as avr-gcc 7 in C++11 | `make examples`, which alone sees what that compiler reports, as `warn_unused_result` through a cast (coding-style.md FN-10) |
 
 | Id | Rule | Checked by |
 |---|---|---|

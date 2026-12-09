@@ -220,7 +220,7 @@ void UnusedCoreIncludeCheck::onEndOfTranslationUnit() {
       diag(include.hash,
            "included header %0 is not used: the file names nothing that a "
            "header of misc-include-cleaner.IgnoreHeaders declares "
-           "(CodingStyle F-5)")
+           "(coding-style.md F-5)")
           << include.name << clang::FixItHint::CreateRemoval(include.line);
     }
   }

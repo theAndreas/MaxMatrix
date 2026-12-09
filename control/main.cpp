@@ -9,8 +9,8 @@
  * build/MaxMatrixControl
  *
  * The control of the simulator's page as a program of its own, for a browser
- * without Web Serial and for whoever wants a program rather than a page; OIL
- * item 26.
+ * without Web Serial and for whoever wants a program rather than a page;
+ * roadmap.md item 26.
  */
 
 #include <wx/app.h>

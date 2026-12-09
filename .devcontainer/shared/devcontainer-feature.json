@@ -21,7 +21,7 @@
                 "clangd.path": "/usr/local/bin/clangd",
                 "clangd.arguments": ["--header-insertion=never"],
                 "files.associations": { "*.ino": "cpp" },
-                // The skeleton of a Doxygen block in the style of docs/Documentation.md:
+                // The skeleton of a Doxygen block in the style of docs/documentation.md:
                 // /*! and Enter above a declaration.
                 "doxdocgen.c.triggerSequence": "/*!",
                 "doxdocgen.c.firstLine": "/*!",

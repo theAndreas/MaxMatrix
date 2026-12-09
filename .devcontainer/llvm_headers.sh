@@ -9,7 +9,7 @@
 # Dockerfile runs this, and the action llvm-headers in CI, so that both have the same.
 #
 # Usage:
-#   llvm-headers.sh MAJOR DEST
+#   llvm_headers.sh MAJOR DEST
 #
 # The headers come from apt.llvm.org, from llvm-MAJOR-dev and libclang-MAJOR-dev, unpacked and
 # not installed: they depend on all of LLVM, and only the headers are wanted. apt reads the
@@ -52,7 +52,7 @@ main() {
   fingerprint="$(gpg --quiet --show-keys --with-colons "${tmp}/llvm.gpg" \
     | awk -F: '$1 == "fpr" { print $10; exit }')"
   if [[ "${fingerprint}" != "${KEY_FINGERPRINT}" ]]; then
-    echo "llvm-headers: the key at ${KEY_URL} is ${fingerprint}, not ${KEY_FINGERPRINT}" >&2
+    echo "llvm_headers.sh: the key at ${KEY_URL} is ${fingerprint}, not ${KEY_FINGERPRINT}" >&2
     exit 1
   fi
 
@@ -88,7 +88,7 @@ EOF
   local version
   version="$(sed -n 's/^#define LLVM_VERSION_STRING "\(.*\)"/\1/p' \
     "${dest}/llvm/Config/llvm-config.h")"
-  echo "llvm-headers: ${version} in ${dest}"
+  echo "llvm_headers.sh: ${version} in ${dest}"
 }
 
 main "$@"

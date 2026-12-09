@@ -104,11 +104,11 @@ RUN UV_TOOL_DIR=/opt/uv/tools UV_PYTHON_INSTALL_DIR=/opt/uv/python \
 # checks of our own against, as a module that the clang-tidy of uv.lock loads. LLVM_MAJOR is
 # that clang-tidy's major version: tools/lib/tidy/tidy_module.sh fails, saying so, when uv.lock
 # moves on and this does not. CI's action llvm-headers reads it from here, so there is one place
-# that says which LLVM. llvm-headers.sh says where they come from, and why not pinned closer.
+# that says which LLVM. llvm_headers.sh says where they come from, and why not pinned closer.
 ARG LLVM_MAJOR=23
-COPY llvm-headers.sh /tmp/llvm-headers.sh
-RUN /tmp/llvm-headers.sh "${LLVM_MAJOR}" "/opt/llvm-${LLVM_MAJOR}/include" && \
-    rm /tmp/llvm-headers.sh
+COPY llvm_headers.sh /tmp/llvm_headers.sh
+RUN /tmp/llvm_headers.sh "${LLVM_MAJOR}" "/opt/llvm-${LLVM_MAJOR}/include" && \
+    rm /tmp/llvm_headers.sh
 
 # The Arduino data directory, uv's cache and ccache's are named volumes: the AVR core and its
 # toolchain, and the checkers from PyPI, are downloaded on first use, and the volumes are

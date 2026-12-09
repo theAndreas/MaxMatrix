@@ -214,7 +214,7 @@ void BitwiseInBitClassCheck::check(
   diag(location,
        "bitwise operator '%0' outside the bit class; use its functions, as "
        "%1<uint8_t>::SetBits(), or a constexpr of named masks or'ed "
-       "(CodingStyle H-9)")
+       "(coding-style.md H-9)")
       << spelling << names_.front();
 }
 

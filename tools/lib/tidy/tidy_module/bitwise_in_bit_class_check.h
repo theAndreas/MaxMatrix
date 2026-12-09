@@ -14,7 +14,7 @@ namespace house {
 /*!
  * \brief house-bitwise-in-bit-class: the bitwise operators `&`, `|`, `^`, `~`,
  *        `<<` and `>>`, and `&=` and its like, stand only in the bit class,
- *        CodingStyle H-9.
+ *        coding-style.md H-9.
  *
  * Everywhere else a bit is read and written through the class's functions,
  * `Bit<uint8_t>::SetBits(DDRB, _BV(DDB5))`, not `DDRB |= _BV(DDB5)`: the class

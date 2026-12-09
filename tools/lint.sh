@@ -7,7 +7,8 @@
 # of the lines that continue a Doxygen command, tools/lib/lint/doc_indent.py), of the
 # scripts (shellcheck, with the checks .shellcheckrc turns on) and of the CI
 # workflow (actionlint), that every C++ source, script and Python file of the
-# repository is ASCII, and that every file of changelog.d/ is an entry as
+# repository is ASCII, that the documents at the root and in docs/ are named as
+# coding-style.md F-16 asks, and that every file of changelog.d/ is an entry as
 # tools/changelog.py reads it. With --fix, formats the C++ sources instead of only
 # checking them. The Python scripts are read by ruff. The tools run from the
 # environment uv.lock pins, through `uv run --frozen`, so that every machine
@@ -49,7 +50,7 @@ main() {
 
   local failed=0
   # The lines that continue a command of a Doxygen block start under its text,
-  # docs/Documentation.md. clang-format keeps them so, but a line it breaks
+  # docs/documentation.md. clang-format keeps them so, but a line it breaks
   # starts at the margin again, so the indent comes after it.
   if ((fix)); then
     "${UV_RUN[@]}" clang-format -i "${sources[@]}"
@@ -64,23 +65,54 @@ main() {
   "${UV_RUN[@]}" python tools/lib/lint/cpplint_house.py --quiet "${sources[@]}" || failed=1
   "${UV_RUN[@]}" shellcheck -x "${scripts[@]}" || failed=1
   "${UV_RUN[@]}" actionlint || failed=1
-  # CodingStyle F-10: a source is ASCII, the template's own in tools/ as well. grep names the file
-  # and the line of each byte above 0x7F, -a also in a file with a NUL; /dev/null keeps it from
-  # reading standard input where there is no file. Its status 1 is no match, 2 a file it could
-  # not read.
+  # coding-style.md F-10: a source is ASCII, the template's own in tools/ as well. grep names the
+  # file and the line of each byte above 0x7F, -a also in a file with a NUL; /dev/null keeps it
+  # from reading standard input where there is no file. Its status 1 is no match, 2 a file it
+  # could not read.
   local text
   list_files text '\.(h|cpp|ino|sh|py)$' '*'
   local status=0
   LC_ALL=C grep -naH $'[\x80-\xff]' /dev/null "${text[@]}" || status=$?
   if ((status == 0)); then
-    err "Not ASCII (CodingStyle F-10): write a char beyond it as an escape, or by its name."
+    err "Not ASCII (coding-style.md F-10): write a char beyond it as an escape, or by its name."
     failed=1
   elif ((status > 1)); then
     failed=1
   fi
+  check_document_names || failed=1
   "${UV_RUN[@]}" ruff check --quiet --force-exclude "${python[@]}" || failed=1
   tools/changelog.py check || failed=1
   exit "${failed}"
+}
+
+# Fails on a document, a file *.md, at the root or in docs/ that is named otherwise than
+# coding-style.md F-16 asks: in docs/ in lower case, its words joined by -; at the root only a
+# name a host or a tool looks for, which keeps its upper case, a document of the project's own
+# in docs/. Elsewhere a tool may set the name, as GitHub's issue templates or a skill's SKILL.md,
+# and an entry of changelog.d/ is named after its branch, so review looks there. Names each file.
+check_document_names() {
+  local documents
+  list_files documents '^(docs/.*|[^/]*)\.md$' '*.md' || return 1
+  local failed=0
+  local document name
+  for document in "${documents[@]}"; do
+    name="${document##*/}"
+    case "${name}" in
+      AGENTS.md | CHANGELOG.md | CLAUDE.md | CODE_OF_CONDUCT.md | CONTRIBUTING.md | LICENSE.md | \
+        README.md | SECURITY.md)
+        continue
+        ;;
+    esac
+    if [[ "${document}" != */* ]]; then
+      err "${document}: a document of the project's own lies in docs/ (coding-style.md F-16)."
+      failed=1
+    elif [[ ! "${name}" =~ ^[a-z0-9]+(-[a-z0-9]+)*\.md$ ]]; then
+      err "${document}: a document is named in lower case, its words joined by -" \
+        "(coding-style.md F-16)."
+      failed=1
+    fi
+  done
+  return "${failed}"
 }
 
 main "$@"

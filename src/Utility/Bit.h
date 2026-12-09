@@ -4,7 +4,7 @@
 /*!
  * \file
  * \brief Single bits and groups of bits of an unsigned integer: the one place
- *        where bitwise operators stand (docs/CodingStyle.md H-9).
+ *        where bitwise operators stand (docs/coding-style.md H-9).
  */
 
 #ifndef MAXMATRIX_SRC_UTILITY_BIT_H_
@@ -36,7 +36,7 @@ namespace max_matrix {
  *      shift by as much is undefined.
  */
 /*
- * MaxMatrix's own, by CodingStyle.md M-3: it depends on neither the ETL nor
+ * MaxMatrix's own, by coding-style.md M-3: it depends on neither the ETL nor
  * Utl, whose utl::Bit this follows with only what is used here, the static
  * functions; no value is kept bit by bit.
  */
@@ -66,7 +66,7 @@ class Bit {
    *        from the masks of its parts, or a value put together from its parts.
    *
    * What a `|` of named masks does in a `constexpr`, the one place it may
-   * stand outside this class (docs/CodingStyle.md H-9); this anywhere.
+   * stand outside this class (docs/coding-style.md H-9); this anywhere.
    *
    * \param[in] first The one value.
    * \param[in] second The other.

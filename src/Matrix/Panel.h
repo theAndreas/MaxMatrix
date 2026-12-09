@@ -39,7 +39,7 @@ enum class MatrixOrientation : uint8_t {
  * \brief A module of the chain, from 0 at the left: `max_matrix::Module{1}`.
  *
  * A type of its own beside the column or row within it, so that a sketch
- * cannot swap the two unnoticed (CodingStyle.md FN-16); explicit, as a bare
+ * cannot swap the two unnoticed (coding-style.md FN-16); explicit, as a bare
  * number would be a column again.
  */
 struct Module {
@@ -58,7 +58,7 @@ struct Module {
  *        `max_matrix::X{3}`.
  *
  * A type of its own beside Y, so that a sketch cannot swap the column and the
- * row of a Point unnoticed (CodingStyle.md FN-16); explicit, as a bare number
+ * row of a Point unnoticed (coding-style.md FN-16); explicit, as a bare number
  * would be either again.
  */
 struct X {

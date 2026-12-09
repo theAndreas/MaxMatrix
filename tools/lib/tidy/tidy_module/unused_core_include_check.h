@@ -15,7 +15,7 @@ namespace house {
 
 /*!
  * \brief house-unused-core-include: an include of the core's header that the
- *        file does not use, CodingStyle F-5.
+ *        file does not use, coding-style.md F-5.
  *
  * misc-include-cleaner leaves out every header that its option IgnoreHeaders
  * lists, used or not: the Arduino core's, its variants' and avr-libc's headers

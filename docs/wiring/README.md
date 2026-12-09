@@ -1,6 +1,6 @@
 # How the modules are wired
 
-A sketch never sees this: it works in the coordinates of [Coordinates.svg](Coordinates.svg), which are the same
+A sketch never sees this: it works in the coordinates of [coordinates.svg](coordinates.svg), which are the same
 for every module once the module type fits it. The pictures below are for working on `src/Matrix/`, where
 `max_matrix::internal::Panel::ConvertDotToBuffer()` maps a dot as the viewer sees it to a byte and a bit of `matrix_buffer_`.
 
@@ -11,35 +11,35 @@ orientation 180 turns the whole panel on top of them. There is one per module ty
 
 ## DR0CR0RR0
 
-![Module type DR0CR0RR0](Wiring_DR0CR0RR0.svg)
+![Module type DR0CR0RR0](wiring-dr0cr0rr0.svg)
 
 ## DR0CR0RR1 - the buffer as the viewer sees it
 
-![Module type DR0CR0RR1](Wiring_DR0CR0RR1.svg)
+![Module type DR0CR0RR1](wiring-dr0cr0rr1.svg)
 
 ## DR0CR1RR0 - Generic
 
-![Module type DR0CR1RR0](Wiring_DR0CR1RR0.svg)
+![Module type DR0CR1RR0](wiring-dr0cr1rr0.svg)
 
 ## DR0CR1RR1
 
-![Module type DR0CR1RR1](Wiring_DR0CR1RR1.svg)
+![Module type DR0CR1RR1](wiring-dr0cr1rr1.svg)
 
 ## DR1CR0RR0 - FC-16
 
-![Module type DR1CR0RR0](Wiring_DR1CR0RR0.svg)
+![Module type DR1CR0RR0](wiring-dr1cr0rr0.svg)
 
 ## DR1CR0RR1
 
-![Module type DR1CR0RR1](Wiring_DR1CR0RR1.svg)
+![Module type DR1CR0RR1](wiring-dr1cr0rr1.svg)
 
 ## DR1CR1RR0 - Parola
 
-![Module type DR1CR1RR0](Wiring_DR1CR1RR0.svg)
+![Module type DR1CR1RR0](wiring-dr1cr1rr0.svg)
 
 ## DR1CR1RR1 - ICStation
 
-![Module type DR1CR1RR1](Wiring_DR1CR1RR1.svg)
+![Module type DR1CR1RR1](wiring-dr1cr1rr1.svg)
 
 ## Where the pictures come from
 
@@ -51,8 +51,8 @@ and none can say what the library does not do.
 After a change that moves a dot, write them again:
 
 ```sh
-build/DocuPictures --write docu
+build/host/DocuPictures --write docs/wiring
 ```
 
-The test `docu/pictures` runs `DocuPictures --check docu` and fails as long as a picture here is not what the library
+The test `wiring/pictures` runs `DocuPictures --check docs/wiring` and fails as long as a picture here is not what the library
 draws.

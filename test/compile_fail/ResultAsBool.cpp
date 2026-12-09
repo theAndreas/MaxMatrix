@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // A result taken for a bool, which would say whether the call worked, not what
-// it found: a Result has to refuse it (CodingStyle.md E-3).
+// it found: a Result has to refuse it (coding-style.md E-3).
 // Expected: Result[^ ]* (is not contextually convertible )?to [^ ]*bool
 
 #include "MaxMatrix.h"

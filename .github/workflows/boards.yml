@@ -1,4 +1,4 @@
-# The boards beyond the AVR (OIL 46): `make boards` compiles every example in every variant for
+# The boards beyond the AVR (roadmap.md item 46): `make boards` compiles every example in every variant for
 # the Uno R4, the Pico and the ESP32, failing on a warning of this repository, as ci.yml's
 # examples job does for the Uno. MaxMatrix's own, beside the template's: their cores take 8 GB,
 # so each board is a job of its own with a cache of its own, rather than a target of every check

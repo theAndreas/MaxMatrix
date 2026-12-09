@@ -1,13 +1,13 @@
-# Error handling: what was weighed for OIL item 27
+# Error handling: what was weighed for item 27 of the roadmap
 
-`OIL.md` item 27 plans errors that say what went wrong, and its entry under "Decisions" gives the reason
+`docs/roadmap.md` item 27 plans errors that say what went wrong, and its entry under "Decisions" gives the reason
 in one paragraph. This is the longer record: the alternatives, what each costs on the Uno, and why the
 obvious ones from AUTOSAR and Rust do not carry over as they are. Measured on 2026-11-01 with
 `arduino-cli`, the Arduino AVR platform 1.8.8 (avr-gcc 7.3.0, `-Os -flto`) and `arduino:avr:uno`
 (ATmega328P, as on the classic Nano).
 
 The names are those before version 2.0.0, which put the library into the namespace `max_matrix`
-(OIL 35): `MaxMatrixError`, `MaxMatrixStatus` and `MaxMatrixResult<T>` are now `max_matrix::Error`,
+(roadmap.md item 35): `MaxMatrixError`, `MaxMatrixStatus` and `MaxMatrixResult<T>` are now `max_matrix::Error`,
 `max_matrix::Status` and `max_matrix::Result<T>`, `MaxMatrixReportError()` is
 `max_matrix::ReportError()`, and the parts below the facade, as `MaxMatrixText`, lie in
 `max_matrix::internal`.
@@ -301,7 +301,7 @@ not on a board. What follows is its first version, with virtual groups; Utl has 
 
 For MaxMatrix it changed the reason given below for not taking domains: with the vtables in flash a
 group costs 2 bytes of RAM, and the texts can be switched off. What it did not change is that no
-error comes from outside the library yet. Whether MaxMatrix takes Utl over was OIL item 28; the next
+error comes from outside the library yet. Whether MaxMatrix takes Utl over was roadmap.md item 28; the next
 section is what a prototype of it showed.
 
 ## Tried out: MaxMatrix on Utl
@@ -379,7 +379,7 @@ without the cause first, and in a library that uses it.
   parts cost no RAM" and "a sketch that does not use it pays nothing".
   Utl, without `virtual`, has since removed both costs for a sketch that prints no error, but one
   that does pays 378 bytes of flash more in `SerialControl`; see "Tried out: MaxMatrix on Utl"
-  above. OIL item 28 is dropped until errors come from outside the library.
+  above. roadmap.md item 28 is dropped until errors come from outside the library.
 - **Drawing clips**, decided first: `SetDot()`, `SetColumn()` and `SetRow()` take `int16_t`, leave out
   what lies off the panel as `SetChar()`, `embedded-graphics` and Adafruit GFX do, and return nothing.
   Out of range is left for the getters, the intensity and the commands, and `MaxMatrixCommand` checks

@@ -20,7 +20,7 @@ namespace {
 using clang::FunctionDecl;
 using clang::OverloadedOperatorKind;
 
-// The form CodingStyle C-15 gives an operator.
+// The form coding-style.md C-15 gives an operator.
 enum class Form {
   kMember,        // changes its operand, or unary
   kHiddenFriend,  // binary, leaves its operands as they are
@@ -151,7 +151,7 @@ void OperatorFormCheck::check(
     if (member || free_for_own_class) {
       diag(function->getLocation(),
            "make '%0' a hidden friend: a friend defined in the class, with "
-           "both operands as its parameters (CodingStyle C-15)")
+           "both operands as its parameters (coding-style.md C-15)")
           << name;
     }
   } else if (form == Form::kMember && !member) {
@@ -162,7 +162,7 @@ void OperatorFormCheck::check(
     if (own_class) {
       diag(function->getLocation(),
            "make '%0' a member: it changes its operand, or has only one "
-           "(CodingStyle C-15)")
+           "(coding-style.md C-15)")
           << name;
     }
   }

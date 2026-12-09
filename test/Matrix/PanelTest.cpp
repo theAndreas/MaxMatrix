@@ -460,8 +460,9 @@ TEST_P(MaxMatrixMappingTest, DotsRoundTrip) {
 /* Every module type shows the picture upright on the wiring of the model it is
  * named after, the matrix orientation 180 on a board mounted upside down, as
  * the README tells a user. Four of the eight are mirror images of the others,
- * which the module orientation of 0 to 270 degrees did not reach (OIL item 9);
- * the named four have to be the wirings MD_MAX72XX gives those names. */
+ * which the module orientation of 0 to 270 degrees did not reach (roadmap.md
+ * item 9); the named four have to be the wirings MD_MAX72XX gives those names.
+ */
 using ModuleCase = std::tuple<ModuleType, bool>;
 
 class PanelModuleTest : public PanelTest,

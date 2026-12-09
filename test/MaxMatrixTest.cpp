@@ -198,7 +198,8 @@ TEST_F(ShiftStepTest, NewShiftStartsWithTheNextStep) {
 }
 
 /* a char shift that fails leaves the glyph that shifts in as it was: '#' goes
- * on with its third column, 0x14, as the font leaves the glyph alone (OIL 51)
+ * on with its third column, 0x14, as the font leaves the glyph alone
+ * (roadmap.md item 51)
  */
 TEST_F(ShiftStepTest, FailedCharShiftKeepsTheRunningGlyph) {
   matrix_.ShiftStep();

@@ -53,7 +53,7 @@ avr_gcc_bin_dir() {
 # On the board they find what the host's compiler lets pass: avr-gcc 7.3 reports a sum or a
 # product of two uint8_t handed back as a uint8_t, which GCC 15 and clang let pass, and on a
 # 32-bit board, where uint_fast8_t is 32 bits wide, the cast back to the exact width that
-# CodingStyle T-1 asks for. First, so that a variant's own flags can turn one of them off again.
+# coding-style.md T-1 asks for. First, so that a variant's own flags can turn one of them off again.
 readonly BOARD_WARNINGS="-Wconversion -Wsign-conversion -Wshadow"
 
 # Compiles an example in a variant into <target build dir>/<variant>/<example> and prints what

@@ -26,8 +26,8 @@ commit messages claim; do not guess the task from the code.
    not `main`, and without `origin/` where there is no remote. That diff includes the working
    tree's changes but not a new file git does not track yet: `git status --short` lists those,
    read them too. Say in three sentences what the change does, for whom, and how.
-2. **Read the rules**: `AGENTS.md`, and of `docs/` what the change touches: `CodingStyle.md`
-   for code, `Documentation.md` for comments and Doxygen blocks, `Testing.md` for tests,
+2. **Read the rules**: `AGENTS.md`, and of `docs/` what the change touches: `coding-style.md`
+   for code, `documentation.md` for comments and Doxygen blocks, `testing.md` for tests,
    `docs/targets/` for what a target needs. Most rules have an id; name it in a finding.
 3. **Read around the change**: the code it changes in full, what calls it, and what it calls.
    A finding in the diff often has its cause outside it.
@@ -36,9 +36,9 @@ commit messages claim; do not guess the task from the code.
      asked");
    - each item of "Never" in `AGENTS.md`;
    - each rule of `docs/` that the changed lines fall under, above all those no check finds:
-     `docs/Misra.md` names what review takes where a check covers a rule only in part;
+     `docs/misra.md` names what review takes where a check covers a rule only in part;
    - the tests: each behaviour the change adds has a test that fails without it; an error path
-     or a boundary without one is a finding (`Testing.md`);
+     or a boundary without one is a finding (`testing.md`);
    - "Done" of `AGENTS.md`: the documentation, the README's table of flash and RAM, the rules
      of `tools/stack.toml`, the entry of `changelog.d/`, and that every deviation from a rule is
      named with its id and reason;

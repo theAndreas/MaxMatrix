@@ -2,7 +2,7 @@
 # Target profile: AVR through Arduino
 
 What holds for MaxMatrix on the AVR, built by avr-gcc through arduino-cli, beyond the
-rules of [CodingStyle.md](../CodingStyle.md) that hold for every target. The rules there name
+rules of [coding-style.md](../coding-style.md) that hold for every target. The rules there name
 this profile where a target decides; the ids here start with `AVR-`.
 
 ## What the target is

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // The clock pin where data in belongs: the constructor has to refuse it rather
-// than bit bang into the clock (CodingStyle.md FN-16).
+// than bit bang into the clock (coding-style.md FN-16).
 // Expected: from [^ ]*ClockPin[^ ]* to [^ ]*DataInPin
 
 #include "MaxMatrix.h"

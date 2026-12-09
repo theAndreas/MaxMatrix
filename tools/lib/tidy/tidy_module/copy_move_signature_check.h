@@ -10,7 +10,8 @@ namespace house {
 
 /*!
  * \brief house-copy-move-signature: a copy or move function written by hand
- *        has the signature MISRA C++:2023 Rule 15.0.2 gives, CodingStyle C-17.
+ *        has the signature MISRA C++:2023 Rule 15.0.2 gives,
+ *        coding-style.md C-17.
  *
  * For a class `X`: `X(X const&)`, `X(X&&) noexcept`,
  * `X& operator=(X const&) &` and `X& operator=(X&&) & noexcept`.

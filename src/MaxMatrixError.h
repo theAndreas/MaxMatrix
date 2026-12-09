@@ -7,7 +7,7 @@
  *
  * The error a function of the library returns, alone or together with the value
  * of a getter. What was weighed against it, error domains among them, is in
- * docu/ErrorHandling.md.
+ * docs/error-handling.md.
  */
 
 #ifndef MAXMATRIX_SRC_MAXMATRIXERROR_H_

@@ -3,15 +3,15 @@
 
 /*!
  * \file
- * \brief A picture as SVG text, for the pictures in docu/.
+ * \brief A picture as SVG text, for the pictures in docs/wiring/.
  *
  * Rectangles, text and arrows, and nothing else the pictures need. On a white
  * background, so that the dark text stays readable where GitHub shows the page
  * dark.
  */
 
-#ifndef MAXMATRIX_DOCU_DOCUSVG_H_
-#define MAXMATRIX_DOCU_DOCUSVG_H_
+#ifndef MAXMATRIX_DOCS_WIRING_DOCUSVG_H_
+#define MAXMATRIX_DOCS_WIRING_DOCUSVG_H_
 
 #include <stdint.h>
 
@@ -48,7 +48,7 @@ struct DocuFont {
   bool bold; /*!< True for bold. */
 };
 
-/*! \brief A picture as SVG text, for the pictures in docu/. */
+/*! \brief A picture as SVG text, for the pictures in docs/wiring/. */
 class DocuSvg {
  public:
   /*!
@@ -111,4 +111,4 @@ class DocuSvg {
   std::ostringstream body_;
 };
 
-#endif  // MAXMATRIX_DOCU_DOCUSVG_H_
+#endif  // MAXMATRIX_DOCS_WIRING_DOCUSVG_H_

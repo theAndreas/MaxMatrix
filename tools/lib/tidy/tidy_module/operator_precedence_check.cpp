@@ -227,7 +227,7 @@ void OperatorPrecedenceCheck::Parenthesize(
   }
   diag(range.getBegin(),
        "'%0' as an operand of '%1' depends on the precedence of operators: "
-       "put it in parentheses (CodingStyle T-23, MISRA C++:2023 8.0.1)")
+       "put it in parentheses (coding-style.md T-23, MISRA C++:2023 8.0.1)")
       << SpellingOf(operand) << SpellingOf(parent)
       << clang::FixItHint::CreateInsertion(range.getBegin(), "(")
       << clang::FixItHint::CreateInsertion(range.getEnd(), ")");
@@ -252,7 +252,7 @@ void OperatorPrecedenceCheck::CheckSizeof(
   }
   diag(range.getBegin(),
        "the operand of 'sizeof' stands without parentheses: put it in "
-       "parentheses (CodingStyle T-23, MISRA C++:2023 8.0.1)")
+       "parentheses (coding-style.md T-23, MISRA C++:2023 8.0.1)")
       << clang::FixItHint::CreateInsertion(range.getBegin(), "(")
       << clang::FixItHint::CreateInsertion(range.getEnd(), ")");
 }

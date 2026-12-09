@@ -6,11 +6,11 @@ the host by GCC and clang, and for each target of `tools/project.sh` through ard
 
 ## Before writing code, read
 
-- [docs/CodingStyle.md](docs/CodingStyle.md): how the code is written. Every rule has an id;
+- [docs/coding-style.md](docs/coding-style.md): how the code is written. Every rule has an id;
   name it where you deviate, in the `NOLINT` or in the comment that gives the reason.
-- [docs/Documentation.md](docs/Documentation.md): how a comment and a Doxygen block are written.
+- [docs/documentation.md](docs/documentation.md): how a comment and a Doxygen block are written.
   Everything a sketch can use is documented.
-- [docs/Testing.md](docs/Testing.md): which kind of test proves what, and how a test is named
+- [docs/testing.md](docs/testing.md): which kind of test proves what, and how a test is named
   and written.
 - [docs/targets/avr.md](docs/targets/avr.md): what holds on the AVR only, beyond the rules
   that hold for every target.
@@ -65,13 +65,13 @@ make tests     # GoogleTest on the host
   `TODO`, no commented-out code. The public API counts as used where a sketch or another library
   has a use for it, though nothing in this repository calls it: what the rule forbids is what no
   use case asks for, an option, an overload or a parameter added in case.
-- **No comment that repeats the code.** A comment says why, Documentation.md says how.
+- **No comment that repeats the code.** A comment says why, documentation.md says how.
 - **No test weakened to pass**: a failing test is fixed in the code, unless the test is wrong,
   and then you say why in your answer.
 - **No check silenced to pass**: no `NOLINT`, `#pragma` or change of `.clang-tidy`,
   `.clang-format`, `CPPLINT.cfg`, the `Makefile` or the CMake files to make a finding go away.
   Where a finding is wrong, suppress it for the one line, naming the check, the rule of
-  CodingStyle.md and the reason (S-1), and say so in your answer.
+  coding-style.md and the reason (S-1), and say so in your answer.
 - **No change to the template's files** (below) unless asked.
 
 ## Done
@@ -81,7 +81,7 @@ A change is done when all of these hold, not when it compiles:
 - `make check` passes: it is what CI runs, all of it.
 - Every line, branch and condition the change adds is reached by a test: `make coverage` fails
   otherwise and lists the lines missed per file.
-- What a sketch can use is documented (Documentation.md), and `make docs` passes.
+- What a sketch can use is documented (documentation.md), and `make docs` passes.
 - The README's table of flash and RAM, if it has one, is what the build measures: after a change
   that moves them, `make examples` and `make sizes FIX=1`.
 - Each rule of `tools/stack.toml`, if there is one, still holds: where `make stack` finds that a
@@ -163,13 +163,14 @@ it, so that the note is given its id and reason or is taken out.
     bitwise operators, as H-9 asks, in `Utility/Bit.h` rather than the `max_matrix/Bit.h` the
     rule names, beside the others. avr-gcc lacks all four.
 - `examples/` — one sketch per folder, compiled by `arduino-cli` and checked by `arduino-lint`.
-- `docu/` — the coordinates a sketch uses (`Coordinates.svg`, shown in the README) and how the
-  bytes of `matrix_buffer_` lie on a module of each module type (`Wiring_*.svg`). None is
+- `docs/` — beside the template's rules, `error-handling.md`, which records what was weighed,
+  and measured, for the errors of roadmap.md item 27, and `hardware-check.md`, what to run on a
+  real matrix before a release or after a change to the transfer code.
+- `docs/wiring/` — the coordinates a sketch uses (`coordinates.svg`, shown in the README) and how the
+  bytes of `matrix_buffer_` lie on a module of each module type (`wiring-*.svg`). None is
   drawn by hand: `DocuPictures.cpp` draws them from the library and the model, and the test
-  `docu/pictures` fails until `build/DocuPictures --write docu` has drawn them again after a
-  change that moves a dot. `ErrorHandling.md` records what was weighed, and measured, for the
-  errors of OIL item 27. `HardwareCheck.md`
-  is what to run on a real matrix before a release or after a change to the transfer code.
+  `wiring/pictures` fails until `build/host/DocuPictures --write docs/wiring` has drawn them again after a
+  change that moves a dot.
 - `simulator/` — runs an example sketch unchanged on the host, against the mock and the model,
   and draws the panel as a module of the chosen wiring would light it: in the terminal, or with
   `--web` on `localhost:8080`. One class or family of functions per job, as in `src/`, and a
@@ -206,7 +207,7 @@ it, so that the note is given its id and reason or is taken out.
     commands of the page with `SerialControl` (both with the WebSocket of `WebTestLib.sh`),
     `TcpTest.sh` the same commands over `--tcp`, and `PageTest.js` the page's own script, against
     stand-ins for the DOM, the WebSocket and a board on Web Serial.
-- `control/` — the control program of OIL item 26, `MaxMatrixControl`: SerialControl on a board
+- `control/` — the control program of roadmap.md item 26, `MaxMatrixControl`: SerialControl on a board
   over its serial port, or in the simulator over `--tcp`, from a wxWidgets window laid out as the
   old Windows tool of `AndreasBur/Led-Matrix`. A CMake project of its own as well, for Windows.
   Classes start with `Control`, families of functions with `control_`; everything but the window
@@ -223,7 +224,7 @@ it, so that the note is given its id and reason or is taken out.
     `.clang-tidy` there switches off the check that argues with wxWidgets' flag enums.
 - `diagram.json`, `wokwi.toml` — a Uno with four FC-16 modules for Wokwi, which runs the real
   AVR binary that `tools/wokwi.py EXAMPLE` builds; to look at, not tested in CI.
-- `OIL.md` — the open issue list: what is planned, in which order, and why. A PR that works
+- `docs/roadmap.md` — the roadmap: what is planned, in which order, and why. A PR that works
   on an item updates its row.
 - `test/` — host-side tests on GoogleTest against a mock of the Arduino core in `test/mock/`
   and a model of the MAX7219 chain in `test/model/`, built by `CMakeLists.txt` in the root.
@@ -256,7 +257,7 @@ it, so that the note is given its id and reason or is taken out.
 
 `matrix_buffer_` mirrors what is on the LEDs: **one byte per column, one bit per row**
 (bit 0 is row 0), columns of all modules in a row, module 0 first — as wired, which for
-the module type `kDr0Cr0Rr1` is also how the viewer sees it; `docu/Wiring_*.svg` show all eight.
+the module type `kDr0Cr0Rr1` is also how the viewer sees it; `docs/wiring/wiring-*.svg` show all eight.
 The buffer is what `get…` functions read — the MAX7219 cannot be read back.
 
 The buffer is the sketch's, and so is the length of the chain: `MatrixOf<N>` brings a buffer
@@ -333,7 +334,7 @@ module) are the two kinds of frame. Bit banging and SPI are selected with `#if` 
 `MAXMATRIX_USE_SPI` in `Transfer()`, and in `Init()` and the members for the two pins only bit
 banging uses; both branches have to keep working. With SPI the chain keeps the bus instead, the
 global `SPI` or the one a sketch names, `MatrixOf<4>{SPI1, ChipSelectPin{13}}`, for a board with
-two (OIL 47); DIN and CLK are then the bus's, and the pin constructor takes them only so that a
+two (roadmap.md item 47); DIN and CLK are then the bus's, and the pin constructor takes them only so that a
 sketch builds both ways. The mock has `SPI` and `SPI1`, and `mock::chain_bus` says which the chain
 is wired to: a call on the other counts as an error.
 
@@ -345,14 +346,14 @@ registers are objects that pass every bit on to the pins, so the host tests run 
 The port registers are the AVR's alone, `MAXMATRIX_USE_PORT_REGISTERS`, on by default where
 `ARDUINO_ARCH_AVR` is, as the mock defines it: every other board writes its pins through
 `digitalWrite()`, which every core has, and the variant `portable` tests that way on the host and
-compiles it for the Uno (OIL 46).
+compiles it for the Uno (roadmap.md item 46).
 
 ### Code conventions
 
-[docs/CodingStyle.md](docs/CodingStyle.md) is the standard, as in every project made from the
+[docs/coding-style.md](docs/coding-style.md) is the standard, as in every project made from the
 template; this section says how MaxMatrix's code is written today where it says more or else. Since
 version 2.0.0 the library lies in the namespace `max_matrix` (F-9) and its constants are
-`constexpr`, as OIL.md records. They hold for `simulator/` and `control/` as much as for `src/`: host code that runs beside
+`constexpr`, as docs/roadmap.md records. They hold for `simulator/` and `control/` as much as for `src/`: host code that runs beside
 the library is read beside it. Only the tests in `test/` keep a lighter style, a comment at the top
 and one above each test.
 
@@ -374,10 +375,10 @@ Google's names, as in Utl and Wordclock, so that every project names alike; clan
 - Macros upper case and prefixed with the library: `MAXMATRIX_USE_SPI`. An include guard
   names the path:
   `MAXMATRIX_SRC_MATRIX_PANEL_H_`.
-- The library lies in the namespace `max_matrix` (F-9 of `docs/CodingStyle.md`), so its names
+- The library lies in the namespace `max_matrix` (F-9 of `docs/coding-style.md`), so its names
   carry no prefix: `max_matrix::Matrix`, `max_matrix::font`. What a sketch does not use, the
   parts below the facade, lies in `max_matrix::internal`. A test of the library lies in the
-  namespace `max_matrix` and an anonymous one inside it, as TS-6 of `docs/Testing.md` asks; a
+  namespace `max_matrix` and an anonymous one inside it, as TS-6 of `docs/testing.md` asks; a
   program on the host names what it uses with a using-declaration (`using max_matrix::Error;`),
   never with `using namespace`. The simulator is linked with the sketch and has no namespace
   yet, so its classes start with `Simulator`.
@@ -386,10 +387,10 @@ Google's names, as in Utl and Wordclock, so that every project names alike; clan
   no namespace of its own, with the prefix its classes have, `simulator_terminal`,
   `control_stream`. Its file keeps the name in `PascalCase`, `SimulatorTerminal.h`, against
   F-3, which names a family's file in lower case: every other file is `PascalCase` (#45), and
-  the user decided on 2026-12-06 that a family's is too (OIL 50).
+  the user decided on 2026-12-06 that a family's is too (roadmap.md item 50).
 - N-4: `Byte` stands in for `std::byte` and is named `Byte`, not as the standard names it: a
   `max_matrix::byte` would meet Arduino's `byte` in a sketch that is `using namespace max_matrix`
-  (OIL 41).
+  (roadmap.md item 41).
 - N-3: What Arduino names keeps its name: `setup()` and `loop()` in a sketch, and the stand-ins
   of the Arduino core in `test/mock/` (`digitalWrite()`, `Serial`, `SPI`), which carry a NOLINT.
 - Files are named exactly as the class they hold (F-3), in `PascalCase`, as Arduino names its own
@@ -424,7 +425,7 @@ draw the same line. Below the facade, the parts take a `Point` where a sketch's 
 and unpack it into `int16_t` at the start of a function, and pass on a new point rather than a
 part of one; `internal::Panel::SetDot()` unpacks it inline, before the call. avr-gcc 7.3 folds
 no constant through a part of a point, and passes a point to a function it does not inline as
-one value of four bytes: both cost the examples up to 120 bytes of flash (OIL 41).
+one value of four bytes: both cost the examples up to 120 bytes of flash (roadmap.md item 41).
 
 clang-tidy's `bugprone-easily-swappable-parameters` checks FN-16, though not a function that
 passes its parameters on in one call, as the facade's do, which it takes for parameters used
@@ -443,7 +444,7 @@ than on the board. A coordinate that can lie off the panel to the left or above 
 prints as a char. Only the mock keeps `byte`, as the core it stands in for declares it.
 
 In `src/`, a value that is computed with inside the library and neither stored nor sent is of the
-fast type of its width, as T-1 asks (OIL 49): a counter, an index, a coordinate unpacked from a
+fast type of its width, as T-1 asks (roadmap.md item 49): a counter, an index, a coordinate unpacked from a
 `Point`, and the parameters of the parts below the facade and of private functions, so that a value
 stays fast on its way down: `uint_fast8_t`, `uint_fast16_t`, `int_fast16_t`. On the Uno they are
 the exact types, on the 32-bit boards a register, and on the host `uint_fast16_t` is 64 bits wide.
@@ -463,7 +464,7 @@ table in flash, a font or a bitmap, which mixes numbers with columns or is read 
 and height, as a font's; each is made a `Byte` column by column as it is read. Two things of `Byte`
 are measured choices, each with its reason at the code: its default constructor leaves it as
 `std::byte`'s does, against T-13, and `internal::Panel::ChangeMapping()` keeps its private
-array as numbers, as avr-gcc walks an array of a class by an index (OIL 41, 42).
+array as numbers, as avr-gcc walks an array of a class by an index (roadmap.md items 41 and 42).
 
 Bits of a number are read and written through `Bit` (H-9), in the host code as well: the
 simulator's SHA-1 and Base64, the frames of the WebSocket, the model and the tests. `Byte`
@@ -491,7 +492,7 @@ mock, which stands in for it, and the examples follow this repository all the sa
 clang-format puts it there, `QualifierAlignment: Right` of `.clang-format`, and `make lint`
 fails on one left of it.
 
-What a function only reads through a pointer or a span is `const` (CodingStyle T-5), also
+What a function only reads through a pointer or a span is `const` (coding-style.md T-5), also
 where it keeps it: `SetTextWithShift()` keeps its `span<char const>` in a member, and once took
 a `char*` while it read the text only, so that a sketch could not make its text `const`. No
 check finds that: the const checks of clang-tidy take a pointer stored in a member that is not
@@ -504,11 +505,11 @@ text: the text ends at its null character or at the end of the span, whichever c
 so that a buffer without one is not read past its end. A text in flash, as `F()` gives it or
 `FromFlash()` a text of a table with `PROGMEM`, is a `__FlashStringHelper const*`, as the core's
 `Print` takes it, and ends at its null character alone; `internal::Text` reads either through
-`ReadChars()`, which copies a char from flash a byte or two at a time for `DecodeChar()` (OIL 44).
+`ReadChars()`, which copies a char from flash a byte or two at a time for `DecodeChar()` (roadmap.md item 44).
 The mock reads flash where RAM is, so only the examples in simavr tell the two apart: `Messages`
 and `ScrollText` keep their texts in flash. `Command` alone walks its own line by
 byte positions, as that line always ends with a null character and a span cost SerialControl
-flash (OIL 41).
+flash (roadmap.md item 41).
 
 Every other table is a `max_matrix::array`, a font, a bitmap or a row of a sketch and the
 library's own, made by `make_array<T>()` where its values are known when compiling, so that
@@ -524,7 +525,7 @@ same, but a constant of a header carries its module's name, as a class does:
 with `-D` and what `#if` reads: the configuration parameters; and in the host code for what is
 no constant expression, a `wxColour`. A configuration switch is `1` or `0` and is tested by its
 value, `#if MAXMATRIX_USE_SPI` or `#if !MAXMATRIX_USE_SPI`, as T-27 asks: no pair of names for
-the two values, which `#if` reads as `0` where they are not defined, and no `#ifdef` (OIL 48).
+the two values, which `#if` reads as `0` where they are not defined, and no `#ifdef` (roadmap.md item 48).
 `MaxMatrixConfig.h` refuses any other value, a `STD_ON` of before among them, with a
 `static_assert`, and `-Wundef` reports a switch `#if` reads without the header. The facade's
 blocks of one transfer path add `|| defined(MAXMATRIX_DOXYGEN)`, which `Doxyfile.project` defines
@@ -547,14 +548,14 @@ with an error. Only an array still goes through a parameter (`GetRow()` of the w
 reference), and a glyph, which `font::GetGlyph()` writes into a `Glyph&` and leaves as it was
 for a char the font lacks: a value of five bytes with its error, which AVR-8 sends through a
 parameter, and returned as a `Result<Glyph>` it cost the examples that draw text 56 to 184 bytes
-of flash on the Uno (OIL 51). A new reason gets its own value in the enum, a text in `kErrorTexts`
+of flash on the Uno (roadmap.md item 51). A new reason gets its own value in the enum, a text in `kErrorTexts`
 (`src/MaxMatrixError.cpp`), a case in `kTextCases` of `test/MaxMatrixErrorTest.cpp`, and each
 way to fail a case of `ErrorCaseTest` there, which checks the reason and that the call changes
 nothing. One function does change something when it fails: `SetText()` draws the chars before
 one the font lacks, and returns `Error::kUnknownChar`, so that a text from outside shows as far
 as it can; its cases in `ErrorCaseTest` fail on the first char, and `TextTest` pins the chars
 drawn before one that fails, from RAM and from flash.
-Checking the text first walks it twice, 130 to 166 bytes of flash more on the Uno (OIL 51).
+Checking the text first walks it twice, 130 to 166 bytes of flash more on the Uno (roadmap.md item 51).
 `Command::Feed()` answers a failed line with
 `GetErrorText()` on the `Print` it is given, and returns the reason as well.
 
@@ -604,7 +605,7 @@ objects, the default pulled `Serial` into a sketch that defines its own report, 
 on the Uno.
 
 Host code whose failures no sketch sees, the simulator and `DocuPictures`, returns `bool`, `true`
-for success, against E-1 of CodingStyle.md, which asks for an error type: each of its functions
+for success, against E-1 of coding-style.md, which asks for an error type: each of its functions
 fails for one reason, which its `\return` names beside `false`.
 `Error` has no words for a port that is taken, and `std::optional` is C++17, while the
 simulator is built as `gnu++11` with the library. A function that finds or reads something
@@ -614,11 +615,11 @@ port has read, is a reference, as is an object a function draws on (FN-15).
 
 #### Layout of a source file
 
-Every file of `src/`, `simulator/`, `control/` and `docu/` starts with the copyright, the SPDX line and a
+Every file of `src/`, `simulator/`, `control/` and `docs/wiring/` starts with the copyright, the SPDX line and a
 `\file` block, as the files of Utl do; then come the includes and the code, with no banners
 between them and no name after a closing brace. The format is clang-format's: `make fmt`.
 
-How the code is documented is in [docs/Documentation.md](docs/Documentation.md), the style of
+How the code is documented is in [docs/documentation.md](docs/documentation.md), the style of
 Utl: a Doxygen block at each declaration, in the header, for the one who uses it; a comment on the
 implementation, `//` for one or two lines and `/* ... */` from three, where the code it explains
 is; what a sketch reads documented whole, and how `make docs` and clang's `-Wdocumentation`
@@ -643,13 +644,13 @@ so that neither the library nor a sketch names avr-libc's header itself.
 
 Comments say *why*, not what — the reasoning that is not recoverable from the code, such as
 which alternative was rejected and what went wrong with it. Keep a comment where the code it
-explains is, as `docs/Documentation.md` says: in the body, at the private member, or at the
+explains is, as `docs/documentation.md` says: in the body, at the private member, or at the
 definition in the `.cpp`, never between a Doxygen block and its declaration.
 
 ### Encoding and umlauts
 
 A source file of this repository is **ASCII**, an example and a test as well (F-10 of
-CodingStyle.md). A user's sketch is not: the Arduino IDE saves it as UTF-8, so an a umlaut in a
+coding-style.md). A user's sketch is not: the Arduino IDE saves it as UTF-8, so an a umlaut in a
 user's text arrives as the two bytes `0xC3 0xA4`.
 
 - **A char beyond ASCII is written as its bytes:** in a string as escapes, in a comment by its
@@ -670,7 +671,7 @@ the template's targets:
 ```bash
 make avr                      # every example for the Uno, in simavr, against simulator/Expected/
 make boards                   # every example for the Uno R4, the Pico and the ESP32; BOARDS="esp32"
-build/host/DocuPictures --write docu   # draws docu/ again after a change that moves a dot
+build/host/DocuPictures --write docs/wiring   # draws docs/wiring/ again after a change that moves a dot
 tools/wokwi.py EXAMPLE        # an example for Wokwi, see wokwi.toml
 ```
 
@@ -768,7 +769,7 @@ has been looked at.
 tests before committing; a test that stays green then does not test the bug. The comment above
 the test names the bug it guards against.
 
-A test reaches the library through its API only, as TS-8 of `docs/Testing.md` asks, never
+A test reaches the library through its API only, as TS-8 of `docs/testing.md` asks, never
 through a private member: the fixture's buffer is its own, as a sketch's may be, and a step of a
 shift shows on the panel. What only a part below the facade can show is tested on that part
 itself, made in the test, as `WiredTest` stores a bit with `internal::Wired::StoreBit()`, so that
@@ -779,7 +780,7 @@ it names the buffer column rather than reaching it through an orientation.
 Nothing here reaches real hardware. The tests under `avr/` run the transfer code as the Uno
 runs it, but against the model, not against a MAX7219 and its timing on a real wire. A change
 to the transfer code (chip select, SPI, bit banging) is untested until it has run on a matrix,
-and the pull request says so; `docu/HardwareCheck.md` lists what to run there.
+and the pull request says so; `docs/hardware-check.md` lists what to run there.
 
 ### Delivering a change
 
