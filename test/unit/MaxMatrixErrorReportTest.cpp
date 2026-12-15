@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /* The report of MAXMATRIX_DEV_ERROR_DETECT as a sketch without a report of its
- * own gets it: the library's default. A binary of its own, as the other tests
- * define the report themselves to record it. */
+ * own gets it: the library's default. Built into a program of its own, the only
+ * one with MAXMATRIX_TEST_DEFAULT_REPORT, as test/support/ defines the report
+ * itself to record it; in the programs of the levels this file is empty. */
+#if defined(MAXMATRIX_TEST_DEFAULT_REPORT)
 
 #include <gtest/gtest.h>
 #include <stdint.h>
@@ -35,3 +37,4 @@ TEST(MaxMatrixErrorReportTest, DefaultReportPrintsOnSerial) {
 
 }  // namespace
 }  // namespace max_matrix
+#endif  // defined(MAXMATRIX_TEST_DEFAULT_REPORT)

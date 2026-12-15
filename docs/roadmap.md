@@ -61,7 +61,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 49 | Fast integer types for what the library computes with | – | done | #183 |
 | 50 | Families of functions as namespaces | – | done | #184 |
 | 51 | A glyph through a parameter | 50 | done | #186 |
-| 52 | Tests in the template's three levels | – | in progress | |
+| 52 | Tests in the template's three levels | – | done | #197, #198, #199 |
 
 ### 1 Build with CMake
 
@@ -1938,10 +1938,14 @@ every test below `test/` for the library's; `SimulatorTest.cpp`, which tested fo
 per header.
 
 Then the control program's, in `control/test/unit/` for the same reason, the serial and the TCP port
-in a file each, and the model's in `test/unit/model/`, still a program of its own. Open is
-`add_host_tests()`. It links `test/support/` into every program, the report that records among it,
-so that `MaxMatrixErrorReportTest`, which tests the library's own report, needs another place to be
-linked without it.
+in a file each, and the model's in `test/unit/model/`.
+
+Last `add_host_tests()`, a program per level and variant in place of the one per folder, the model's
+tests among them, and a run of each program in a random order. It links `test/support/` into every
+program, the report that records among it, so `MaxMatrixErrorReportTest`, which tests the library's
+own report, is still built into a program of its own as well, by a definition without which the file is
+empty. The simulators and the pictures, which run whole programs, are labelled `component`, so that the
+coverage counts the unit tests alone.
 
 *Done when* `make unit` runs the unit tests alone, `make tidy` reports nothing of
 `house-test-file`, and `make coverage` passes on the unit tests.
