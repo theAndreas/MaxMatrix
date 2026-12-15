@@ -55,6 +55,7 @@ GCC_ONLY_FLAGS = {
     '-fstrict-volatile-bitfields',
     '-mdisable-hardware-atomics',
     '-mlongcalls',
+    '-mno-target-align',
     '-mtext-section-literals',
 }
 

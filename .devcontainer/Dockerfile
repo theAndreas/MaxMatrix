@@ -32,9 +32,9 @@ RUN apt-get update && \
 # visible in this file. The comment `pin:` above the version is for tools/pins.py, which the
 # template's workflow Pins runs every week to move the version and the checksums.
 # pin: release arduino/arduino-cli amd64=arduino-cli_{version}_Linux_64bit.tar.gz arm64=arduino-cli_{version}_Linux_ARM64.tar.gz
-ARG ARDUINO_CLI_VERSION=1.5.1
-ARG ARDUINO_CLI_SHA256_AMD64=28a8e119c498a25607821c36cb2dc49e8463941b261a0d99091baa7bc692dd2b
-ARG ARDUINO_CLI_SHA256_ARM64=1e69e077479f300614d4551334e0a33f08ee40b04315d83b8e7e0e94f0d0ee62
+ARG ARDUINO_CLI_VERSION=1.6.0
+ARG ARDUINO_CLI_SHA256_AMD64=321ee249f44c78053234fec0f36101092bc6021bf24939e15e0cc2449c5ed250
+ARG ARDUINO_CLI_SHA256_ARM64=2ed4e1436bb3be1265966af8eba95dd25e28f3a9f92d0a58d371ed14dbaf550f
 RUN ARCH="$(dpkg --print-architecture)" && \
     case "${ARCH}" in \
         amd64) ASSET=64bit; SHA256="${ARDUINO_CLI_SHA256_AMD64}" ;; \
@@ -74,9 +74,9 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 # .github/actions/uv-sync reads it for CI. Pinned with its published checksum, as the tools
 # above.
 # pin: release astral-sh/uv amd64=uv-x86_64-unknown-linux-gnu.tar.gz arm64=uv-aarch64-unknown-linux-gnu.tar.gz
-ARG UV_VERSION=0.12.0
-ARG UV_SHA256_AMD64=eaf842262aa1c418d8ecc5605f02ee1ebfd369124fa48548e85f9481a47831a9
-ARG UV_SHA256_ARM64=2c5d6e3092cc5223b10ff403880cc75121bf64e84644e7a0c69f643b0d89ac95
+ARG UV_VERSION=0.13.13
+ARG UV_SHA256_AMD64=f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9
+ARG UV_SHA256_ARM64=0fde2c32458c8679c6abfd391a99a3c313527d777859ac2331aa9882bff0aa9e
 RUN ARCH="$(dpkg --print-architecture)" && \
     case "${ARCH}" in \
         amd64) TRIPLE=x86_64-unknown-linux-gnu; SHA256="${UV_SHA256_AMD64}" ;; \
