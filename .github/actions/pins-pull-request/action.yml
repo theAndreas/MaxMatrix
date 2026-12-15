@@ -1,0 +1,70 @@
+# The pull request of the workflow Pins: what tools/pins.py --fix moved, committed to the branch
+# pins, and CI started on it.
+#
+# The token of the workflow opens the pull request, and GitHub starts no workflow for what that
+# token does, so that a workflow cannot start itself without end: a pull request it opens runs
+# no check. So each workflow that runs on a pull request and can be started by hand, with
+# workflow_dispatch beside pull_request, is started on the branch; its checks show on the pull
+# request's commit as any others do. One that cannot be started by hand runs on the next push.
+#
+# While a pull request of the branch is open, nothing is pushed: it may hold a fix a person
+# added for the new version, which a push of a new week's pins would throw away. Its merge or
+# close lets the next week's run open the next one.
+#
+# The repository has to allow it: Settings, Actions, General, "Allow GitHub Actions to create
+# and approve pull requests".
+name: Pull request of the pins
+description: Commits what tools/pins.py moved to the branch pins, opens its pull request, starts CI
+
+inputs:
+  report:
+    description: The file tools/pins.py --fix printed to, the pins it moved for the text
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Open the pull request
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPORT: ${{ inputs.report }}
+        BASE: ${{ github.event.repository.default_branch }}
+      run: |
+        if git diff --quiet; then
+          echo "Every pin is at the newest release or commit a week old."
+          exit 0
+        fi
+        open="$(gh pr list --head pins --state open --json number --jq length)"
+        if [ "$open" != 0 ]; then
+          echo "::notice::A pull request of the branch pins is open; its merge or close comes first."
+          exit 0
+        fi
+
+        moved="$(grep -- ' -> ' "$REPORT")"
+        message="$RUNNER_TEMP/pins-message.txt"
+        printf 'Move the pins to the newest releases a week old\n\n%s\n' "$moved" > "$message"
+        git switch --create pins
+        git -c user.name='github-actions[bot]' \
+          -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+          commit --all --quiet --file "$message"
+        git push --force origin pins
+
+        body="$RUNNER_TEMP/pins-body.md"
+        {
+          echo 'The newest release or commit a week old of each pin that was behind, by make pins FIX=1;'
+          echo 'a tool of the Dockerfile with the checksums of its downloads.'
+          echo
+          echo '```text'
+          echo "$moved"
+          echo '```'
+        } > "$body"
+        gh pr create --base "$BASE" --head pins \
+          --title 'Move the pins to the newest releases a week old' --body-file "$body"
+
+        for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+          if [ -f "$workflow" ] && grep -q '^  workflow_dispatch:' "$workflow" &&
+            grep -q '^  pull_request:' "$workflow"; then
+            gh workflow run "$(basename "$workflow")" --ref pins
+          fi
+        done

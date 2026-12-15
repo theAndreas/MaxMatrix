@@ -29,7 +29,9 @@ RUN apt-get update && \
 # core brings its own toolchain, and that one is what the Arduino IDE compiles a user's
 # sketch with.
 # A pinned release tarball with its published checksum: the trust stays anchored to something
-# visible in this file, at the cost of bumping the version by hand.
+# visible in this file. The comment `pin:` above the version is for tools/pins.py, which the
+# template's workflow Pins runs every week to move the version and the checksums.
+# pin: release arduino/arduino-cli amd64=arduino-cli_{version}_Linux_64bit.tar.gz arm64=arduino-cli_{version}_Linux_ARM64.tar.gz
 ARG ARDUINO_CLI_VERSION=1.5.1
 ARG ARDUINO_CLI_SHA256_AMD64=28a8e119c498a25607821c36cb2dc49e8463941b261a0d99091baa7bc692dd2b
 ARG ARDUINO_CLI_SHA256_ARM64=1e69e077479f300614d4551334e0a33f08ee40b04315d83b8e7e0e94f0d0ee62
@@ -48,6 +50,7 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 # arduino-lint checks library.properties, keywords.txt and the folder layout against the
 # rules the Arduino Library Manager applies, so a broken library is found here rather than
 # when the registry rejects it. Pinned the same way as arduino-cli.
+# pin: release arduino/arduino-lint amd64=arduino-lint_{version}_Linux_64bit.tar.gz arm64=arduino-lint_{version}_Linux_ARM64.tar.gz
 ARG ARDUINO_LINT_VERSION=1.3.0
 ARG ARDUINO_LINT_SHA256_AMD64=181671ca174988f2601e1cdf2b40a552682db8eaa047de33117e67e70338b63e
 ARG ARDUINO_LINT_SHA256_ARM64=d886fd734762f43b90990ff0ec12d65e088f74516db1a1a9c3c2de6b7fffdada
@@ -70,6 +73,7 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 # with. This ARG is the one place uv's version is written:
 # .github/actions/uv-sync reads it for CI. Pinned with its published checksum, as the tools
 # above.
+# pin: release astral-sh/uv amd64=uv-x86_64-unknown-linux-gnu.tar.gz arm64=uv-aarch64-unknown-linux-gnu.tar.gz
 ARG UV_VERSION=0.12.0
 ARG UV_SHA256_AMD64=eaf842262aa1c418d8ecc5605f02ee1ebfd369124fa48548e85f9481a47831a9
 ARG UV_SHA256_ARM64=2c5d6e3092cc5223b10ff403880cc75121bf64e84644e7a0c69f643b0d89ac95
@@ -89,6 +93,7 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 # grim installs the skills and agents grimoire.toml declares, the reviewer AGENTS.md asks for
 # among them, for every agent client: tools/setup.sh runs it. Pinned with its published
 # checksum, as the tools above; the static build, as it runs on any base image.
+# pin: release grimoire-rs/grimoire amd64=grimoire-x86_64-unknown-linux-musl.tar.gz arm64=grimoire-aarch64-unknown-linux-musl.tar.gz
 ARG GRIM_VERSION=0.17.1
 ARG GRIM_SHA256_AMD64=e2b5fa8f4d02af27a729c993e7ebc9e72477729b318fcb47736c514d906163c5
 ARG GRIM_SHA256_ARM64=ee9689a5337331ccc9347f5ff693edd792345532001fc662cec2cf20216bcee4

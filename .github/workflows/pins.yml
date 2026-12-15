@@ -1,0 +1,40 @@
+# Every week, the pins of PIN_FILES, which tools/project.mk adds, against the newest release or
+# commit of their repositories that is a week old: what Dependabot cannot read, a platform or a
+# library a platformio.ini names by its URL. What moved goes into a pull request on the branch
+# pins, which the action pins-pull-request opens and starts CI on; it says what the repository
+# has to allow for that. Without PIN_FILES there is nothing to move, and the run says so.
+#
+# The template's own pins, as the tools of the Dockerfile, are moved in the template's
+# repository, and `copier update` brings them: a project that moved them as well would meet its
+# own change in every update.
+name: Pins
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+# Pushing the branch, opening its pull request, and starting the workflows on it.
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pins:
+    name: Pins
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Move the pins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: make pins FIX=1 | tee "$RUNNER_TEMP/pins.txt"
+      - uses: ./.github/actions/pins-pull-request
+        with:
+          report: ${{ runner.temp }}/pins.txt

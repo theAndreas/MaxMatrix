@@ -23,6 +23,9 @@ name: CI
 
 on:
   pull_request:
+  # Started by hand as well: the action pins-pull-request starts it on the branch of its pull
+  # request, which the workflow's token opens and GitHub runs no workflow for.
+  workflow_dispatch:
   push:
     branches: [main, master]
   # So that release.yml runs this file rather than repeat it: a release is then something the

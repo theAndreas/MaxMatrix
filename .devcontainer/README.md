@@ -133,9 +133,10 @@ by GitHub, so the first SSH operation does not fail with `Host key verification 
 
 ## Pinned tools
 
-`arduino-cli`, `arduino-lint` and `uv` are pinned release downloads, each verified against its
-published SHA-256 in the `Dockerfile`; `clangd` is pinned on PyPI. Bumping a version means bumping
-its checksums as well.
+`arduino-cli`, `arduino-lint`, `uv` and `grim` are pinned release downloads, each verified against
+its published SHA-256 in the `Dockerfile`; `clangd` is pinned on PyPI. The comment `pin:` above
+each download's version is for `tools/pins.py`: the template's workflow Pins moves the version and
+its checksums every week, and `copier update` brings them, so a project leaves them to it.
 
 LLVM's headers are not pinned closer than their major version, `ARG LLVM_MAJOR`: `llvm_headers.sh`
 takes them from apt.llvm.org, which keeps only the newest build of a release branch, and checks the
