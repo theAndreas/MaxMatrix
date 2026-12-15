@@ -122,17 +122,14 @@ endif()
 # are compiled in only where it is on. Its tests, those of test/, are a program per level (TS-33 of docs/testing.md),
 # the model's among them, which the library's rest on.
 #
-# NO_PRETTY_VALUES keeps the names the tests give their parameters, /180_FC16 rather than the bytes of the value, its
-# pointers among them, which change with every build. add_host_tests() has no option for it, but hands PROPERTIES on to
-# gtest_discover_tests(), which reads its option there and leaves the ON; on the shuffled run, whose properties are
-# pairs, it is one nobody reads.
+# NO_PRETTY_VALUES keeps the names the tests give their parameters, /180_FC16 rather than the bytes of the value.
 function(add_maxmatrix_variant Variant)
     add_library(MaxMatrix-${Variant} STATIC ${LibrarySources})
     target_include_directories(MaxMatrix-${Variant} PUBLIC ${PROJECT_SOURCE_DIR}/src)
     target_compile_definitions(MaxMatrix-${Variant} PUBLIC ${ARGN})
     target_link_libraries(MaxMatrix-${Variant} PUBLIC ArduinoMock)
     add_host_tests(VARIANT ${Variant} LIBRARY MaxMatrix-${Variant} FEATURE cxx_std_${TestStandard}
-                   PROPERTIES NO_PRETTY_VALUES ON)
+                   NO_PRETTY_VALUES)
 endfunction()
 
 # The examples and the simulator for a variant of the library. Labelled component, as a whole program is run from
