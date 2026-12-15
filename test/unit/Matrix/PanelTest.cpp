@@ -13,7 +13,6 @@
 #include <cmath>
 #include <string>
 #include <tuple>
-#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -911,16 +910,6 @@ TEST_P(FarBitmapTest, DrawsNothing) {
 
   EXPECT_EQ(ShownPicture(matrix_), Dots({}));
 }
-
-/* whether DrawBitmap() takes a bitmap and then a number, as its width once
- * came after the bitmap */
-template <typename Matrix, typename = void>
-struct TakesAWidthAfterTheBitmap : std::false_type {};
-template <typename Matrix>
-struct TakesAWidthAfterTheBitmap<
-    Matrix, std::void_t<decltype(std::declval<Matrix&>().DrawBitmap(
-                Point{X{0}, Y{0}}, kBitmap, kBitmap.size()))>>
-    : std::true_type {};
 
 /* Bug, of the width taken from the bitmap: DrawBitmap(x, y, bitmap, width), as
  * it was called before, compiled with the height last and drew the width as

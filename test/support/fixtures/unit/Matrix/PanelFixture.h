@@ -15,6 +15,7 @@
 #include <array>
 #include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -171,6 +172,16 @@ inline std::string RectangleName(
   std::string const name{std::get<0>(info.param).name};
   return name + "_" + corners[static_cast<size_t>(std::get<1>(info.param))];
 }
+
+/* whether DrawBitmap() takes a bitmap and then a number, as its width once
+ * came after the bitmap */
+template <typename Matrix, typename = void>
+struct TakesAWidthAfterTheBitmap : std::false_type {};
+template <typename Matrix>
+struct TakesAWidthAfterTheBitmap<
+    Matrix, std::void_t<decltype(std::declval<Matrix&>().DrawBitmap(
+                Point{X{0}, Y{0}}, kBitmap, kBitmap.size()))>>
+    : std::true_type {};
 
 }  // namespace max_matrix
 

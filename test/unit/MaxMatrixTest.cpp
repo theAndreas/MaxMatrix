@@ -77,7 +77,7 @@ TEST_F(MatrixBeforeInitTest, ShutdownNeedsInit) {
 }
 
 // Init() ends the display test, so one before it would not last.
-TEST_F(MatrixBeforeInitTest, DisplayTestNeedsInit) {
+TEST_F(MatrixBeforeInitTest, LightingEveryLedNeedsInit) {
   Error const error{matrix_.SetDisplayTest(true).GetError()};
 
   EXPECT_EQ(error, Error::kNotSetUp);
@@ -248,7 +248,7 @@ TEST_F(MaxMatrixTest, ShutdownKeepsTheIntensity) {
 
 /* the display test lights every LED of every module at full brightness, even in
  * shutdown */
-TEST_F(MaxMatrixTest, DisplayTestLightsEveryLedEvenInShutdown) {
+TEST_F(MaxMatrixTest, EveryLedLightsEvenInShutdown) {
   ASSERT_EQ(matrix_.SetShutdown(true).GetError(), Error::kOk);
 
   ASSERT_EQ(matrix_.SetDisplayTest(true).GetError(), Error::kOk);
@@ -260,7 +260,7 @@ TEST_F(MaxMatrixTest, DisplayTestLightsEveryLedEvenInShutdown) {
 }
 
 // The display test wins over the shutdown, but does not end it.
-TEST_F(MaxMatrixTest, EndOfTheDisplayTestLeavesAShutdownDark) {
+TEST_F(MaxMatrixTest, ShutdownIsDarkAgainAfterEveryLedWasLit) {
   ASSERT_EQ(matrix_.SetText("Hi").GetError(), Error::kOk);
   ASSERT_EQ(matrix_.SetShutdown(true).GetError(), Error::kOk);
   ASSERT_EQ(matrix_.SetDisplayTest(true).GetError(), Error::kOk);
@@ -273,7 +273,7 @@ TEST_F(MaxMatrixTest, EndOfTheDisplayTestLeavesAShutdownDark) {
 }
 
 // The test lights the LEDs without touching the digits of the chips.
-TEST_F(MaxMatrixTest, EndOfTheDisplayTestShowsThePictureAgain) {
+TEST_F(MaxMatrixTest, PictureShowsAgainAfterEveryLedWasLit) {
   ASSERT_EQ(matrix_.SetText("Hi").GetError(), Error::kOk);
   std::vector<uint8_t> const shown{Display()};
   ASSERT_EQ(matrix_.SetDisplayTest(true).GetError(), Error::kOk);
