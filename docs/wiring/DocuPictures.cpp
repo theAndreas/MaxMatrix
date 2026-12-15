@@ -249,7 +249,7 @@ FoundLed FindLedOfDot(uint8_t x, uint8_t y) {
  * \brief Returns whether a dot of the pattern IsUpright() sets is lit.
  *
  * The pattern has no symmetry a wrong wiring could hide behind, as that of
- * MaxMatrixModuleTest.
+ * PanelModuleTest.
  *
  * \param[in] x The column.
  * \param[in] y The row.
@@ -263,7 +263,7 @@ constexpr bool IsPatternDot(uint8_t x, uint8_t y) {
  * \brief Returns whether a module of a wiring shows the panel upright.
  *
  * It sets a pattern without symmetry dot by dot and compares it with what the
- * model lights for that wiring, as MaxMatrixModuleTest does.
+ * model lights for that wiring, as PanelModuleTest does.
  *
  * \param[in] wiring The wiring of the modules.
  * \return True if every dot is lit where it was set.
