@@ -42,7 +42,7 @@ PIN_FILES :=
 # these all the same, as `make help` reads the files in turn.
 -include tools/project.mk
 
-.PHONY: help check lint fmt setup tests clang cxx20 sanitize coverage examples sizes self-check \
+.PHONY: help check lint fmt setup tests unit clang cxx20 sanitize coverage examples sizes self-check \
         stack fuzz tidy cppcheck headers docs arduino-lint changelog pins clean
 
 help: ## This list
@@ -72,6 +72,15 @@ setup: ## The pinned Arduino core of each target, and what tools/project.sh prep
 
 tests: ## The tests on the host, by GCC
 	cmake --workflow --preset $(PRESET)default
+
+# The programs of the unit tests of the preset default alone, and their tests, as the loop of a
+# change runs them: seconds where the other levels take longer. No unit test is an error, as in a
+# project whose tests lie in no level yet (docs/testing.md TS-33).
+unit: ## The unit tests on the host alone, by GCC: the quick loop while writing code
+	cmake --preset $(PRESET)default
+	cmake --build --preset $(PRESET)default --target unit_tests
+	ctest --preset $(PRESET)default --label-regex '^unit$$' --label-exclude '^shuffled$$' \
+	    --no-tests=error
 
 clang: ## The same tests by clang, which warns about other things
 	cmake --workflow --preset $(PRESET)clang

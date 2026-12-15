@@ -61,6 +61,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 49 | Fast integer types for what the library computes with | – | done | #183 |
 | 50 | Families of functions as namespaces | – | done | #184 |
 | 51 | A glyph through a parameter | 50 | done | #186 |
+| 52 | Tests in the template's three levels | – | open | |
 
 ### 1 Build with CMake
 
@@ -1909,6 +1910,25 @@ E-4 of the same version, a function that checks what it is given once before it 
 measured on the same text as well and left: `DrawText()` checking every char it draws before
 drawing the first made Basics 166 bytes of flash larger and SerialControl 130, as the chars are then
 walked twice. A text with a char the font lacks still draws the chars before it.
+
+### 52 Tests in the template's three levels
+
+The template's v0.30.0 lays the tests on the host out in three levels, `test/unit/` mirroring
+`src/`, `test/multi_unit/` and `test/component/`, each a program of its own and labelled in CTest
+(testing.md TS-33 to TS-35); a test file holds only tests, its fixture lying in
+`test/support/fixtures/` at the test file's path (TS-36, TS-37), and each test has a comment above
+it (TS-38), which the check `house-test-file` reads in the folders of the levels. The template
+was taken up to v0.31.2 without the move, which `copier update` leaves to the project, as
+`test/` and `CMakeLists.txt` are its own: until then `make unit` finds no test, and the coverage
+counts every test rather than the unit tests alone.
+
+To move each test file of `test/` and its folders to its level, the fixtures of
+`MaxMatrixTestSupport.h` to `test/support/`, the binary per folder of `CMakeLists.txt` to
+`add_host_tests()` per variant, and to give every test its comment. The tests of the simulator,
+the control program and the model are levels of their own programs and are placed alike.
+
+*Done when* `make unit` runs the unit tests alone, `make tidy` reports nothing of
+`house-test-file`, and `make coverage` passes on the unit tests.
 
 ## Decisions
 

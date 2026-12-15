@@ -41,7 +41,8 @@ After every step:
 ```bash
 make lint      # clang-format, cpplint, shellcheck, actionlint, ruff: seconds
 make tidy      # clang-tidy, for the host and the board
-make tests     # GoogleTest on the host
+make unit      # the unit tests on the host, in seconds
+make tests     # all tests on the host
 ```
 
 `make fmt` formats the code and the Doxygen blocks in place.
@@ -108,7 +109,7 @@ answer says that it had none, and why.
 | What | Where |
 |---|---|
 | The library | `src/`, the header a sketch includes is `src/MaxMatrix.h` |
-| Tests | `test/`, GoogleTest against a mock of the Arduino core in `test/mock/` |
+| Tests | `test/unit/`, `test/multi_unit/`, `test/component/`, GoogleTest against a mock of the Arduino core in `test/mock/`; fixtures, shared helpers and fakes in `test/support/` |
 | Examples | `examples/`, sketches; `SelfCheck` runs on the board in simavr |
 | The project's settings | `tools/project.sh` (targets, variants, hooks), `tools/project.mk` (own targets) |
 | The scripts behind `make` | `tools/`; `tools/README.md` says what each is, and when a script is shell or Python |

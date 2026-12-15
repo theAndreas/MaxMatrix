@@ -16,6 +16,7 @@
 #include "no_friend_check.h"
 #include "operator_form_check.h"
 #include "operator_precedence_check.h"
+#include "test_file_check.h"
 #include "unary_minus_unsigned_check.h"
 #include "unused_core_include_check.h"
 
@@ -39,6 +40,7 @@ class HouseModule : public clang::tidy::ClangTidyModule {
     factories.registerCheck<OperatorFormCheck>("house-operator-form");
     factories.registerCheck<OperatorPrecedenceCheck>(
         "house-operator-precedence");
+    factories.registerCheck<TestFileCheck>("house-test-file");
     factories.registerCheck<UnaryMinusUnsignedCheck>(
         "house-unary-minus-unsigned");
     factories.registerCheck<UnusedCoreIncludeCheck>(

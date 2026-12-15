@@ -9,6 +9,7 @@
 #   CHECK_WARNINGS     the warnings, for target_compile_options(); errors only where
 #                      CMAKE_COMPILE_WARNING_AS_ERROR is on, as the ci- presets set it
 #   CHECK_INSTRUMENT   --coverage, or the sanitizers, for the compile and the link options
+#   add_host_tests(VARIANT name LIBRARY target FEATURE feature [PROPERTIES prop value...])
 #   add_compile_fail_tests(DIRECTORY dir STANDARDS std... INCLUDES dir...)
 #   add_compile_warn_tests(DIRECTORY dir STANDARDS std... INCLUDES dir...)
 #   add_fuzzers(DIRECTORY dir LIBRARY target)
@@ -92,6 +93,62 @@ if(MAXMATRIX_FUZZ)
   # calls it nowhere builds nothing instead of failing on a target it lacks.
   add_custom_target(max_matrix_fuzzers)
 endif()
+
+# The tests on the host, by their level (docs/testing.md TS-33): each test file below test/unit/,
+# test/multi_unit/ and test/component/, named <Class>Test.cpp or <name>_test.cpp, goes into the
+# program of its level, max_matrix_test_<VARIANT>_<level>, with the sources of test/support/,
+# linked with LIBRARY and GoogleTest, in the standard of FEATURE, as cxx_std_17. A level without
+# a test has no program. Each test is one of CTest, <VARIANT>/<level>/<Suite>.<Test>, labelled
+# with its level, so that `ctest -L unit` runs the unit tests alone; and each program runs once
+# more as a whole, <VARIANT>/<level>/shuffled, labelled shuffled as well, its tests in a random
+# order and twice: CTest runs each test in a process of its own, which never shows one that
+# passes only after another or leaves behind what trips the next (TS-17); the order it took is
+# the seed in its output. PROPERTIES go to each test, the single ones and the run as a whole,
+# as a RESOURCE_LOCK where tests share what only one may hold. The programs of the unit tests
+# are dependencies of the target unit_tests, which `make unit` builds alone. A test file anywhere
+# else below test/ but the cases of what must not compile or must warn and the fuzzers fails the
+# configuration, as no program would build it and it would pass unseen.
+function(add_host_tests)
+  cmake_parse_arguments(PARSE_ARGV 0 arg "" "VARIANT;LIBRARY;FEATURE" "PROPERTIES")
+  set(root ${CMAKE_SOURCE_DIR}/test)
+  file(GLOB_RECURSE tests RELATIVE ${root} CONFIGURE_DEPENDS ${root}/*Test.cpp ${root}/*_test.cpp)
+  list(FILTER tests EXCLUDE REGEX "^(compile_fail|compile_warn|fuzz)/")
+  set(misplaced ${tests})
+  list(FILTER misplaced EXCLUDE REGEX "^(unit|multi_unit|component)/")
+  if(misplaced)
+    list(JOIN misplaced "\n  test/" listed)
+    message(FATAL_ERROR "A test outside test/unit/, test/multi_unit/ and test/component/, "
+                        "which no program builds (docs/testing.md TS-33):\n  test/${listed}")
+  endif()
+  file(GLOB_RECURSE support CONFIGURE_DEPENDS ${root}/support/*.cpp)
+  if(NOT TARGET unit_tests)
+    add_custom_target(unit_tests)
+  endif()
+  foreach(level IN ITEMS unit multi_unit component)
+    set(sources ${tests})
+    list(FILTER sources INCLUDE REGEX "^${level}/")
+    if(NOT sources)
+      continue()
+    endif()
+    list(TRANSFORM sources PREPEND ${root}/)
+    set(program max_matrix_test_${arg_VARIANT}_${level})
+    add_executable(${program} ${sources} ${support})
+    target_compile_features(${program} PRIVATE ${arg_FEATURE})
+    # The root, so that a test includes what it shares as "test/support/...", as Google wants an
+    # include to name the directory.
+    target_include_directories(${program} PRIVATE ${CMAKE_SOURCE_DIR})
+    target_compile_options(${program} PRIVATE ${CHECK_WARNINGS} ${CHECK_INSTRUMENT})
+    target_link_libraries(${program} PRIVATE ${arg_LIBRARY} GTest::gtest_main)
+    if(level STREQUAL "unit")
+      add_dependencies(unit_tests ${program})
+    endif()
+    gtest_discover_tests(${program} TEST_PREFIX ${arg_VARIANT}/${level}/
+                         PROPERTIES LABELS ${level} ${arg_PROPERTIES})
+    set(shuffled ${arg_VARIANT}/${level}/shuffled)
+    add_test(NAME ${shuffled} COMMAND ${program} --gtest_shuffle --gtest_repeat=2)
+    set_tests_properties(${shuffled} PROPERTIES LABELS "${level};shuffled" ${arg_PROPERTIES})
+  endforeach()
+endfunction()
 
 # What must not compile: each .cpp file in DIRECTORY uses the library wrongly, and its test
 # passes only if the compiler stops it with an error that names what its line
