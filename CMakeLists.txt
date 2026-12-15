@@ -60,16 +60,7 @@ target_link_libraries(ArduinoMock PUBLIC Max7219Model)
 # The mock stands in for the AVR core, which the build names as arduino-cli does for a Uno.
 target_compile_definitions(ArduinoMock PUBLIC ARDUINO_ARCH_AVR)
 
-# The MAX7219 model on its own, once: it does not depend on the transfer path.
-add_executable(Max7219Test test/unit/model/Max7219Test.cpp)
-set_target_properties(Max7219Test PROPERTIES CXX_STANDARD ${TestStandard})
-target_link_libraries(Max7219Test PRIVATE Max7219Model GTest::gtest_main)
-# The root, so that a test includes what it shares as "test/support/...", as add_host_tests() of checks.cmake has it.
-target_include_directories(Max7219Test PRIVATE ${PROJECT_SOURCE_DIR})
-gtest_discover_tests(Max7219Test TEST_PREFIX "model/" NO_PRETTY_VALUES PROPERTIES LABELS unit)
-add_dependencies(unit_tests Max7219Test)
-
-# The simulator's hosts once as well, the web host and the serial port on TCP: they know neither the library nor the
+# The simulator's hosts once, the web host and the serial port on TCP: they know neither the library nor the
 # sketch, and the WebSocket half is tested on its own, without a network.
 add_library(SimulatorHosts STATIC simulator/Host/SimulatorSocket.cpp simulator/Host/SimulatorWebHost.cpp
                                   simulator/Host/SimulatorWebSocket.cpp simulator/Host/SimulatorSerialHost.cpp
@@ -122,55 +113,30 @@ find_program(NodeExecutable node)
 if(NodeExecutable)
     add_test(NAME simulator/page COMMAND ${NodeExecutable} ${PROJECT_SOURCE_DIR}/simulator/test/PageTest.js
                                          ${PROJECT_SOURCE_DIR}/simulator/Web/index.html)
+    set_tests_properties(simulator/page PROPERTIES LABELS component)
 else()
     message(STATUS "node not found: the test simulator/page is left out")
 endif()
 
 # One library per variant: the two transfer paths are separate code, and the reports of MAXMATRIX_DEV_ERROR_DETECT
-# are compiled in only where it is on.
-# The tests of the library are unit tests (TS-33 of docs/testing.md), a file per header as in src/ (TS-5); their fixtures
-# and what they share lie in test/support/. Not yet built by add_host_tests() of cmake/checks.cmake, which takes every
-# test file below test/ and fails on one in no level, as those of the simulator, the control program and the model still
-# are; the label and the target unit_tests are the ones it gives. A binary per folder of test/unit/ and variant: ctest
-# runs every test as a process of its own, and each process registers every test of its binary before it runs one, which
-# under the sanitizers took 121 ms with the 2031 tests of a variant in one binary, against 14 ms for the 41 of the
-# model's.
-set(MaxMatrixTestFolders Facade Command Font Interval Matrix Max7219 Text Utility)
-set(MaxMatrixFacadeTests test/unit/MaxMatrixTest.cpp test/unit/MaxMatrixBatchTest.cpp test/unit/MaxMatrixErrorTest.cpp)
-set(MaxMatrixCommandTests test/unit/Command/CommandTest.cpp)
-set(MaxMatrixFontTests test/unit/Font/FontTest.cpp)
-set(MaxMatrixIntervalTests test/unit/Interval/IntervalTest.cpp)
-set(MaxMatrixMatrixTests test/unit/Matrix/PanelTest.cpp test/unit/Matrix/WiredTest.cpp)
-set(MaxMatrixMax7219Tests test/unit/Max7219/ChainTest.cpp)
-set(MaxMatrixTextTests test/unit/Text/TextTest.cpp)
-set(MaxMatrixUtilityTests test/unit/Utility/BitTest.cpp test/unit/Utility/ByteTest.cpp test/unit/Utility/arrayTest.cpp
-                          test/unit/Utility/reference_wrapperTest.cpp test/unit/Utility/spanTest.cpp)
-
+# are compiled in only where it is on. Its tests, those of test/, are a program per level (TS-33 of docs/testing.md),
+# the model's among them, which the library's rest on.
+#
+# NO_PRETTY_VALUES keeps the names the tests give their parameters, /180_FC16 rather than the bytes of the value, its
+# pointers among them, which change with every build. add_host_tests() has no option for it, but hands PROPERTIES on to
+# gtest_discover_tests(), which reads its option there and leaves the ON; on the shuffled run, whose properties are
+# pairs, it is one nobody reads.
 function(add_maxmatrix_variant Variant)
     add_library(MaxMatrix-${Variant} STATIC ${LibrarySources})
     target_include_directories(MaxMatrix-${Variant} PUBLIC ${PROJECT_SOURCE_DIR}/src)
     target_compile_definitions(MaxMatrix-${Variant} PUBLIC ${ARGN})
     target_link_libraries(MaxMatrix-${Variant} PUBLIC ArduinoMock)
-
-    # The support once per variant, its objects linked into every binary, the report of the det variant among them.
-    add_library(MaxMatrixTestSupport-${Variant} OBJECT test/support/MaxMatrixTestSupport.cpp)
-    set_target_properties(MaxMatrixTestSupport-${Variant} PROPERTIES CXX_STANDARD ${TestStandard})
-    # the root, as for the tests of the model
-    target_include_directories(MaxMatrixTestSupport-${Variant} PUBLIC ${PROJECT_SOURCE_DIR})
-    target_link_libraries(MaxMatrixTestSupport-${Variant} PUBLIC MaxMatrix-${Variant} GTest::gtest)
-
-    foreach(Folder ${MaxMatrixTestFolders})
-        set(Test MaxMatrixTest-${Variant}-${Folder})
-        add_executable(${Test} ${MaxMatrix${Folder}Tests})
-        set_target_properties(${Test} PROPERTIES CXX_STANDARD ${TestStandard})
-        target_link_libraries(${Test} PRIVATE MaxMatrixTestSupport-${Variant} GTest::gtest_main)
-        # NO_PRETTY_VALUES keeps the names the tests give their parameters - /90 rather than the enum's /1.
-        gtest_discover_tests(${Test} TEST_PREFIX "${Variant}/" NO_PRETTY_VALUES PROPERTIES LABELS unit)
-        add_dependencies(unit_tests ${Test})
-    endforeach()
+    add_host_tests(VARIANT ${Variant} LIBRARY MaxMatrix-${Variant} FEATURE cxx_std_${TestStandard}
+                   PROPERTIES NO_PRETTY_VALUES ON)
 endfunction()
 
-# The examples and the simulator for a variant of the library.
+# The examples and the simulator for a variant of the library. Labelled component, as a whole program is run from
+# outside: the preset coverage leaves the label out and counts the unit tests alone (TS-4).
 function(add_simulator_variant Variant)
     # One simulator per example, the sketch compiled unchanged: as the Arduino IDE does, as C++ with Arduino.h
     # included first. gnu++11 like the library, so a sketch that would not build for the Uno fails here as well.
@@ -181,29 +147,43 @@ function(add_simulator_variant Variant)
         # Every example for two seconds: it builds against the mock, and every frame it sends reaches the chain whole.
         # What it draws depends on the host's clock, so only Basics, which stands still at first, is compared.
         add_test(NAME ${Variant}/simulator/run/${Example} COMMAND Simulator-${Example}-${Variant} --for 2)
+        set_tests_properties(${Variant}/simulator/run/${Example} PROPERTIES LABELS component)
     endforeach()
 
     # Basics shows "Hi!" for its first two seconds; one second in, the panel of an FC-16 board has to read it.
     add_test(NAME ${Variant}/simulator/Basics
              COMMAND Simulator-Basics-${Variant} --for 1 --expect ${PROJECT_SOURCE_DIR}/simulator/Expected/Basics.txt)
+    set_tests_properties(${Variant}/simulator/Basics PROPERTIES LABELS component)
     # Off 8080, where a developer's own simulator runs, and one variant at a time, since both need the port.
     add_test(NAME ${Variant}/simulator/web
              COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/WebTest.sh $<TARGET_FILE:Simulator-Basics-${Variant}> 18080)
-    set_tests_properties(${Variant}/simulator/web PROPERTIES RESOURCE_LOCK SimulatorWebPort)
+    set_tests_properties(${Variant}/simulator/web PROPERTIES LABELS component RESOURCE_LOCK SimulatorWebPort)
     # SerialControl controlled the way the control page does it, on a port of its own.
     add_test(NAME ${Variant}/simulator/control
              COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/ControlTest.sh $<TARGET_FILE:Simulator-SerialControl-${Variant}> 18082)
-    set_tests_properties(${Variant}/simulator/control PROPERTIES RESOURCE_LOCK SimulatorControlPort)
+    set_tests_properties(${Variant}/simulator/control PROPERTIES LABELS component RESOURCE_LOCK SimulatorControlPort)
     # SerialControl controlled the way the control program does it, over its Serial on a TCP port.
     add_test(NAME ${Variant}/simulator/tcp
              COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/TcpTest.sh $<TARGET_FILE:Simulator-SerialControl-${Variant}> 18084)
-    set_tests_properties(${Variant}/simulator/tcp PROPERTIES RESOURCE_LOCK SimulatorTcpPort)
+    set_tests_properties(${Variant}/simulator/tcp PROPERTIES LABELS component RESOURCE_LOCK SimulatorTcpPort)
 endfunction()
 
 # The library as the Arduino IDE builds it: everything under src/, each part in a folder of its own.
 file(GLOB_RECURSE LibrarySources CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cpp)
 file(GLOB Examples ${PROJECT_SOURCE_DIR}/examples/*/*.ino)
 set_source_files_properties(${Examples} PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-include;Arduino.h")
+
+# The library's own report, which prints on Serial: in a program of its own, without test/support/, which defines the
+# report itself to record it, as the default is linked only where nothing else defines it. The programs of the levels
+# take the file as well, as they take every test; there the definition is missing and it is empty.
+# Before the variants, as tools/tidy.sh reads a file as the first program built of it compiles it: behind them,
+# clang-tidy would read the empty one.
+add_executable(MaxMatrixErrorReportTest test/unit/MaxMatrixErrorReportTest.cpp)
+set_target_properties(MaxMatrixErrorReportTest PROPERTIES CXX_STANDARD ${TestStandard})
+target_compile_definitions(MaxMatrixErrorReportTest PRIVATE MAXMATRIX_TEST_DEFAULT_REPORT)
+target_link_libraries(MaxMatrixErrorReportTest PRIVATE MaxMatrix-det GTest::gtest_main)
+gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/unit/" PROPERTIES LABELS unit)
+add_dependencies(unit_tests MaxMatrixErrorReportTest)
 
 add_maxmatrix_variant(bitbang)
 # The fuzzer of Command, the one parser of what comes from outside (TS-28), against the library with bit banging: the
@@ -218,13 +198,6 @@ add_maxmatrix_variant(det MAXMATRIX_DEV_ERROR_DETECT=1)
 # Bit banging through digitalWrite(), as on every board but the AVR, which the host builds as an AVR otherwise: once and
 # without the simulators, as the frames are the same.
 add_maxmatrix_variant(portable MAXMATRIX_USE_PORT_REGISTERS=0)
-# The library's own report, which prints on Serial: in a binary of its own, as the tests above define the report
-# themselves to record it, and the default is linked only where nothing else defines it.
-add_executable(MaxMatrixErrorReportTest test/unit/MaxMatrixErrorReportTest.cpp)
-set_target_properties(MaxMatrixErrorReportTest PROPERTIES CXX_STANDARD ${TestStandard})
-target_link_libraries(MaxMatrixErrorReportTest PRIVATE MaxMatrix-det GTest::gtest_main)
-gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/" PROPERTIES LABELS unit)
-add_dependencies(unit_tests MaxMatrixErrorReportTest)
 
 # What the compiler has to warn of, test/compile_warn/: in gnu++11, as a sketch is built, and in C++17, as the tests
 # are; or in C++20 alone.
@@ -243,6 +216,7 @@ add_compile_fail_tests(DIRECTORY ${PROJECT_SOURCE_DIR}/test/compile_fail STANDAR
 add_executable(DocuPictures docs/wiring/DocuPictures.cpp docs/wiring/DocuSvg.cpp)
 target_link_libraries(DocuPictures PRIVATE MaxMatrix-bitbang SimulatorHosts)
 add_test(NAME wiring/pictures COMMAND DocuPictures --check ${PROJECT_SOURCE_DIR}/docs/wiring)
+set_tests_properties(wiring/pictures PROPERTIES LABELS component)
 
 # The examples as the Uno runs them: the .elf avr-gcc makes of each, with bit banging and with SPI, in simavr against the
 # MAX7219 model. Both transfer paths have to light what the one expectation of an example says, at a simulated time,
@@ -304,17 +278,18 @@ if(MAXMATRIX_AVR_TESTS)
             add_test(NAME avr/${Transfer}/${Example}
                      COMMAND SimulatorAvr --elf ${Directory}/${Example}.ino.elf ${SerialArguments} --for ${Seconds}
                              --expect ${PROJECT_SOURCE_DIR}/simulator/Expected/${Example}.txt)
+            set_tests_properties(avr/${Transfer}/${Example} PROPERTIES LABELS component)
         endforeach()
         # SerialControl controlled as the page does, through the UART of the AVR; on a port of its own, one transfer
         # path at a time.
         add_test(NAME avr/${Transfer}/control
                  COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/ControlTest.sh $<TARGET_FILE:SimulatorAvr> 18083
                          --elf ${CMAKE_BINARY_DIR}/avr/${Transfer}/SerialControl/SerialControl.ino.elf)
-        set_tests_properties(avr/${Transfer}/control PROPERTIES RESOURCE_LOCK SimulatorAvrControlPort)
+        set_tests_properties(avr/${Transfer}/control PROPERTIES LABELS component RESOURCE_LOCK SimulatorAvrControlPort)
         add_test(NAME avr/${Transfer}/tcp
                  COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/TcpTest.sh $<TARGET_FILE:SimulatorAvr> 18085
                          --elf ${CMAKE_BINARY_DIR}/avr/${Transfer}/SerialControl/SerialControl.ino.elf)
-        set_tests_properties(avr/${Transfer}/tcp PROPERTIES RESOURCE_LOCK SimulatorAvrTcpPort)
+        set_tests_properties(avr/${Transfer}/tcp PROPERTIES LABELS component RESOURCE_LOCK SimulatorAvrTcpPort)
     endforeach()
     add_custom_target(AvrExamples ALL DEPENDS ${AvrElfs})
 endif()

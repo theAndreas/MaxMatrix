@@ -278,6 +278,18 @@ TEST_F(TextTest, SpriteOfNoColumnDrawsNothing) {
             Picture([](int16_t, int16_t) { return false; }));
 }
 
+/* The largest column there is, where the next one would wrap round to the left
+ * of the panel: a sprite that has moved off to the right shows nothing. Only a
+ * run of the example Sprites reached it before. */
+TEST_F(TextTest, SpriteRightOfThePanelDrawsNothing) {
+  Sprite const full{5, 8, {{0xFF, 0xFF, 0xFF, 0xFF, 0xFF}}};
+
+  matrix_.SetSprite(Point{X{INT16_MAX}, Y{0}}, full);
+
+  EXPECT_EQ(ShownPicture(matrix_),
+            Picture([](int16_t, int16_t) { return false; }));
+}
+
 /* a text ends at the end of its span when no null character comes first, so
  * that a buffer without one is not read past its end: the first two chars of
  * "Hi!!" are drawn as "Hi", 7F 08 08 7F, the space, 44 7D 40 */
