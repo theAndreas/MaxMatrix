@@ -159,7 +159,7 @@ TEST_F(ControlLinkTest, HasNoPictureBeforeAnAnswer) {
   EXPECT_TRUE(link_.GetPicture().empty());
 }
 
-// The window asks with each tick of its timer; 10 ms are within the interval.
+// The window asks with each tick of its timer; the first answer is still due.
 TEST_F(ControlLinkTest, AsksForThePictureOncePerInterval) {
   link_.Begin(false);
 
@@ -268,9 +268,7 @@ TEST_F(ControlLinkTest, KeepsThePictureAskedForAfterTheCommand) {
   EXPECT_EQ(link_.GetPicture()[0], 0x01);
 }
 
-/* A board reset by its button says ready again and answers nothing asked for
- * before; the link asks again at the next interval rather than after the
- * timeout. */
+// A board reset by its button says ready again, which the window logs.
 TEST_F(ControlLinkTest, ShowsTheReadyOfABoardStartedAgain) {
   link_.Begin(false);
   link_.AskForPicture(0);
@@ -281,7 +279,8 @@ TEST_F(ControlLinkTest, ShowsTheReadyOfABoardStartedAgain) {
   EXPECT_EQ(lines_, (std::vector<std::string>{"ready"}));
 }
 
-// At the next interval, 50 ms on, with the first question unanswered.
+/* A board started again answers nothing asked for before, so the link asks at
+ * the next interval, 50 ms on, rather than after the timeout. */
 TEST_F(ControlLinkTest, AsksAgainWhenTheBoardHasStartedAgain) {
   link_.Begin(false);
   link_.AskForPicture(0);

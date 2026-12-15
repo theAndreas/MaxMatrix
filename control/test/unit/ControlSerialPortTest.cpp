@@ -35,7 +35,7 @@ TEST_F(ControlSerialPortTest, WritesALineAsItIs) {
   EXPECT_EQ(Receive(board_), "text=Hi\n");
 }
 
-// The line end of println(), which a terminal would turn into a newline.
+// The line end of println(), whose \r a terminal would turn into a newline.
 TEST_F(ControlSerialPortTest, ReadsWhatTheBoardSaysRaw) {
   ControlSerialPort port;
   ASSERT_TRUE(port.Open(name_, 115200));
@@ -59,9 +59,8 @@ TEST_F(ControlSerialPortTest, ReadDoesNotWait) {
   EXPECT_EQ(received, "");
 }
 
-// A board unplugged: the read says the port is gone, and the port closes
-// itself, rather than reporting no data for ever, which a read that returned 0
-// would have done with VMIN 0.
+/* A board unplugged: the read says the port is gone rather than reporting no
+ * data for ever, which a read that returned 0 would have done with VMIN 0. */
 TEST_F(ControlSerialPortTest, ReadSaysWhenTheBoardIsGone) {
   ControlSerialPort port;
   std::string received;

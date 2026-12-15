@@ -227,6 +227,8 @@ it, so that the note is given its id and reason or is taken out.
   - `ControlWindow`, `ControlDotPanel` — the window and the matrix as SerialControl answers
     `picture`, to click and paint on, checked by hand;
     `.clang-tidy` there switches off the check that argues with wxWidgets' flag enums.
+  - `test/` — the control program's tests, laid out as the simulator's (`unit/ControlLinkTest.cpp`,
+    `support/`), with a `.clang-tidy` and a `CPPLINT.cfg` that say what those of `test/` say.
 - `diagram.json`, `wokwi.toml` — a Uno with four FC-16 modules for Wokwi, which runs the real
   AVR binary that `tools/wokwi.py EXAMPLE` builds; to look at, not tested in CI.
 - `docs/roadmap.md` — the roadmap: what is planned, in which order, and why. A PR that works
