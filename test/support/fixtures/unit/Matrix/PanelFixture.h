@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The fixtures of PanelTest.cpp: the panel in every mapping, what lies off it,
- * and rectangles. */
+// The fixtures of PanelTest.cpp: the panel in every mapping, what lies off it,
+// and rectangles.
 #ifndef MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MATRIX_PANELFIXTURE_H_
 #define MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MATRIX_PANELFIXTURE_H_
 
@@ -23,17 +23,17 @@
 
 namespace max_matrix {
 
-/* a picture in flash, a column per byte, for DrawBitmap() */
+// a picture in flash, a column per byte, for DrawBitmap()
 constexpr auto kBitmap PROGMEM{
     make_array<uint8_t>(0x01, 0x82, 0xFF, 0x00, 0x3C)};
 
-/* The tests on the fixture take the name of the file, as TS-7 asks. */
+// The tests on the fixture take the name of the file, as TS-7 asks.
 class PanelTest : public MaxMatrixTest {};
 
-/* The panel in every mapping. */
+// The panel in every mapping.
 class PanelMappingTest : public MaxMatrixMappingTest {};
 
-/* the dots lit, and every other dark */
+// the dots lit, and every other dark
 inline std::vector<std::string> Dots(std::vector<Point> const& dots) {
   return Picture([&dots](int16_t x, int16_t y) {
     return std::any_of(dots.begin(), dots.end(), [x, y](Point const& dot) {
@@ -42,12 +42,12 @@ inline std::vector<std::string> Dots(std::vector<Point> const& dots) {
   });
 }
 
-/* a row of the whole panel, a byte per module: A5, 99, DD and 11 differ in
- * every module, so that a row that reached module 0 alone shows */
+// a row of the whole panel, a byte per module: A5, 99, DD and 11 differ in
+// every module, so that a row that reached module 0 alone shows
 constexpr PanelRow kRow{{Byte{0xA5}, Byte{0x99}, Byte{0xDD}, Byte{0x11}}};
 
-/* shifts each of `columns` in at the right and returns what came out at the
- * left, in their order */
+// shifts each of `columns` in at the right and returns what came out at the
+// left, in their order
 inline std::vector<uint8_t> ShiftInAtTheRight(
     Matrix& matrix, std::vector<uint8_t> const& columns) {
   std::vector<uint8_t> out;
@@ -95,7 +95,7 @@ constexpr std::array<OffPanel, 12> kOffPanel{{
 class OffPanelTest : public PanelTest,
                      public ::testing::WithParamInterface<OffPanel> {};
 
-/* a rectangle by its sides */
+// a rectangle by its sides
 struct Rectangle {
   char const* name;
   int16_t left, top, right, bottom;
@@ -117,7 +117,7 @@ constexpr std::array<Rectangle, 9> kRectangles{{
     {"ColumnAtTheEnd", 32767, 0, 32767, 7},
 }};
 
-/* which pair of opposite corners a rectangle is given by, in which order */
+// which pair of opposite corners a rectangle is given by, in which order
 enum class Corners : uint8_t {
   kTopLeftFirst,
   kBottomRightFirst,
@@ -134,7 +134,7 @@ using RectangleParameter = std::tuple<Rectangle, Corners>;
 class RectangleTest : public PanelTest,
                       public ::testing::WithParamInterface<RectangleParameter> {
  protected:
-  /* the two corners of the rectangle in the order of the parameter */
+  // the two corners of the rectangle in the order of the parameter
   static std::pair<Point, Point> GetCorners() {
     Rectangle const& r{std::get<0>(GetParam())};
     Point const top_left{X{r.left}, Y{r.top}};
@@ -150,13 +150,13 @@ class RectangleTest : public PanelTest,
     return pairs[static_cast<size_t>(std::get<1>(GetParam()))];
   }
 
-  /* whether a dot lies between the sides of the rectangle */
+  // whether a dot lies between the sides of the rectangle
   static bool Inside(int16_t x, int16_t y) {
     Rectangle const& r{std::get<0>(GetParam())};
     return (x >= r.left) && (x <= r.right) && (y >= r.top) && (y <= r.bottom);
   }
 
-  /* whether a dot lies on a side of the rectangle */
+  // whether a dot lies on a side of the rectangle
   static bool OnASide(int16_t x, int16_t y) {
     Rectangle const& r{std::get<0>(GetParam())};
     bool const on_a_side{(x == r.left) || (x == r.right) || (y == r.top) ||
@@ -173,8 +173,8 @@ inline std::string RectangleName(
   return name + "_" + corners[static_cast<size_t>(std::get<1>(info.param))];
 }
 
-/* whether DrawBitmap() takes a bitmap and then a number, as its width once
- * came after the bitmap */
+// whether DrawBitmap() takes a bitmap and then a number, as its width once
+// came after the bitmap
 template <typename Matrix, typename = void>
 struct TakesAWidthAfterTheBitmap : std::false_type {};
 template <typename Matrix>

@@ -21,7 +21,7 @@
 
 namespace {
 
-/* the examples of FIPS 180-2, appendix A, the last one two blocks long */
+// the examples of FIPS 180-2, appendix A, the last one two blocks long
 constexpr std::array<Example, 3> kSha1Examples{{
     {"Empty", "", "da39a3ee5e6b4b0d3255bfef95601890afd80709"},
     {"OneBlock", "abc", "a9993e364706816aba3e25717850c26c9cd0d89d"},
@@ -41,7 +41,7 @@ TEST_P(Sha1Test, MatchesTheStandardsExample) {
   EXPECT_EQ(hash, GetParam().output);
 }
 
-/* the examples of RFC 4648, section 10: every length of the last group */
+// the examples of RFC 4648, section 10: every length of the last group
 constexpr std::array<Example, 7> kBase64Examples{{
     {"Empty", "", ""},
     {"OneByte", "f", "Zg=="},
@@ -65,7 +65,7 @@ TEST_P(Base64Test, MatchesTheRfcExample) {
   EXPECT_EQ(text, GetParam().output);
 }
 
-/* the example of RFC 6455, section 1.3, which names its answer */
+// the example of RFC 6455, section 1.3, which names its answer
 TEST(SimulatorWebSocketTest, AcceptKeyMatchesTheRfcExample) {
   std::string const accept_key{
       SimulatorWebSocket::ConvertKeyToAcceptKey("dGhlIHNhbXBsZSBub25jZQ==")};
@@ -73,8 +73,8 @@ TEST(SimulatorWebSocketTest, AcceptKeyMatchesTheRfcExample) {
   EXPECT_EQ(accept_key, "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=");
 }
 
-/* header names are case-insensitive, and a browser may put more than one space
- * after the colon */
+// header names are case-insensitive, and a browser may put more than one space
+// after the colon
 TEST(SimulatorWebSocketTest, HandshakeFindsTheKeyInAnyCase) {
   SimulatorFoundText const found{SimulatorWebSocket::GetHandshakeAnswer(
       "GET /ws HTTP/1.1\r\nSEC-WEBSOCKET-KEY:   "
@@ -98,8 +98,8 @@ TEST(SimulatorWebSocketTest, HandshakeWithoutKeyFails) {
   EXPECT_FALSE(found.found);
 }
 
-/* 125 bytes is the longest payload whose length fits in the second byte; a
- * panel update is about 400 */
+// 125 bytes is the longest payload whose length fits in the second byte; a
+// panel update is about 400
 TEST(SimulatorWebSocketTest, EncodeUsesTheShortLengthUpTo125Bytes) {
   std::string const frame{
       SimulatorWebSocket::EncodeFrame(std::string(125, 'x'))};
@@ -202,8 +202,8 @@ TEST(SimulatorWebSocketTest, DecodeTakesAFrameALaterReadCompletes) {
   EXPECT_EQ(frame.payload, "hello");
 }
 
-/* The page sends "hello" and a command at once when it opens; both have to come
- * out, in order, one frame per call. */
+// The page sends "hello" and a command at once when it opens; both have to come
+// out, in order, one frame per call.
 TEST(SimulatorWebSocketTest, DecodeTakesTheFirstFrameFirst) {
   std::string buffer{ClientFrame("hello") + ClientFrame("upside-down 1")};
 

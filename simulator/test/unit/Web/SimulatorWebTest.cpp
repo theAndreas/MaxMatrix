@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The simulator's page: the JSON it is sent. */
+// The simulator's page: the JSON it is sent.
 
 #include "Web/SimulatorWeb.h"
 

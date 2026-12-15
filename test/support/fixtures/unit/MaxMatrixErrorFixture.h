@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The fixtures of MaxMatrixErrorTest.cpp: a way a call can fail, and the text
- * of every error. */
+// The fixtures of MaxMatrixErrorTest.cpp: a way a call can fail, and the text
+// of every error.
 #ifndef MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MAXMATRIXERRORFIXTURE_H_
 #define MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MAXMATRIXERRORFIXTURE_H_
 
@@ -18,7 +18,7 @@
 
 namespace max_matrix {
 
-/* a whole line to a command of its own, and why it failed */
+// a whole line to a command of its own, and why it failed
 inline Error FeedText(Matrix& matrix, std::string const& text) {
   Command command;
   Interval shift_interval{50};
@@ -31,11 +31,11 @@ inline Error FeedText(Matrix& matrix, std::string const& text) {
   return result.GetError();
 }
 
-/* The tests on the fixture take the name of the file, as TS-7 asks. */
+// The tests on the fixture take the name of the file, as TS-7 asks.
 class MaxMatrixErrorTest : public MaxMatrixTest {};
 
-/* a way a call can fail, with the reason it gives and the function of Matrix
- * that reports it, if any */
+// a way a call can fail, with the reason it gives and the function of Matrix
+// that reports it, if any
 struct ErrorCase {
   char const* name;
   Error (*call)(Matrix&);
@@ -52,8 +52,8 @@ inline std::string ErrorCaseName(
   return info.param.name;
 }
 
-/* what MAXMATRIX_DEV_ERROR_DETECT reports of a case: its function once, or
- * nothing without the switch */
+// what MAXMATRIX_DEV_ERROR_DETECT reports of a case: its function once, or
+// nothing without the switch
 inline std::vector<Report> ReportsOf(ErrorCase const& error_case) {
   std::vector<Report> expected;
   if (kDevErrorDetect && (error_case.api != nullptr)) {
@@ -65,7 +65,7 @@ inline std::vector<Report> ReportsOf(ErrorCase const& error_case) {
 class ErrorCaseTest : public MaxMatrixTest,
                       public ::testing::WithParamInterface<ErrorCase> {};
 
-/* an error and its text, as SerialControl answers with it */
+// an error and its text, as SerialControl answers with it
 struct TextCase {
   char const* name;
   Error error;

@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Tests of the link between the control program and SerialControl, against a
- * port that is a string each way. */
+// Tests of the link between the control program and SerialControl, against a
+// port that is a string each way.
 #include "ControlLink.h"
 
 #include <gtest/gtest.h>
@@ -14,8 +14,8 @@
 
 namespace {
 
-/* Opening the port resets an Uno, and a line sent before SerialControl has
- * started is lost; the link holds back until the sketch says ready. */
+// Opening the port resets an Uno, and a line sent before SerialControl has
+// started is lost; the link holds back until the sketch says ready.
 TEST_F(ControlLinkTest, IsNotReadyOnABoardBeforeItSaysSo) {
   link_.Begin(true);
 
@@ -54,8 +54,8 @@ TEST_F(ControlLinkTest, SendsALineOnceTheBoardIsReady) {
   EXPECT_EQ(port_.written, "text=Hi\n");
 }
 
-/* The simulator's sketch said ready long before the program connected; waiting
- * for it would wait for ever. */
+// The simulator's sketch said ready long before the program connected; waiting
+// for it would wait for ever.
 TEST_F(ControlLinkTest, IsReadyAtOnceWithTheSimulator) {
   link_.Begin(false);
 
@@ -72,8 +72,8 @@ TEST_F(ControlLinkTest, SendsALineAtOnceToTheSimulator) {
   EXPECT_EQ(port_.written, "clear\n");
 }
 
-/* A serial port delivers a line in pieces; the link gives whole lines, without
- * the \r\n of println(). */
+// A serial port delivers a line in pieces; the link gives whole lines, without
+// the \r\n of println().
 TEST_F(ControlLinkTest, GivesNoLineBeforeItsEnd) {
   link_.Begin(false);
   port_.incoming = "o";
@@ -95,8 +95,8 @@ TEST_F(ControlLinkTest, CutsWhatArrivesIntoLines) {
   EXPECT_EQ(lines_, (std::vector<std::string>{"ok", "error: out of range"}));
 }
 
-/* a sketch that never ends a line would grow the buffer without end; its text
- * is shown in pieces instead */
+// a sketch that never ends a line would grow the buffer without end; its text
+// is shown in pieces instead
 TEST_F(ControlLinkTest, CutsALineThatNeverEnds) {
   link_.Begin(false);
   port_.incoming = std::string(kControlLinkMaxLineLength + 10, 'x');
@@ -137,8 +137,8 @@ TEST_F(GoneLinkTest, SendsNoMoreCommands) {
   EXPECT_FALSE(sent);
 }
 
-/* half a line left from the last connection would be glued to the first line of
- * the next */
+// half a line left from the last connection would be glued to the first line of
+// the next
 TEST_F(ControlLinkTest, BeginForgetsHalfALine) {
   link_.Begin(true);
   port_.incoming = "rea";
@@ -192,7 +192,7 @@ TEST_F(ControlLinkTest, ShowsNoAnswerToPictureAsALine) {
   EXPECT_TRUE(lines_.empty());
 }
 
-/* the interval is 50 ms */
+// the interval is 50 ms
 TEST_F(ControlLinkTest, AsksNotAgainBeforeTheInterval) {
   link_.Begin(false);
   link_.AskForPicture(1000);
@@ -216,8 +216,8 @@ TEST_F(ControlLinkTest, AsksAgainAfterTheInterval) {
   EXPECT_EQ(port_.written, "picture\npicture\n");
 }
 
-/* An answer that never comes, a line lost on the wire say, would stop the
- * picture for good; the link waits a second for it. */
+// An answer that never comes, a line lost on the wire say, would stop the
+// picture for good; the link waits a second for it.
 TEST_F(ControlLinkTest, WaitsForALostAnswerUntilTheTimeout) {
   link_.Begin(false);
   link_.AskForPicture(0);
@@ -279,8 +279,8 @@ TEST_F(ControlLinkTest, ShowsTheReadyOfABoardStartedAgain) {
   EXPECT_EQ(lines_, (std::vector<std::string>{"ready"}));
 }
 
-/* A board started again answers nothing asked for before, so the link asks at
- * the next interval, 50 ms on, rather than after the timeout. */
+// A board started again answers nothing asked for before, so the link asks at
+// the next interval, 50 ms on, rather than after the timeout.
 TEST_F(ControlLinkTest, AsksAgainWhenTheBoardHasStartedAgain) {
   link_.Begin(false);
   link_.AskForPicture(0);
@@ -292,7 +292,7 @@ TEST_F(ControlLinkTest, AsksAgainWhenTheBoardHasStartedAgain) {
   EXPECT_EQ(port_.written, "picture\npicture\n");
 }
 
-/* a board that waits for ready is not asked, as it would lose the line */
+// a board that waits for ready is not asked, as it would lose the line
 TEST_F(ControlLinkTest, AsksNothingBeforeReady) {
   link_.Begin(true);
 

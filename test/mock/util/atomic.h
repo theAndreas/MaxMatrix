@@ -13,8 +13,8 @@
 #include <avr/io.h>
 #include <stdint.h>
 
-/* avr-libc's __iCliRetVal() and __iRestore(), by names the host does not
- * reserve. */
+// avr-libc's __iCliRetVal() and __iRestore(), by names the host does not
+// reserve.
 inline uint8_t MockAtomicCli() {
   cli();
   return 1u;
@@ -23,7 +23,7 @@ inline void MockAtomicRestore(uint8_t const* status_register) {
   SREG = *status_register;
 }
 
-/* The names of avr-libc, which the library uses. */
+// The names of avr-libc, which the library uses.
 // NOLINTBEGIN(readability-identifier-naming,cppcoreguidelines-macro-usage)
 #define ATOMIC_BLOCK(type)                                                 \
   for (type, mock_atomic_to_do = MockAtomicCli(); mock_atomic_to_do != 0u; \

@@ -35,8 +35,8 @@ TEST(Max7219Test, FirstPairSentEndsUpAtTheFarEnd) {
   EXPECT_EQ(chain.chips[0].digit[0], 0x33);
 }
 
-/* the chip at the far end still holds a pair of the frame before and latches it
- * again */
+// the chip at the far end still holds a pair of the frame before and latches it
+// again
 TEST(Max7219Test, ShortFrameLatchesWhatIsLeftInTheChain) {
   Max7219Chain chain{ChainInNormalOperation(2)};
   SendFrame(chain, {{0x01, 0xAA}, {0x02, 0xBB}});
@@ -128,7 +128,7 @@ TEST(Max7219Test, NormalOperationShowsTheDigitsKeptInShutdown) {
   EXPECT_EQ(chain.chips[0].Segments(0), 0x81);
 }
 
-/* a scan limit of 2 shows digits 0 to 2: digit 2 is register 03 */
+// a scan limit of 2 shows digits 0 to 2: digit 2 is register 03
 TEST(Max7219Test, DigitAtTheScanLimitIsShown) {
   Max7219Chain chain{ChainInNormalOperation(1)};
   SendFrame(chain, {{0x03, 0xFF}});
@@ -148,8 +148,8 @@ TEST(Max7219Test, DigitBeyondTheScanLimitIsDark) {
   EXPECT_EQ(chain.chips[0].Segments(3), 0x00);
 }
 
-/* the display test lights every LED, even in shutdown after power-up: the
- * first and the last digit */
+// the display test lights every LED, even in shutdown after power-up: the
+// first and the last digit
 TEST(Max7219Test, EveryLedLightsEvenInShutdown) {
   Max7219Chain chain;
   chain.Reset(1);
@@ -171,7 +171,7 @@ TEST(Max7219Test, DigitIsDarkAgainAfterEveryLedWasLit) {
   EXPECT_EQ(chain.chips[0].Segments(0), 0x00);
 }
 
-/* decode mode 01 decodes digit 0 alone: 85 is DP, 0x80, and '5', 0x5B */
+// decode mode 01 decodes digit 0 alone: 85 is DP, 0x80, and '5', 0x5B
 TEST(Max7219Test, CodeBDecodesASelectedDigit) {
   Max7219Chain chain{ChainInNormalOperation(1)};
   SendFrame(chain, {{0x09, 0x01}});
@@ -220,8 +220,8 @@ TEST_P(WiringTest, NoTwoSegmentsLightTheSameLed) {
   EXPECT_EQ(std::unique(leds.begin(), leds.end()), leds.end());
 }
 
-/* Digit 0, segment bit 0, where MD_MAX72XX's setPoint() puts it, with its
- * column 0 on the right. */
+// Digit 0, segment bit 0, where MD_MAX72XX's setPoint() puts it, with its
+// column 0 on the right.
 struct NamedWiring {
   char const* name;
   Max7219Wiring const* wiring;
@@ -250,7 +250,7 @@ TEST_P(NamedWiringTest, LightsTheLedOfMdMax72xx) {
   EXPECT_EQ(leds, (std::vector<Led>{Led(GetParam().x, GetParam().y)}));
 }
 
-/* the first chip of the chain drives the module on the right */
+// the first chip of the chain drives the module on the right
 TEST(Max7219Test, ChainRunsFromRightToLeft) {
   Max7219Chain const chain{ChainWithOneSegment(2, 0, 0, 0)};
 
@@ -259,8 +259,8 @@ TEST(Max7219Test, ChainRunsFromRightToLeft) {
   EXPECT_EQ(leds, (std::vector<Led>{Led(15, 0)}));
 }
 
-/* upside down, the chain starts on the left and the LED is in the opposite
- * corner of its module */
+// upside down, the chain starts on the left and the LED is in the opposite
+// corner of its module
 TEST(Max7219Test, ChainUpsideDownRunsFromLeftToRight) {
   Max7219Chain const chain{ChainWithOneSegment(2, 0, 0, 0)};
 

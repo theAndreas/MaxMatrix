@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* What the tests of ControlCommandTest.cpp share. */
+// What the tests of ControlCommandTest.cpp share.
 #ifndef MAXMATRIX_CONTROL_TEST_SUPPORT_FIXTURES_UNIT_CONTROLCOMMANDFIXTURE_H_
 #define MAXMATRIX_CONTROL_TEST_SUPPORT_FIXTURES_UNIT_CONTROLCOMMANDFIXTURE_H_
 

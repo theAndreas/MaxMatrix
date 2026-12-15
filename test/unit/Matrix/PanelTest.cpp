@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The panel as the viewer sees it: every matrix orientation and module type,
- * dots, rows, columns and shifts, and the shapes drawn on it. */
+// The panel as the viewer sees it: every matrix orientation and module type,
+// dots, rows, columns and shifts, and the shapes drawn on it.
 
 #include <avr/pgmspace.h>
 #include <gtest/gtest.h>
@@ -31,8 +31,8 @@ INSTANTIATE_TEST_SUITE_P(
                        ::testing::ValuesIn(kModuleTypes)),
     MappingPairName);
 
-/* Bug: the bit position used to run on across modules, so only module 0 got its
- * row */
+// Bug: the bit position used to run on across modules, so only module 0 got its
+// row
 TEST_P(PanelMappingTest, TopRowRoundTrips) {
   PanelRow read{};
   matrix_.SetRow(Y{0}, kRow);
@@ -52,8 +52,8 @@ TEST_P(PanelMappingTest, BottomRowRoundTrips) {
   EXPECT_EQ(Bytes(read), (std::vector<uint8_t>{0xA5, 0x99, 0xDD, 0x11}));
 }
 
-/* the display has to follow the buffer during the shift too, not only once the
- * text has left it: seven steps are inside the second char of "Hi" */
+// the display has to follow the buffer during the shift too, not only once the
+// text has left it: seven steps are inside the second char of "Hi"
 TEST_P(PanelMappingTest, DisplayFollowsTheShift) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hi").GetError(), Error::kOk);
 
@@ -62,7 +62,7 @@ TEST_P(PanelMappingTest, DisplayFollowsTheShift) {
   EXPECT_EQ(Display(), Bytes(buffer_));
 }
 
-/* a call that draws, for the frames it sends */
+// a call that draws, for the frames it sends
 struct DrawCall {
   char const* name;
   void (*draw)(Matrix&);
@@ -161,8 +161,8 @@ TEST_F(PanelTest, PictureIsReadThroughAConstMatrix) {
   EXPECT_EQ(row[0], Byte{0x10});
 }
 
-/* a column of a module is the column of the panel that many modules in: column
- * 2 of module 1 is column 10, A3 its rows 0, 1, 5 and 7 */
+// a column of a module is the column of the panel that many modules in: column
+// 2 of module 1 is column 10, A3 its rows 0, 1, 5 and 7
 TEST_F(PanelTest, ColumnOfAModuleIsAColumnOfThePanel) {
   matrix_.SetColumn(Module{1}, 2, Byte{0xA3});
 
@@ -209,7 +209,7 @@ TEST_P(PanelMappingTest, RowIsDrawnAsTheViewerSeesIt) {
                                    }));
 }
 
-/* a column has its bit 0 at the top: A3 is rows 0, 1, 5 and 7 */
+// a column has its bit 0 at the top: A3 is rows 0, 1, 5 and 7
 TEST_P(PanelMappingTest, ColumnIsDrawnAsTheViewerSeesIt) {
   matrix_.SetColumn(X{5}, Byte{0xA3});
 
@@ -225,7 +225,7 @@ TEST_P(PanelMappingTest, ColumnIsDrawnAsTheViewerSeesIt) {
                                    }));
 }
 
-/* column 5 is bit 2 of a row of module 0, as its bit 7 is at the left */
+// column 5 is bit 2 of a row of module 0, as its bit 7 is at the left
 TEST_P(PanelMappingTest, RowOfAModuleCrossingALitColumnHasItsBit) {
   matrix_.SetColumn(X{5}, Byte{0xA3});
 
@@ -255,8 +255,8 @@ struct ShiftCase {
   std::array<Point, 3> dots;
 };
 
-/* where a shift leaves two dots, the third lies off the panel, where no picture
- * shows it */
+// where a shift leaves two dots, the third lies off the panel, where no picture
+// shows it
 constexpr Point kNoDot{X{-1}, Y{-1}};
 
 constexpr std::array<ShiftCase, 12> kShiftCases{{
@@ -419,8 +419,8 @@ TEST_F(PanelTest, ColumnsShiftedOnComeOutInTheirOrder) {
   EXPECT_EQ(out, (std::vector<uint8_t>{0x01, 0x02, 0x03}));
 }
 
-/* every dot set is read back as it was set, on a pattern with no symmetry a
- * wrong mapping could hide behind */
+// every dot set is read back as it was set, on a pattern with no symmetry a
+// wrong mapping could hide behind
 TEST_P(PanelMappingTest, DotsRoundTrip) {
   DrawPattern(matrix_);
 
@@ -457,7 +457,7 @@ INSTANTIATE_TEST_SUITE_P(Modules, PanelModuleTest,
                                             ::testing::Bool()),
                          ModuleName);
 
-/* the LEDs as the viewer sees them on `wiring`, mounted upside down or not */
+// the LEDs as the viewer sees them on `wiring`, mounted upside down or not
 std::vector<std::string> LitPicture(Max7219Wiring const& wiring,
                                     bool upside_down) {
   return Picture([&wiring, upside_down](int16_t x, int16_t y) {
@@ -466,8 +466,8 @@ std::vector<std::string> LitPicture(Max7219Wiring const& wiring,
   });
 }
 
-/* a dot set at X, Y is lit at X, Y of the panel; the pattern has no symmetry a
- * wrong mapping could hide behind */
+// a dot set at X, Y is lit at X, Y of the panel; the pattern has no symmetry a
+// wrong mapping could hide behind
 TEST_P(PanelModuleTest, DotsAppearWhereTheyAreSet) {
   ModuleType const module_type{std::get<0>(GetParam())};
   bool const upside_down{std::get<1>(GetParam())};
@@ -524,27 +524,27 @@ TEST_P(PanelMappingTest, CharOffTheRightEdgeShowsItsLeftColumns) {
   EXPECT_EQ(RightEdge(matrix_, 3), (std::vector<uint8_t>{0x00, 0x7E, 0x11}));
 }
 
-/* three rows up, 11 7E are 02 0F */
+// three rows up, 11 7E are 02 0F
 TEST_P(PanelMappingTest, CharOffTheTopLeftCornerShowsItsLowerRight) {
   ASSERT_EQ(matrix_.SetChar(Point{X{-2}, Y{-3}}, 'A').GetError(), Error::kOk);
 
   EXPECT_EQ(LeftEdge(matrix_, 3), (std::vector<uint8_t>{0x02, 0x0F, 0x00}));
 }
 
-/* five rows down, 7E 11 are C0 20 */
+// five rows down, 7E 11 are C0 20
 TEST_P(PanelMappingTest, CharOffTheBottomRightCornerShowsItsUpperLeft) {
   ASSERT_EQ(matrix_.SetChar(Point{X{30}, Y{5}}, 'A').GetError(), Error::kOk);
 
   EXPECT_EQ(RightEdge(matrix_, 3), (std::vector<uint8_t>{0x00, 0xC0, 0x20}));
 }
 
-/* a line from (x0, y0) to (x1, y1) */
+// a line from (x0, y0) to (x1, y1)
 struct Line {
   int16_t x0, y0, x1, y1;
 };
 
-/* a line as seen along its longer axis: from along_0 to along_1, at across_0
- * and across_1 on the other axis; steep if the longer axis is the rows */
+// a line as seen along its longer axis: from along_0 to along_1, at across_0
+// and across_1 on the other axis; steep if the longer axis is the rows
 struct Axes {
   bool steep;
   double along_0, along_1, across_0, across_1;
@@ -585,8 +585,8 @@ void ExpectDotsAt(Matrix const& matrix, Axes const& axes, int16_t along,
   }
 }
 
-/* Whether `line`, drawn, is the line on the panel: along its longer axis the
- * dots of every column or row are the line's. */
+// Whether `line`, drawn, is the line on the panel: along its longer axis the
+// dots of every column or row are the line's.
 void ExpectLine(Matrix const& matrix, Line const& line) {
   bool const steep{std::abs(line.y1 - line.y0) > std::abs(line.x1 - line.x0)};
   Axes const axes{steep, static_cast<double>(steep ? line.y0 : line.x0),
@@ -603,7 +603,7 @@ void ExpectLine(Matrix const& matrix, Line const& line) {
   }
 }
 
-/* a line, its name and its ends */
+// a line, its name and its ends
 struct LineCase {
   char const* name;
   Line line;
@@ -630,7 +630,7 @@ constexpr std::array<LineCase, 13> kLines{{
     {"SteepAsFarAsInt16Reaches", {16, -32768, 17, 32767}},
 }};
 
-/* a line, and whether it is drawn from its second end to its first */
+// a line, and whether it is drawn from its second end to its first
 using LineParameter = std::tuple<LineCase, bool>;
 
 class LineTest : public PanelTest,
@@ -728,7 +728,7 @@ TEST_F(PanelTest, DrawRectOfFalseTurnsItsSidesOff) {
                                    }));
 }
 
-/* the outline the midpoint circle gives for a radius of 3, round and closed */
+// the outline the midpoint circle gives for a radius of 3, round and closed
 TEST_F(PanelTest, DrawCircleDrawsItsOutline) {
   matrix_.DrawCircle(Point{X{10}, Y{3}}, 3, true);
 
@@ -799,8 +799,8 @@ TEST_F(PanelTest, CircleOfANegativeRadiusDrawsNothing) {
   EXPECT_EQ(ShownPicture(matrix_), Dots({}));
 }
 
-/* the sums of a circle of the largest radius do not fit in an int, which has
- * 16 bits on the Uno */
+// the sums of a circle of the largest radius do not fit in an int, which has
+// 16 bits on the Uno
 TEST_F(PanelTest, CircleOfTheLargestRadiusAroundThePanelDrawsNothing) {
   matrix_.DrawCircle(Point{X{16}, Y{3}}, 32767, true);
 
@@ -814,8 +814,8 @@ TEST_F(PanelTest, CircleFarBeyondThePanelDrawsNothing) {
   EXPECT_EQ(ShownPicture(matrix_), Dots({}));
 }
 
-/* a bitmap is drawn column by column from flash, bit 0 at the top: 01 82 FF 00
- * 3C */
+// a bitmap is drawn column by column from flash, bit 0 at the top: 01 82 FF 00
+// 3C
 TEST_F(PanelTest, DrawBitmapDrawsItsColumns) {
   matrix_.DrawBitmap(Point{X{3}, Y{0}}, kBitmap);
 
@@ -831,8 +831,8 @@ TEST_F(PanelTest, DrawBitmapDrawsItsColumns) {
                                    }));
 }
 
-/* off the left edge, three rows down: FF 00 3C of its columns, of which the
- * rows on the panel */
+// off the left edge, three rows down: FF 00 3C of its columns, of which the
+// rows on the panel
 TEST_F(PanelTest, BitmapOffTheLeftEdgeShowsThePartOnThePanel) {
   matrix_.DrawBitmap(Point{X{-2}, Y{3}}, kBitmap);
 
@@ -848,7 +848,7 @@ TEST_F(PanelTest, BitmapOffTheLeftEdgeShowsThePartOnThePanel) {
                                    }));
 }
 
-/* off the right edge, a row up: 01 82 FF of its columns */
+// off the right edge, a row up: 01 82 FF of its columns
 TEST_F(PanelTest, BitmapOffTheRightEdgeShowsThePartOnThePanel) {
   matrix_.DrawBitmap(Point{X{29}, Y{-1}}, kBitmap);
 
@@ -864,8 +864,8 @@ TEST_F(PanelTest, BitmapOffTheRightEdgeShowsThePartOnThePanel) {
                                    }));
 }
 
-/* three rows high over a lit panel: the rows 0 to 2 of its columns, 1 0 0,
- * 0 1 0, 1 1 1, 0 0 0 and 0 0 1, and the rest of the panel as it was */
+// three rows high over a lit panel: the rows 0 to 2 of its columns, 1 0 0,
+// 0 1 0, 1 1 1, 0 0 0 and 0 0 1, and the rest of the panel as it was
 TEST_F(PanelTest, BitmapOfThreeRowsLeavesTheRowsBelowIt) {
   matrix_.FillRect(Point{X{0}, Y{0}}, Point{X{31}, Y{7}}, true);
 
@@ -883,8 +883,8 @@ TEST_F(PanelTest, BitmapOfThreeRowsLeavesTheRowsBelowIt) {
                                    }));
 }
 
-/* a bitmap far off the panel, where the sum of its place and its size does not
- * fit in an int, which has 16 bits on the Uno */
+// a bitmap far off the panel, where the sum of its place and its size does not
+// fit in an int, which has 16 bits on the Uno
 struct FarBitmap {
   char const* name;
   void (*draw)(Matrix&);
@@ -920,8 +920,8 @@ TEST_F(PanelTest, DrawBitmapTakesNoWidthAfterTheBitmap) {
                 "a width after the bitmap would be read as its height");
 }
 
-/* a bitmap less than a module high at the top row leaves the rows below it,
- * where a whole column at once would have turned them off */
+// a bitmap less than a module high at the top row leaves the rows below it,
+// where a whole column at once would have turned them off
 TEST_F(PanelTest, BitmapAtTheTopLeavesTheRowsBelowIt) {
   matrix_.FillRect(Point{X{0}, Y{0}}, Point{X{31}, Y{7}}, true);
 

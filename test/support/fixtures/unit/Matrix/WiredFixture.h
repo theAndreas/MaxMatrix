@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The fixtures of WiredTest.cpp: the buffer as wired, on its own and through
- * the matrix. */
+// The fixtures of WiredTest.cpp: the buffer as wired, on its own and through
+// the matrix.
 #ifndef MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MATRIX_WIREDFIXTURE_H_
 #define MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MATRIX_WIREDFIXTURE_H_
 
@@ -30,14 +30,14 @@ class WiredTest : public ::testing::Test {
     wired_.Send();
   }
 
-  /* every bit went out within a frame */
+  // every bit went out within a frame
   void TearDown() override { EXPECT_EQ(mock::errors, 0); }
 };
 
-/* column 3 of module 2 */
+// column 3 of module 2
 constexpr uint8_t kColumn{(2 * kColumnNumberOfModule) + 3};
 
-/* The tests through the matrix, as a sketch sees what Wired sends. */
+// The tests through the matrix, as a sketch sees what Wired sends.
 class WiredMatrixTest : public MaxMatrixTest {};
 
 }  // namespace max_matrix

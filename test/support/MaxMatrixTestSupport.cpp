@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* What the tests share, defined once: see MaxMatrixTestSupport.h. */
+// What the tests share, defined once: see MaxMatrixTestSupport.h.
 #include "test/support/MaxMatrixTestSupport.h"
 
 #include <gtest/gtest.h>
@@ -35,8 +35,8 @@ void PrintTo(Error error, std::ostream* out) {
   }
 }
 
-/* what Feed() returns, compared with a state as with an error: a line is done
- * only if it did not fail as well */
+// what Feed() returns, compared with a state as with an error: a line is done
+// only if it did not fail as well
 bool operator==(Result<CommandState> const& result, CommandState state) {
   return result.IsOk() && (result.GetValue() == state);
 }

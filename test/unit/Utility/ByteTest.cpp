@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Byte: a byte of raw data, which takes only bitwise operators and is a
- * number only through ToInteger(). */
+// Byte: a byte of raw data, which takes only bitwise operators and is a
+// number only through ToInteger().
 
 #include "Utility/Byte.h"
 

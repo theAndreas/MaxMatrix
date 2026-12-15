@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* span: elements that lie elsewhere, reached by index within their size. */
+// span: elements that lie elsewhere, reached by index within their size.
 
 #include "Utility/span.h"
 
@@ -57,7 +57,7 @@ TEST(SpanTest, TakesTheSizeOfAnArray) {
   EXPECT_EQ(readable[3], 7);
 }
 
-/* a text a sketch writes in quotes, its NUL counted */
+// a text a sketch writes in quotes, its NUL counted
 TEST(SpanTest, TakesTheSizeOfACArray) {
   span<char const> const text{"Hi"};
 
@@ -76,8 +76,8 @@ TEST(SpanTest, PassesAsOneThatCannotWrite) {
   EXPECT_EQ(readable.size(), 2u);
 }
 
-/* only where a pointer to the elements converts, so that an overload for
- * spans of another type is no ambiguity */
+// only where a pointer to the elements converts, so that an overload for
+// spans of another type is no ambiguity
 TEST(SpanTest, IsMadeOnlyOfElementsItCanView) {
   static_assert(std::is_convertible_v<span<uint8_t>, span<uint8_t const>>,
                 "one that writes passes as one that reads");

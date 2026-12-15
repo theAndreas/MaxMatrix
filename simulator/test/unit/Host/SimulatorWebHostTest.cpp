@@ -62,8 +62,8 @@ TEST(SimulatorWebHostTest, TaskDoesNotWaitForAConnectionThatSaysNothing) {
   EXPECT_LT(elapsed.count(), 1000) << "milliseconds in Task()";
 }
 
-/* Bug: the host closed none of its sockets when it was destroyed, so that its
- * port stayed taken until the program ended, and a second host on it failed */
+// Bug: the host closed none of its sockets when it was destroyed, so that its
+// port stayed taken until the program ended, and a second host on it failed
 TEST(SimulatorWebHostTest, FreesItsPortWhenDestroyed) {
   {
     SimulatorWebHost first;

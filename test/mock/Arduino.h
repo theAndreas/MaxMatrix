@@ -30,13 +30,13 @@
 #include "Max7219.h"
 #include "binary.h"
 
-/* The names of the Arduino core, which the library calls by them; those of
- * avr-libc are in avr/, which the core includes as this does. */
+// The names of the Arduino core, which the library calls by them; those of
+// avr-libc are in avr/, which the core includes as this does.
 // NOLINTBEGIN(readability-identifier-naming)
 typedef uint8_t byte;
 
-/* F() has the type it has in the Arduino core, so that a function returning a
- * text in flash builds as on the board */
+// F() has the type it has in the Arduino core, so that a function returning a
+// text in flash builds as on the board
 class __FlashStringHelper;  // NOLINT(bugprone-reserved-identifier): the core's
                             // name
 #define F(text) (reinterpret_cast<__FlashStringHelper const*>(PSTR(text)))
@@ -47,20 +47,20 @@ class __FlashStringHelper;  // NOLINT(bugprone-reserved-identifier): the core's
 #define OUTPUT 1
 #define LSBFIRST 0
 #define MSBFIRST 1
-/* the Uno's, of the pins_arduino.h the core includes */
+// the Uno's, of the pins_arduino.h the core includes
 #define NUM_DIGITAL_PINS 20
 #define LED_BUILTIN 13
-/* the Uno's hardware SPI pins, as its pins_arduino.h declares them */
+// the Uno's hardware SPI pins, as its pins_arduino.h declares them
 static uint8_t const SS = 10;    // NOLINT(readability-identifier-naming)
 static uint8_t const MOSI = 11;  // NOLINT(readability-identifier-naming)
 static uint8_t const SCK = 13;   // NOLINT(readability-identifier-naming)
 
 #define bitRead(value, bit) (((value) >> (bit)) & 0x01)
-// The core's bitSet() and bitClear() are ((value) |= (1UL << (bit))) and
-// ((value) &= ~(1UL << (bit))), which narrow an unsigned long into the byte
-// they change a bit of: avr-gcc warns of none, -Wconversion here of each, of
-// bitSet() in the sanitize build. A system header does not keep a macro's
-// warning from where it is expanded, so they are functions.
+/* The core's bitSet() and bitClear() are ((value) |= (1UL << (bit))) and
+ * ((value) &= ~(1UL << (bit))), which narrow an unsigned long into the byte
+ * they change a bit of: avr-gcc warns of none, -Wconversion here of each, of
+ * bitSet() in the sanitize build. A system header does not keep a macro's
+ * warning from where it is expanded, so they are functions. */
 #define bitSet(value, bit) mock::BitSet((value), (bit))
 #define bitClear(value, bit) mock::BitClear((value), (bit))
 #define bitWrite(value, bit, bitvalue) \
@@ -68,10 +68,10 @@ static uint8_t const SCK = 13;   // NOLINT(readability-identifier-naming)
 
 void pinMode(uint8_t pin, uint8_t mode);
 void digitalWrite(uint8_t pin, uint8_t value);
-// uint32_t rather than the core's unsigned long, which is 32 bits on the Uno
-// and 64 on the host: a sketch keeps them in a uint32_t, which would narrow on
-// the host alone, and they overflow as the Uno's do, micros() after 71 minutes,
-// millis() after 49 days.
+/* uint32_t rather than the core's unsigned long, which is 32 bits on the Uno
+ * and 64 on the host: a sketch keeps them in a uint32_t, which would narrow on
+ * the host alone, and they overflow as the Uno's do, micros() after 71 minutes,
+ * millis() after 49 days. */
 uint32_t millis();
 uint32_t micros();
 void delay(unsigned long milliseconds);
@@ -108,13 +108,13 @@ extern HardwareSerial Serial;
 
 namespace mock {
 
-/* bitSet() of the core, without its narrowing */
+// bitSet() of the core, without its narrowing
 template <typename Integer>
 Integer& BitSet(Integer& value, uint8_t bit) {
   return value = static_cast<Integer>(value | (1UL << bit));
 }
 
-/* bitClear() of the core, without its narrowing */
+// bitClear() of the core, without its narrowing
 template <typename Integer>
 Integer& BitClear(Integer& value, uint8_t bit) {
   return value = static_cast<Integer>(value & ~(1UL << bit));
@@ -153,26 +153,26 @@ extern uint8_t clock_pin;
 extern bool transaction_open;
 extern int32_t errors;
 extern int32_t frames;
-/* the writes through a port register, which only the AVR's fast path makes */
+// the writes through a port register, which only the AVR's fast path makes
 extern int32_t port_register_writes;
 extern std::vector<uint8_t> frame;
 extern std::vector<uint8_t> last_frame;
 extern Max7219Chain chain;
-/* the bytes Serial has yet to read, and what the sketch has printed */
+// the bytes Serial has yet to read, and what the sketch has printed
 extern std::string serial_input;
 extern std::string serial_output;
-/* called after every latched frame and every millisecond delay() waits, so that
- * the simulator can draw while a sketch blocks in delay(); none in the tests */
+// called after every latched frame and every millisecond delay() waits, so that
+// the simulator can draw while a sketch blocks in delay(); none in the tests
 extern void (*tick)();
 
-/* every pin an input and low, the chain at its pins with number_of_chips chips,
- * every count at 0 */
+// every pin an input and low, the chain at its pins with number_of_chips chips,
+// every count at 0
 void Reset(uint8_t data_in, uint8_t chip_select, uint8_t clock,
            uint8_t number_of_chips);
-/* a pin goes to level, by digitalWrite() or a port register */
+// a pin goes to level, by digitalWrite() or a port register
 void SetPin(uint8_t pin, uint8_t level);
-/* holds millis() at Milliseconds until the next Reset(); delay() then moves it
- * on without waiting */
+// holds millis() at Milliseconds until the next Reset(); delay() then moves it
+// on without waiting
 void SetMillis(uint32_t milliseconds);
 void Transfer(uint8_t value);
 bool UsesSpi();

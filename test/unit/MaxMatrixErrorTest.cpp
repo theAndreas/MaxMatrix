@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Errors: every way a call can fail, that it changes nothing, and what the
- * report and the texts say. */
+// Errors: every way a call can fail, that it changes nothing, and what the
+// report and the texts say.
 
 #include <gtest/gtest.h>
 #include <stdint.h>
@@ -268,8 +268,8 @@ INSTANTIATE_TEST_SUITE_P(
                   Error::kLineTooLong, nullptr}),
     ErrorCaseName);
 
-/* every error has its text; the texts lie in a table of their own, so one moved
- * by a place would give every error after it the text of the next */
+// every error has its text; the texts lie in a table of their own, so one moved
+// by a place would give every error after it the text of the next
 TEST_P(ErrorTextTest, ErrorHasItsText) {
   Status const status{GetParam().error};
 
@@ -290,8 +290,8 @@ TEST_F(MaxMatrixErrorTest, ResultHasTheTextOfItsError) {
   EXPECT_EQ(text, "unknown char");
 }
 
-/* a byte off the enum, as a new error without its text in the table, gets a
- * text of its own */
+// a byte off the enum, as a new error without its text in the table, gets a
+// text of its own
 TEST_F(MaxMatrixErrorTest, ErrorOffTheEnumHasATextToo) {
   // TS-25: the byte off the enum is the argument outside the contract this test
   // is of.
@@ -303,8 +303,8 @@ TEST_F(MaxMatrixErrorTest, ErrorOffTheEnumHasATextToo) {
   EXPECT_EQ(text, "unknown error");
 }
 
-/* a status and a result known when compiling are constants, as FN-9 asks of
- * whatever can be constexpr; neither was */
+// a status and a result known when compiling are constants, as FN-9 asks of
+// whatever can be constexpr; neither was
 TEST_F(MaxMatrixErrorTest, StatusAndResultAreConstexpr) {
   constexpr Status kFailed{Error::kOutOfRange};
   constexpr Result<uint8_t> kValue{uint8_t{7}};
@@ -324,8 +324,8 @@ TEST_F(MaxMatrixErrorTest, StatusAndResultAreConstexpr) {
 }
 
 #if MAXMATRIX_DEV_ERROR_DETECT
-/* the default report prints what the tests record instead, so the printing is a
- * function of its own and tested here */
+// the default report prints what the tests record instead, so the printing is a
+// function of its own and tested here
 TEST_F(MaxMatrixErrorTest, PrintedReportNamesFunctionAndError) {
   mock::serial_output.clear();
 

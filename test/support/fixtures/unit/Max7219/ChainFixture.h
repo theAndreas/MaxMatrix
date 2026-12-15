@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The fixtures of ChainTest.cpp: a matrix that makes every kind of transfer, on
- * pins at the edge of the board's, and on a bus of its own. */
+// The fixtures of ChainTest.cpp: a matrix that makes every kind of transfer, on
+// pins at the edge of the board's, and on a bus of its own.
 #ifndef MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MAX7219_CHAINFIXTURE_H_
 #define MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MAX7219_CHAINFIXTURE_H_
 
@@ -17,11 +17,11 @@ namespace max_matrix {
 uint8_t const kLastPin{NUM_DIGITAL_PINS - 1};
 uint8_t const kBeyondPin{NUM_DIGITAL_PINS};
 
-/* The tests on the fixture take the name of the file, as TS-7 asks. */
+// The tests on the fixture take the name of the file, as TS-7 asks.
 class ChainTest : public MaxMatrixTest {
  protected:
-  /* a text drawn, a module type changed, and a text shifted to its end: every
-   * kind of transfer the matrix makes */
+  // a text drawn, a module type changed, and a text shifted to its end: every
+  // kind of transfer the matrix makes
   void Transfer() {
     matrix_.SetText("Hi!");
     matrix_.SetModuleType(ModuleType::kIcstation);
@@ -30,7 +30,7 @@ class ChainTest : public MaxMatrixTest {
   }
 };
 
-/* the three pins of a chain, one of them at the edge of the board's */
+// the three pins of a chain, one of them at the edge of the board's
 struct PinCase {
   char const* name;
   uint8_t data_in;
@@ -38,7 +38,7 @@ struct PinCase {
   uint8_t clock;
 };
 
-/* a matrix on the pins of a case, beside the fixture's, on a chain reset */
+// a matrix on the pins of a case, beside the fixture's, on a chain reset
 class PinTest : public ChainTest,
                 public ::testing::WithParamInterface<PinCase> {
  protected:
@@ -59,7 +59,7 @@ class PinBeyondTheBoardTest : public PinTest {
   }
 };
 
-/* the last pin of the board is one of it */
+// the last pin of the board is one of it
 class LastPinTest : public PinTest {
  protected:
   void SetUp() override {
@@ -70,8 +70,8 @@ class LastPinTest : public PinTest {
 };
 
 #if MAXMATRIX_USE_SPI
-/* a matrix on a bus other than SPI, as a board with two may want, on a chain
- * wired to that bus */
+// a matrix on a bus other than SPI, as a board with two may want, on a chain
+// wired to that bus
 class ChainBusTest : public ChainTest {
  protected:
   void SetUp() override {

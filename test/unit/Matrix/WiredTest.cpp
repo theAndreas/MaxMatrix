@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The buffer as wired: which columns go out, and when nothing has to. */
+// The buffer as wired: which columns go out, and when nothing has to.
 
 #include "Matrix/Wired.h"
 
@@ -28,8 +28,8 @@ TEST_F(WiredTest, ChangedColumnGoesOutInOneFrame) {
   EXPECT_EQ(mock::frames - frames_before, 1);
 }
 
-/* a changed column of a module goes out with the same column of every other
- * module: digit 3, register 04, for each, 02 for module 2 */
+// a changed column of a module goes out with the same column of every other
+// module: digit 3, register 04, for each, 02 for module 2
 TEST_F(WiredTest, ChangedColumnIsSentForEveryModule) {
   wired_.StoreBit(kColumn, 1, true);
 

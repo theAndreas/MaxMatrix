@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Tests of the lines the control program sends, which max_matrix::Command reads
- * on the board. */
+// Tests of the lines the control program sends, which max_matrix::Command reads
+// on the board.
 #include "ControlCommand.h"
 
 #include <gtest/gtest.h>
@@ -19,7 +19,7 @@
 
 namespace {
 
-/* a command SerialControl knows, and the line it is spelled as */
+// a command SerialControl knows, and the line it is spelled as
 struct CommandLine {
   char const* name;
   std::string (*make)();
@@ -77,8 +77,8 @@ TEST(ControlCommandTest, CountsAnUmlautAsTwoBytes) {
   EXPECT_FALSE(fits);
 }
 
-/* A line break in a text would end the line early and send the rest as a
- * command of its own. */
+// A line break in a text would end the line early and send the rest as a
+// command of its own.
 TEST(ControlCommandTest, RefusesANewlineInAText) {
   bool const fits{
       control_command::Fits(control_command::MakeText("one\nclear", false))};
@@ -94,8 +94,8 @@ TEST(ControlCommandTest, RefusesACarriageReturnInAText) {
   EXPECT_FALSE(fits);
 }
 
-/* What the field next to the text shows: the bytes the text may still take,
- * counted as Fits() counts them. */
+// What the field next to the text shows: the bytes the text may still take,
+// counted as Fits() counts them.
 TEST(ControlCommandTest, BytesLeftOfAnEmptyLineAreTheBuffer) {
   int32_t const left{control_command::GetBytesLeft("")};
 
@@ -116,7 +116,7 @@ TEST(ControlCommandTest, BytesLeftOfALineTooLongAreNegative) {
   EXPECT_EQ(left, -2);
 }
 
-/* "text=" and an umlaut of two bytes */
+// "text=" and an umlaut of two bytes
 TEST(ControlCommandTest, BytesLeftCountAnUmlautAsTwo) {
   int32_t const left{control_command::GetBytesLeft(
       control_command::MakeText("\xC3\xA4", false))};
@@ -124,8 +124,8 @@ TEST(ControlCommandTest, BytesLeftCountAnUmlautAsTwo) {
   EXPECT_EQ(left, MAXMATRIX_COMMAND_LINE_LENGTH - 7);
 }
 
-/* the answer to picture, as max_matrix::Command prints it: "Hi" from the left
- * edge, 7F 08 08 7F, the space, 44 7D 40, and the empty columns after it */
+// the answer to picture, as max_matrix::Command prints it: "Hi" from the left
+// edge, 7F 08 08 7F, the space, 44 7D 40, and the empty columns after it
 TEST(ControlCommandTest, DecodesThePicture) {
   ControlPicture const hi{control_command::DecodePicture(
       "picture=7F08087F00447D40"
@@ -149,8 +149,8 @@ TEST(ControlCommandTest, DecodesHexDigitsInLowerCase) {
   EXPECT_EQ(lower_case.columns[0], 0xFF);
 }
 
-/* A picture of another chain, or one cut short, is still an answer to picture,
- * but has no columns to draw. */
+// A picture of another chain, or one cut short, is still an answer to picture,
+// but has no columns to draw.
 TEST(ControlCommandTest, DecodesAPictureTooLongAsEmpty) {
   ControlPicture const too_long{control_command::DecodePicture(
       "picture="
@@ -160,8 +160,8 @@ TEST(ControlCommandTest, DecodesAPictureTooLongAsEmpty) {
   EXPECT_TRUE(too_long.columns.empty());
 }
 
-/* a char that is no hex digit, in the first column's high or low digit: each
- * lies just outside one of the three ranges of hex digits */
+// a char that is no hex digit, in the first column's high or low digit: each
+// lies just outside one of the three ranges of hex digits
 struct NoHexDigit {
   char const* name;
   char digit;
@@ -196,7 +196,7 @@ TEST_P(NoHexDigitTest, DecodesThePictureAsEmpty) {
   EXPECT_TRUE(no_hex.columns.empty());
 }
 
-/* any other line is no answer to picture */
+// any other line is no answer to picture
 struct OtherLine {
   char const* name;
   char const* line;

@@ -51,19 +51,19 @@ struct Max7219Wiring {
   bool reversed_rows;
 };
 
-/* the four MD_MAX72XX has names for */
+// the four MD_MAX72XX has names for
 extern Max7219Wiring const kMax7219WiringFc16;
 extern Max7219Wiring const kMax7219WiringGeneric;
 extern Max7219Wiring const kMax7219WiringParola;
 extern Max7219Wiring const kMax7219WiringIcstation;
 
-/* all eight, DR0CR0RR0 to DR1CR1RR1 */
+// all eight, DR0CR0RR0 to DR1CR1RR1
 extern std::array<Max7219Wiring, 8> const kMax7219Wirings;
 
 class Max7219Chain {
  public:
-  /* Chips[0] is the chip at DIN, next to the Arduino; a byte reaches the far
-   * end last */
+  // Chips[0] is the chip at DIN, next to the Arduino; a byte reaches the far
+  // end last
   std::vector<Max7219> chips;
 
   void Reset(uint8_t number_of_chips);
@@ -76,8 +76,8 @@ class Max7219Chain {
                                             bool upside_down = false) const;
 
  private:
-  /* two bytes per chip, shift_register_[2 * Chip] its data byte and
-   * shift_register_[2 * Chip + 1] its address byte */
+  // two bytes per chip, shift_register_[2 * Chip] its data byte and
+  // shift_register_[2 * Chip + 1] its address byte
   std::vector<uint8_t> shift_register_;
 };
 

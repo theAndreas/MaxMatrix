@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Bit: the bits of an unsigned integer, read and written by static functions,
- * the one place for bitwise operators (coding-style.md H-9). */
+// Bit: the bits of an unsigned integer, read and written by static functions,
+// the one place for bitwise operators (coding-style.md H-9).
 
 #include "Utility/Bit.h"
 
@@ -76,7 +76,7 @@ TEST(BitTest, TogglesTheBitsOfAMask) {
   EXPECT_EQ(Bits::ToggleBits(0xA5u, 0xA5u), 0x00u);
 }
 
-/* ~ of a uint8_t is a negative int; the result is cut back to the byte */
+// ~ of a uint8_t is a negative int; the result is cut back to the byte
 TEST(BitTest, InvertsEveryBit) {
   static_assert(Bits::Invert(0x0Fu) == 0xF0u, "made when compiling");
 
@@ -84,8 +84,8 @@ TEST(BitTest, InvertsEveryBit) {
   EXPECT_EQ(WordBits::Invert(0u), 0xFFFFFFFFu);
 }
 
-/* a uint8_t shifted as an int would have a sign; the bits beyond the byte fall
- * out */
+// a uint8_t shifted as an int would have a sign; the bits beyond the byte fall
+// out
 TEST(BitTest, ShiftsUp) {
   static_assert(Bits::ShiftUp(0x81u, 1) == 0x02u, "made when compiling");
 
@@ -110,8 +110,8 @@ TEST(BitTest, RotatesLeft) {
   EXPECT_EQ(Bits::RotateLeft(0x81u, 4), 0x18u);
 }
 
-/* A register is volatile, a variable is not: both take the same functions, and
- * the bits outside the mask stay as they were. */
+// A register is volatile, a variable is not: both take the same functions, and
+// the bits outside the mask stay as they were.
 TEST(BitTest, SetsTheBitsOfAVolatileTarget) {
   uint8_t volatile port{0x81u};
 

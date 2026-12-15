@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Waiting for what arrives at a port, for the tests of both ports. */
+// Waiting for what arrives at a port, for the tests of both ports.
 #ifndef MAXMATRIX_CONTROL_TEST_SUPPORT_READUNTILRECEIVED_H_
 #define MAXMATRIX_CONTROL_TEST_SUPPORT_READUNTILRECEIVED_H_
 

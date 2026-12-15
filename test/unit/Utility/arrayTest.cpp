@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* array: a C array that knows its size, and make_array(), which takes the size
- * from the values. */
+// array: a C array that knows its size, and make_array(), which takes the size
+// from the values.
 
 #include "Utility/array.h"
 
@@ -33,7 +33,7 @@ TEST(ArrayTest, WritesAnElementByIndex) {
   EXPECT_EQ(rows[1], 0x42);
 }
 
-/* the address of the elements, for a function that takes a C string */
+// the address of the elements, for a function that takes a C string
 TEST(ArrayTest, GivesTheAddressOfItsElements) {
   array<char, 3> text{{'H', 'i', '\0'}};
   array<char, 3> const& readable{text};
@@ -42,7 +42,7 @@ TEST(ArrayTest, GivesTheAddressOfItsElements) {
   EXPECT_EQ(readable.data(), text.data());
 }
 
-/* the size of a font, which a sketch would otherwise have to count */
+// the size of a font, which a sketch would otherwise have to count
 TEST(ArrayTest, MakeArrayTakesTheSizeFromTheValues) {
   constexpr auto kFont{make_array<uint8_t>('F', 1, 32, 255)};
 
@@ -52,7 +52,7 @@ TEST(ArrayTest, MakeArrayTakesTheSizeFromTheValues) {
   EXPECT_EQ(kFont[2], 32);
 }
 
-/* a table of texts, whose elements are of the type already */
+// a table of texts, whose elements are of the type already
 TEST(ArrayTest, MakeArrayTakesElementsOfTheTypeAsTheyAre) {
   static char const kFirst[] = "first";
   static char const kSecond[] = "second";
@@ -72,8 +72,8 @@ TEST(ArrayTest, MakeArrayTakesNegativeValuesThatFit) {
   EXPECT_EQ(kOffsets[2], 127);
 }
 
-/* texts that may be written, into an array that only reads them: the range
- * check cast each pointer back to char*, which did not compile */
+// texts that may be written, into an array that only reads them: the range
+// check cast each pointer back to char*, which did not compile
 TEST(ArrayTest, MakeArrayTakesWhatConvertsWithoutNarrowing) {
   char first[] = "first";
   char second[] = "second";
@@ -84,7 +84,7 @@ TEST(ArrayTest, MakeArrayTakesWhatConvertsWithoutNarrowing) {
   EXPECT_EQ(texts[1], second);
 }
 
-/* an aggregate of the type, which the range check cannot compare */
+// an aggregate of the type, which the range check cannot compare
 TEST(ArrayTest, MakeArrayTakesAnAggregateOfTheType) {
   struct Point {
     int8_t x;
