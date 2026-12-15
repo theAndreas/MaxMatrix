@@ -22,7 +22,8 @@
 
 #include "MaxMatrixAttributes.h"
 
-/* SimulatorAvr Parameter */
+// SimulatorAvr Parameter
+
 // M-4: defined once, as its address is taken. T-20: a text, which the check
 // takes as one only where it is defined with its quotes.
 // NOLINTNEXTLINE(modernize-avoid-c-arrays)

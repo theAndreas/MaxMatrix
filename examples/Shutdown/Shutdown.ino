@@ -43,7 +43,7 @@ void loop() {
   matrix.SetShutdown(true);
   delay(1000);  // every LED off
 
-  /* drawing goes on while the LEDs are off; it shows when they come on again */
+  // drawing goes on while the LEDs are off; it shows when they come on again
   matrix.Clear();
   matrix.SetText("Zz");
   delay(1000);  // still off

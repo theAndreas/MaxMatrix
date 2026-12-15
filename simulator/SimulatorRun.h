@@ -16,14 +16,14 @@
 #include "SimulatorOptions.h"
 #include "SimulatorPanel.h"
 
-/* the pins every example puts the chain on, and the chain it has,
- * max_matrix::MatrixOf<4> */
+// the pins every example puts the chain on, and the chain it has,
+// max_matrix::MatrixOf<4>
 constexpr uint8_t kSimulatorRunDataInPin{11u};
 constexpr uint8_t kSimulatorRunChipSelectPin{10u};
 constexpr uint8_t kSimulatorRunClockPin{13u};
 constexpr uint8_t kSimulatorRunNumberOfModules{4u};
 
-/* exit codes */
+// exit codes
 constexpr int kSimulatorRunExitOk{0};
 constexpr int kSimulatorRunExitFailed{1};
 constexpr int kSimulatorRunExitUsage{2};

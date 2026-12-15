@@ -20,9 +20,10 @@
 #include "MaxMatrixAttributes.h"
 #include "SimulatorPanel.h"
 
-/* SimulatorWeb Parameter */
-/* the most frames the page is sent at once; more would scroll past before
- * anyone read them */
+// SimulatorWeb Parameter
+
+// the most frames the page is sent at once; more would scroll past before
+// anyone read them
 constexpr size_t kSimulatorWebFrameLogLength{16u};
 
 /*!
@@ -83,16 +84,16 @@ class SimulatorWeb {
   MAXMATRIX_NODISCARD static std::string GetIntensities(
       SimulatorPanel const& panel);
 
-  // Every function that needs the panel is handed it, as
-  // max_matrix::internal::Text is, rather than the class keeping a reference:
-  // the panel belongs to the simulator, and the terminal is handed it too.
+  /* Every function that needs the panel is handed it, as
+   * max_matrix::internal::Text is, rather than the class keeping a reference:
+   * the panel belongs to the simulator, and the terminal is handed it too. */
 
   SimulatorWebHost host_;
-  /* the frames since the page was last sent the panel, as hex pairs, one string
-   * per frame */
+  // the frames since the page was last sent the panel, as hex pairs, one string
+  // per frame
   std::vector<std::string> frame_log_;
   int32_t logged_frames_{0};
-  /* what the sketch printed since the page was last sent the panel */
+  // what the sketch printed since the page was last sent the panel
   std::string serial_output_;
 };
 

@@ -27,12 +27,12 @@ using WordBits = max_matrix::Bit<uint32_t>;
 using SizeBits = max_matrix::Bit<size_t>;
 using LongBits = max_matrix::Bit<uint64_t>;
 
-/* handshake, RFC 6455 section 1.3: the server hashes the client's key with this
- * fixed string */
+// handshake, RFC 6455 section 1.3: the server hashes the client's key with this
+// fixed string
 constexpr char kGuid[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 constexpr char kKeyHeader[] = "sec-websocket-key:";
 
-/* frame, RFC 6455 section 5.2 */
+// frame, RFC 6455 section 5.2
 constexpr uint8_t kFinalTextFrame{0x81u};
 constexpr uint8_t kOpcodeMask{0x0Fu};
 constexpr uint8_t kMaskFlag{0x80u};
@@ -43,20 +43,20 @@ constexpr uint8_t kLength64Bit{127u};
 constexpr size_t kHeaderLength{2u};
 constexpr size_t kHeaderLength16Bit{4u};
 
-/* a byte of a wider number, as a frame and a hash write them */
+// a byte of a wider number, as a frame and a hash write them
 constexpr uint8_t kBitsPerByte{8u};
 constexpr uint32_t kByteMask{0xFFu};
 
-/* SHA-1, FIPS 180-4: blocks of 64 bytes, of 16 words; the 1 bit padding
- * starts with, and the length of the message in 8 bytes at the end */
+// SHA-1, FIPS 180-4: blocks of 64 bytes, of 16 words; the 1 bit padding
+// starts with, and the length of the message in 8 bytes at the end
 constexpr size_t kSha1BlockLength{64u};
 constexpr size_t kSha1LengthPosition{56u};
 constexpr uint8_t kSha1WordsPerBlock{16u};
 constexpr uint8_t kSha1BytesPerWord{4u};
 constexpr uint8_t kSha1PadBit{0x80u};
 constexpr uint8_t kSha1LengthBytes{8u};
-/* 80 rounds in four stages of 20; the message schedule takes the words 3, 8,
- * 14 and 16 back; a round turns its words by 5 and 30 bits */
+// 80 rounds in four stages of 20; the message schedule takes the words 3, 8,
+// 14 and 16 back; a round turns its words by 5 and 30 bits
 constexpr uint8_t kSha1Rounds{80u};
 constexpr uint8_t kSha1RoundsPerStage{20u};
 constexpr uint8_t kSha1TapB{8u};
@@ -64,7 +64,7 @@ constexpr uint8_t kSha1TapC{14u};
 constexpr uint8_t kSha1TurnA{5u};
 constexpr uint8_t kSha1TurnB{30u};
 
-/* base64, RFC 4648: a char of six bits, four chars for three bytes */
+// base64, RFC 4648: a char of six bits, four chars for three bytes
 constexpr uint8_t kBase64Bits{6u};
 constexpr uint32_t kBase64Mask{0x3Fu};
 
@@ -103,9 +103,9 @@ uint32_t GetByte(std::string const& bytes, size_t index) {
   return static_cast<uint8_t>(bytes[index]);
 }
 
-// The char in lower case where it is a capital of ASCII, else as it is:
-// compared rather than asked of tolower(), which depends on the locale
-// (MISRA 24.5.1). A header's name is ASCII.
+/* The char in lower case where it is a capital of ASCII, else as it is:
+ * compared rather than asked of tolower(), which depends on the locale
+ * (MISRA 24.5.1). A header's name is ASCII. */
 char ToLower(char c) {
   bool const capital{(c >= 'A') && (c <= 'Z')};
   return capital ? static_cast<char>((c - 'A') + 'a') : c;
@@ -157,12 +157,12 @@ SimulatorWebSocketFrame SimulatorWebSocket::DecodeFrame(std::string& buffer) {
   size_t const length_field{ByteBits::ReadBitGroup(second_byte, kLengthMask)};
 
   if (length_field == kLength64Bit) {
-    /* no command is this long; dropping what arrived is better than trying to
-     * read it */
+    // no command is this long; dropping what arrived is better than trying to
+    // read it
     buffer.clear();
     return NoFrame();
   }
-  /* a length of 126 says that the length follows in two bytes */
+  // a length of 126 says that the length follows in two bytes
   bool const length_follows{length_field == kLength16Bit};
   if (length_follows && (frame.size() < kHeaderLength16Bit)) {
     return NoFrame();
@@ -360,16 +360,16 @@ uint32_t SimulatorWebSocket::MixSha1(uint8_t round, uint32_t b, uint32_t c,
   uint32_t mixed{WordBits::ToggleBits(WordBits::ToggleBits(b, c), d)};
 
   if (stage == 0) {
-    /* Choose: c where b is set, d where it is not */
+    // Choose: c where b is set, d where it is not
     mixed = WordBits::Combine(WordBits::ReadBitGroup(c, b),
                               WordBits::ReadBitGroup(d, WordBits::Invert(b)));
   } else if (stage == 2) {
-    /* Majority: what at least two of b, c and d have set */
+    // Majority: what at least two of b, c and d have set
     uint32_t const b_and_c{WordBits::ReadBitGroup(b, c)};
     uint32_t const either{WordBits::ReadBitGroup(d, WordBits::Combine(b, c))};
     mixed = WordBits::Combine(b_and_c, either);
   } else {
-    /* Parity, stages 1 and 3: b, c and d toggled together, as mixed is */
+    // Parity, stages 1 and 3: b, c and d toggled together, as mixed is
   }
   return mixed + kRoundConstants[stage];
 }

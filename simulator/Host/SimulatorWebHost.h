@@ -22,7 +22,7 @@
 #include "MaxMatrixAttributes.h"
 #include "SimulatorWebSocket.h"
 
-/* SimulatorWebHost Parameter */
+// SimulatorWebHost Parameter
 constexpr uint8_t kSimulatorWebHostMaxClients{4u};
 
 /*!

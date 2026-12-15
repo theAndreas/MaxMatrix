@@ -22,8 +22,8 @@
 
 namespace {
 
-/* ANSI escape sequences; the escape char ends its literal, as a hex escape
- * would take a hex digit after it (MISRA 5.13.2) */
+// ANSI escape sequences; the escape char ends its literal, as a hex escape
+// would take a hex digit after it (MISRA 5.13.2)
 constexpr char kClearScreen[] =
     "\x1b"
     "[2J";
@@ -34,12 +34,12 @@ constexpr char kClearLineEnd[] =
     "\x1b"
     "[K";
 
-/* a dot is two chars wide while it is drawn, so that the panel is about as wide
- * as it is high */
+// a dot is two chars wide while it is drawn, so that the panel is about as wide
+// as it is high
 constexpr char kLit[] = "\u2588\u2588";
 constexpr char kDark[] = "\u00b7 ";
 
-/* a dot is one ASCII char in the result, which a test compares with a file */
+// a dot is one ASCII char in the result, which a test compares with a file
 constexpr char kResultLit[] = "#";
 constexpr char kResultDark[] = ".";
 

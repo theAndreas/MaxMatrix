@@ -44,23 +44,24 @@
 
 namespace {
 
-/* ControlWindow Parameter */
-/* what SerialControl opens its Serial with */
+// ControlWindow Parameter
+
+// what SerialControl opens its Serial with
 constexpr uint32_t kBaudRate{115200u};
-/* the port the README starts the simulator with, beside the page's 8080 */
+// the port the README starts the simulator with, beside the page's 8080
 constexpr int kTcpPort{8081};
 constexpr int kPollMs{20};
 constexpr int kMaxIntensity{15};
 constexpr int kMinSpeed{10};
-/* what SerialControl's interval starts at */
+// what SerialControl's interval starts at
 constexpr int kStartSpeed{50};
 constexpr int kMaxSpeed{500};
 constexpr int kMaxSpace{255};
 constexpr int kConnectionsWidth{220};
-/* a dozen lines of the log, which makes the window as tall as the old tool's */
+// a dozen lines of the log, which makes the window as tall as the old tool's
 constexpr int kLogHeight{200};
 constexpr int kBorder{8};
-/* the height of the sliders of intensity and speed */
+// the height of the sliders of intensity and speed
 constexpr int kSliderHeight{140};
 
 /* What a sizer does with an item and a control looks like, each combination of
@@ -91,9 +92,9 @@ constexpr int32_t kLevelSlider{static_cast<int32_t>(
 constexpr int32_t kLogText{static_cast<int32_t>(
     static_cast<uint32_t>(wxTE_MULTILINE) | wxTE_READONLY)};
 
-// The time in milliseconds of a clock that does not jump, as
-// ControlLink::AskForPicture() takes it; it wraps after 49 days, which the link
-// takes in its stride, as it only subtracts.
+/* The time in milliseconds of a clock that does not jump, as
+ * ControlLink::AskForPicture() takes it; it wraps after 49 days, which the link
+ * takes in its stride, as it only subtracts. */
 uint32_t GetMilliseconds() {
   auto const since_start{std::chrono::duration_cast<std::chrono::milliseconds>(
       std::chrono::steady_clock::now().time_since_epoch())};
@@ -102,7 +103,7 @@ uint32_t GetMilliseconds() {
 
 }  // namespace
 
-/* ControlWindow colours of a connection's state */
+// ControlWindow colours of a connection's state
 #define CONTROL_WINDOW_READY wxColour(0x00, 0x80, 0x00)
 #define CONTROL_WINDOW_WAITING wxColour(0xC0, 0x60, 0x00)
 #define CONTROL_WINDOW_TOO_LONG wxColour(0xC0, 0x00, 0x00)
@@ -248,12 +249,10 @@ wxWindow* ControlWindow::MakeText(wxWindow* parent) {
   return page;
 }
 
-/*
- * The column on the right: the board's serial port, the simulator's TCP port,
+/* The column on the right: the board's serial port, the simulator's TCP port,
  * each with a button and its state, and the log below them.
- */
-// The controls are made in the order wxWidgets tabs through them; split in
-// parts, they would come in another, which only a look at the window shows.
+ * The controls are made in the order wxWidgets tabs through them; split in
+ * parts, they would come in another, which only a look at the window shows. */
 // NOLINTNEXTLINE(readability-function-size)
 wxWindow* ControlWindow::MakeConnections(wxWindow* parent) {
   auto* const column{new wxPanel(parent)};
@@ -412,10 +411,8 @@ void ControlWindow::OnListPorts(wxCommandEvent& /* event */) {
   }
 }
 
-/*
- * Reads what the board and the simulator have said, and asks the one the window
- * shows for its picture; only that one, as the other would answer for nothing.
- */
+// Reads what the board and the simulator have said, and asks the one the window
+// shows for its picture; only that one, as the other would answer for nothing.
 void ControlWindow::OnTimer(wxTimerEvent& /* event */) {
   Follow(board_link_, "board");
   Follow(simulator_link_, "simulator");

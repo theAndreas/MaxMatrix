@@ -28,7 +28,7 @@ namespace internal {
 
 namespace {
 
-/* a bit for each column of a module, all set */
+// a bit for each column of a module, all set
 constexpr Byte kAllColumnsChanged{0xFF};
 
 // The digit register that drives a column of every module: the MAX7219 numbers

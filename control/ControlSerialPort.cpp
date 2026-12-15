@@ -37,11 +37,11 @@
 
 namespace {
 
-/* ControlSerialPort Parameter */
+// ControlSerialPort Parameter
 constexpr int kWriteTimeoutMs{1000};
 
-/* the rates of the Arduino IDE's serial monitor that termios names on every
- * system, up to the 115200 of SerialControl */
+// the rates of the Arduino IDE's serial monitor that termios names on every
+// system, up to the 115200 of SerialControl
 constexpr std::array<uint32_t, 5> kBaudRates{
     {9600, 19200, 38400, 57600, 115200}};
 
@@ -185,8 +185,8 @@ bool ControlSerialPort::Open(std::string const& name, uint32_t baud_rate) {
   if (!IsBaudRate(baud_rate)) {
     return false;
   }
-  /* read and write, not as the terminal that controls this process, and
-   * without waiting for the modem lines */
+  // read and write, not as the terminal that controls this process, and
+  // without waiting for the modem lines
   constexpr int kOpenFlags{O_RDWR | O_NOCTTY | O_NONBLOCK};
 
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): POSIX's open()
@@ -196,9 +196,9 @@ bool ControlSerialPort::Open(std::string const& name, uint32_t baud_rate) {
   }
   bool const opened{Configure(baud_rate)};
   if (opened) {
-    // What lay in the buffers from before goes, if it can; left there, it
-    // starts the first line read, which the link passes on as a line of its
-    // own.
+    /* What lay in the buffers from before goes, if it can; left there, it
+     * starts the first line read, which the link passes on as a line of its
+     * own. */
     max_matrix::Discard(tcflush(descriptor_, TCIOFLUSH));
   } else {
     Close();
@@ -227,9 +227,9 @@ std::vector<std::string> ControlSerialPort::List() {
 
 bool ControlSerialPort::IsOpen() const { return descriptor_ >= 0; }
 
-// A full output buffer is waited for, up to
-// kWriteTimeoutMs: a line is a few bytes, and a port that
-// takes none for that long has no board behind it.
+/* A full output buffer is waited for, up to
+ * kWriteTimeoutMs: a line is a few bytes, and a port that
+ * takes none for that long has no board behind it. */
 bool ControlSerialPort::Write(std::string const& data) {
   if (!IsOpen()) {
     return false;
@@ -277,14 +277,14 @@ void ControlSerialPort::Close() {
   descriptor_ = -1;
 }
 
-// Takes the open port for itself and sets it up as Open() says. Returns false
-// if it is taken or does not take the baud rate. FN-11: not const, as it
-// changes the port this object stands for, through its descriptor.
+/* Takes the open port for itself and sets it up as Open() says. Returns false
+ * if it is taken or does not take the baud rate. FN-11: not const, as it
+ * changes the port this object stands for, through its descriptor. */
 // NOLINTNEXTLINE(readability-make-member-function-const)
 bool ControlSerialPort::Configure(uint32_t baud_rate) {
-  /* the modem lines ignored, and receiving on */
+  // the modem lines ignored, and receiving on
   constexpr tcflag_t kLocalReceive{CLOCAL | CREAD};
-  /* two stop bits and the hardware handshake, both off for SerialControl */
+  // two stop bits and the hardware handshake, both off for SerialControl
   constexpr tcflag_t kTwoStopsHandshake{CSTOPB | CRTSCTS};
   termios settings{};
 

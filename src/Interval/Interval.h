@@ -68,9 +68,8 @@ class Interval {
   void SetMs(uint32_t ms) { ms_ = ms; }
 
  private:
-  /* 32 bits, as the clock: a sketch's interval beyond 16 bits was cut short
-   * with no more than a warning, as Arduino compiles with -Wno-error=narrowing
-   */
+  // 32 bits, as the clock: a sketch's interval beyond 16 bits was cut short
+  // with no more than a warning, as Arduino compiles with -Wno-error=narrowing
   uint32_t ms_;
   uint32_t last_step_{0};
 };

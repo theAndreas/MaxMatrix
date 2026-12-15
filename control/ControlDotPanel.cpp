@@ -31,21 +31,21 @@
 
 namespace {
 
-/* ControlDotPanel Parameter, in pixels at 96 dpi */
+// ControlDotPanel Parameter, in pixels at 96 dpi
 constexpr int kCell{18};
 constexpr int kLed{14};
 constexpr int kModuleGap{8};
 constexpr int kMargin{6};
 
-/* where a stroke is between two LEDs: `step` of `steps` */
+// where a stroke is between two LEDs: `step` of `steps`
 struct StrokeStep {
   int16_t step;
   int16_t steps;
 };
 
-// Returns how far a stroke has come by `at` on its way by `delta`, in LEDs,
-// rounded to the nearest, a half away from its start, as lround() rounded it
-// before the double went (H-7).
+/* Returns how far a stroke has come by `at` on its way by `delta`, in LEDs,
+ * rounded to the nearest, a half away from its start, as lround() rounded it
+ * before the double went (H-7). */
 int16_t GetStrokeOffset(int16_t delta, StrokeStep at) {
   int32_t const travelled{static_cast<int32_t>(delta) * at.step};
   int32_t const half{at.steps / 2};
@@ -56,8 +56,8 @@ int16_t GetStrokeOffset(int16_t delta, StrokeStep at) {
 
 }  // namespace
 
-/* ControlDotPanel colours: the red of the common modules, and the board behind
- * them */
+// ControlDotPanel colours: the red of the common modules, and the board behind
+// them
 #define CONTROL_DOT_PANEL_BOARD wxColour(0x20, 0x20, 0x20)
 #define CONTROL_DOT_PANEL_LIT wxColour(0xFF, 0x30, 0x30)
 #define CONTROL_DOT_PANEL_DARK wxColour(0x50, 0x14, 0x14)
@@ -217,10 +217,8 @@ bool ControlDotPanel::IsLit(uint8_t column, uint8_t row) const {
   return max_matrix::Bit<uint8_t>::ReadBit(columns_[column], row);
 }
 
-/*
- * Finds the LED at `point`, in pixels of the panel; none for a point in the
- * margin or in the gap between two modules, which belongs to no LED.
- */
+// Finds the LED at `point`, in pixels of the panel; none for a point in the
+// margin or in the gap between two modules, which belongs to no LED.
 ControlDotPanel::Dot ControlDotPanel::GetDotAt(wxPoint point) const {
   Dot const none{false, 0, 0};
   wxCoord const cell{FromDIP(kCell)};

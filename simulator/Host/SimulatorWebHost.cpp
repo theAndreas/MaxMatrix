@@ -30,7 +30,7 @@
 
 namespace {
 
-/* SimulatorWebHost Parameter */
+// SimulatorWebHost Parameter
 constexpr size_t kRequestChunkLength{4096u};
 constexpr size_t kFrameChunkLength{2048u};
 constexpr std::chrono::milliseconds kRequestTimeout{100};

@@ -19,10 +19,10 @@
 #include "MaxMatrixAttributes.h"
 #include "SimulatorPanel.h"
 
-/* SimulatorOptions Parameter */
+// SimulatorOptions Parameter
 constexpr uint16_t kSimulatorOptionsDefaultPort{8080u};
 constexpr uint16_t kSimulatorOptionsMaxPort{65535u};
-constexpr uint32_t kSimulatorOptionsMaxRunFor{UINT32_MAX}; /* milliseconds */
+constexpr uint32_t kSimulatorOptionsMaxRunFor{UINT32_MAX};  // milliseconds
 
 /*!
  * \brief The command line of the simulator.
@@ -108,8 +108,8 @@ class SimulatorOptions {
   static void PrintUsage(char const* program);
 
  private:
-  /* a number read from the command line, and whether it is one the option
-   * takes */
+  // a number read from the command line, and whether it is one the option
+  // takes
   template <typename Number>
   struct Converted {
     bool valid;

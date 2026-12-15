@@ -28,9 +28,9 @@ __attribute__((weak)) void ReportError(__FlashStringHelper const* api,
   PrintError(api, error);
 }
 
-// Apart from the default report, so that a sketch with a report of its own can
-// still print, and so that the tests, which replace the report, can test the
-// printing.
+/* Apart from the default report, so that a sketch with a report of its own can
+ * still print, and so that the tests, which replace the report, can test the
+ * printing. */
 void PrintError(__FlashStringHelper const* api, Error error) {
   Serial.print(F("MaxMatrix "));
   Serial.print(api);

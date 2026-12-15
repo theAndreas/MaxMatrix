@@ -33,13 +33,13 @@ namespace internal {
 
 namespace {
 
-// The core looks a pin up in tables of NUM_DIGITAL_PINS entries without a
-// check: a pin beyond them takes the bytes that follow for its port, and a
-// write goes to whatever address they make.
+/* The core looks a pin up in tables of NUM_DIGITAL_PINS entries without a
+ * check: a pin beyond them takes the bytes that follow for its port, and a
+ * write goes to whatever address they make. */
 constexpr bool IsBoardPin(uint8_t pin) { return pin < NUM_DIGITAL_PINS; }
 
 #if !MAXMATRIX_USE_SPI
-/* the MAX7219 takes a byte most significant bit first */
+// the MAX7219 takes a byte most significant bit first
 constexpr uint8_t kFirstBit{0x80};
 #endif
 
@@ -82,7 +82,7 @@ Status Chain::Init(uint_fast8_t number_of_modules) {
   pinMode(clock_pin_, OUTPUT);
   data_in_ = LookUpOutputPin(data_in_pin_);
   clock_ = LookUpOutputPin(clock_pin_);
-  /* clock idles low, MAX7219 samples data on the rising edge */
+  // clock idles low, MAX7219 samples data on the rising edge
   WritePin(clock_, false);
 #endif
 
@@ -121,11 +121,11 @@ void Chain::WriteRegisterEach(max7219::Register address,
   if (!IsSetUp()) {
     return;
   }
-  // A byte on the Uno, as the buffer of at most kMaxNumberOfModules modules
-  // is: the index then steps on in 8 bits, where it would compute a size_t in
-  // 16. A while, as its step is cast back (T-2, T-26): avr-gcc takes a += of a
-  // byte for an int. Counted by the module and worked out instead, the index
-  // cost every example 22 bytes of flash on the Uno.
+  /* A byte on the Uno, as the buffer of at most kMaxNumberOfModules modules
+   * is: the index then steps on in 8 bits, where it would compute a size_t in
+   * 16. A while, as its step is cast back (T-2, T-26): avr-gcc takes a += of a
+   * byte for an int. Counted by the module and worked out instead, the index
+   * cost every example 22 bytes of flash on the Uno. */
   auto const columns{static_cast<uint_fast8_t>(buffer.size())};
   uint_fast8_t index{column};
 
@@ -137,9 +137,9 @@ void Chain::WriteRegisterEach(max7219::Register address,
   StopTransmission();
 }
 
-// Starts a frame: pulls chip select low, and in SPI mode reserves the bus.
-// StopTransmission() has to follow once the frame is transferred. Not const: it
-// changes the chain this object stands for, see Chain.h.
+/* Starts a frame: pulls chip select low, and in SPI mode reserves the bus.
+ * StopTransmission() has to follow once the frame is transferred. Not const: it
+ * changes the chain this object stands for, see Chain.h. */
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void Chain::StartTransmission() {
 #if MAXMATRIX_USE_SPI
@@ -224,9 +224,9 @@ void Chain::ShiftOut(uint8_t value) {
   }
 }
 #else
-// Bit bangs `value` as above, a pin at a time through the core, which holds
-// the interrupts off itself where its board needs it.
-// Not const: it changes the chain this object stands for, see Chain.h.
+/* Bit bangs `value` as above, a pin at a time through the core, which holds
+ * the interrupts off itself where its board needs it.
+ * Not const: it changes the chain this object stands for, see Chain.h. */
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void Chain::ShiftOut(uint8_t value) {
   uint8_t bit{kFirstBit};

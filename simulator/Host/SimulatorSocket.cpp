@@ -28,7 +28,7 @@
 
 namespace {
 
-/* SimulatorSocket Parameter */
+// SimulatorSocket Parameter
 constexpr int kBacklog{4};
 
 // Whether the call that failed only would have had to wait.
@@ -43,9 +43,9 @@ int simulator_socket::OpenListener(uint16_t port) {
     return kSimulatorSocketNone;
   }
 
-  // So that a restart does not wait out the last connection's TIME_WAIT;
-  // without it the port is taken a minute longer, which bind() below then
-  // reports.
+  /* So that a restart does not wait out the last connection's TIME_WAIT;
+   * without it the port is taken a minute longer, which bind() below then
+   * reports. */
   int const reuse{1};
   max_matrix::Discard(
       setsockopt(listening, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)));

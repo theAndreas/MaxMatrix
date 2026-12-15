@@ -19,7 +19,7 @@
 
 namespace {
 
-/* DocuSvg Parameter */
+// DocuSvg Parameter
 constexpr char kFont[] = "Helvetica, Arial, sans-serif";
 constexpr int32_t kArrowHeadLength{10};
 constexpr int32_t kArrowHeadHalfWidth{6};

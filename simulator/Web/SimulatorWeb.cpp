@@ -28,13 +28,13 @@
 
 namespace {
 
-/* commands of the page */
+// commands of the page
 constexpr char kCommandWiring[] = "wiring ";
 constexpr char kCommandUpright[] = "upside-down 0";
 constexpr char kCommandUpsideDown[] = "upside-down 1";
 constexpr char kCommandSerial[] = "serial ";
 
-/* JSON, RFC 8259: the printable ASCII range; the rest is written as \u00XX */
+// JSON, RFC 8259: the printable ASCII range; the rest is written as \u00XX
 constexpr uint8_t kJsonFirstPlain{0x20u};
 constexpr uint8_t kJsonLastPlain{0x7Eu};
 
@@ -165,9 +165,9 @@ std::string SimulatorWeb::GetMessage(SimulatorPanel const& panel) const {
   return json.str();
 }
 
-// Returns the logged frames for the message, as JSON strings separated by
-// commas. Every frame is quoted as it is: the frames hold nothing a JSON string
-// would have to escape.
+/* Returns the logged frames for the message, as JSON strings separated by
+ * commas. Every frame is quoted as it is: the frames hold nothing a JSON string
+ * would have to escape. */
 std::string SimulatorWeb::GetLog() const {
   std::string frames;
 
@@ -177,9 +177,9 @@ std::string SimulatorWeb::GetLog() const {
   return frames;
 }
 
-// Returns the brightness of every module of `panel` for the message, separated
-// by commas. The modules count as the viewer sees them, from the left, whatever
-// the mounting.
+/* Returns the brightness of every module of `panel` for the message, separated
+ * by commas. The modules count as the viewer sees them, from the left, whatever
+ * the mounting. */
 std::string SimulatorWeb::GetIntensities(SimulatorPanel const& panel) {
   std::string intensities;
 
