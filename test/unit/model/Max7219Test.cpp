@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Tests of the MAX7219 model in mock/, against the datasheet rather than
+/* Tests of the MAX7219 model in test/model/, against the datasheet rather than
  * against the library.
  *
  * The library tests take the model's word for what is lit, so a mistake here
@@ -14,38 +14,17 @@
 
 #include <algorithm>
 #include <array>
-#include <initializer_list>
-#include <utility>
 #include <vector>
 
 #include "Utility/Bit.h"
 #include "test/support/CaseName.h"
+#include "test/support/fixtures/unit/model/Max7219Fixture.h"
 
 namespace {
 
 using max_matrix::Bit;
-using Pair = std::pair<uint8_t, uint8_t>;
 
-/* one frame: every pair shifted in, address first, then the rising edge of chip
- * select */
-void SendFrame(Max7219Chain& chain, std::initializer_list<Pair> pairs) {
-  for (Pair const& pair : pairs) {
-    chain.Shift(pair.first);
-    chain.Shift(pair.second);
-  }
-  chain.Latch();
-}
-
-Max7219Chain ChainInNormalOperation(uint8_t number_of_chips) {
-  Max7219Chain chain;
-  chain.Reset(number_of_chips);
-  for (uint8_t i{0}; i < number_of_chips; i++) {
-    chain.chips[i].shutdown = 1;
-    chain.chips[i].scan_limit = 7;
-  }
-  return chain;
-}
-
+// Three chips, so that the middle one tells the order from a swap of two.
 TEST(Max7219Test, FirstPairSentEndsUpAtTheFarEnd) {
   Max7219Chain chain{ChainInNormalOperation(3)};
 
@@ -84,6 +63,7 @@ TEST(Max7219Test, FrameOneBitShortIsLatchedOneBitOff) {
   EXPECT_EQ(chain.chips[0].digit[1], 0x00);
 }
 
+// Register 00, with a value that would light a digit.
 TEST(Max7219Test, NoOpChangesNothing) {
   Max7219Chain chain{ChainInNormalOperation(2)};
   SendFrame(chain, {{0x01, 0x11}, {0x01, 0x22}});
@@ -94,6 +74,7 @@ TEST(Max7219Test, NoOpChangesNothing) {
   EXPECT_EQ(chain.chips[0].digit[0], 0x22);
 }
 
+// The datasheet leaves the upper four bits open; F1 is digit 0 as 01 is.
 TEST(Max7219Test, OnlyTheLowNibbleOfTheAddressCounts) {
   Max7219Chain chain{ChainInNormalOperation(1)};
 
@@ -102,6 +83,7 @@ TEST(Max7219Test, OnlyTheLowNibbleOfTheAddressCounts) {
   EXPECT_EQ(chain.chips[0].digit[0], 0x5A);
 }
 
+// A chain reset and sent nothing, as before Init() of the library.
 TEST(Max7219Test, PowerUpIsShutDownWithOneDigitAndMinimumIntensity) {
   Max7219Chain chain;
 
@@ -115,6 +97,7 @@ TEST(Max7219Test, PowerUpIsShutDownWithOneDigitAndMinimumIntensity) {
   EXPECT_EQ(chip.display_test, 0);
 }
 
+// The digit is taken, but the chip is still shut down.
 TEST(Max7219Test, DigitAfterPowerUpIsDark) {
   Max7219Chain chain;
   chain.Reset(1);
@@ -124,6 +107,7 @@ TEST(Max7219Test, DigitAfterPowerUpIsDark) {
   EXPECT_EQ(chain.chips[0].Segments(0), 0x00);
 }
 
+// Register 0C with 0; the digit was shown before.
 TEST(Max7219Test, ShutdownBlanksTheDigits) {
   Max7219Chain chain{ChainInNormalOperation(1)};
   SendFrame(chain, {{0x01, 0x81}});
@@ -133,6 +117,7 @@ TEST(Max7219Test, ShutdownBlanksTheDigits) {
   EXPECT_EQ(chain.chips[0].Segments(0), 0x00);
 }
 
+// The digit is not sent again after the shutdown.
 TEST(Max7219Test, NormalOperationShowsTheDigitsKeptInShutdown) {
   Max7219Chain chain{ChainInNormalOperation(1)};
   SendFrame(chain, {{0x01, 0x81}});
@@ -153,6 +138,7 @@ TEST(Max7219Test, DigitAtTheScanLimitIsShown) {
   EXPECT_EQ(chain.chips[0].Segments(2), 0xFF);
 }
 
+// The same limit, with digit 3, register 04.
 TEST(Max7219Test, DigitBeyondTheScanLimitIsDark) {
   Max7219Chain chain{ChainInNormalOperation(1)};
   SendFrame(chain, {{0x04, 0xFF}});
@@ -164,7 +150,7 @@ TEST(Max7219Test, DigitBeyondTheScanLimitIsDark) {
 
 /* the display test lights every LED, even in shutdown after power-up: the
  * first and the last digit */
-TEST(Max7219Test, DisplayTestLightsEverythingEvenInShutdown) {
+TEST(Max7219Test, EveryLedLightsEvenInShutdown) {
   Max7219Chain chain;
   chain.Reset(1);
 
@@ -174,7 +160,8 @@ TEST(Max7219Test, DisplayTestLightsEverythingEvenInShutdown) {
   EXPECT_EQ(chain.chips[0].Segments(7), 0xFF);
 }
 
-TEST(Max7219Test, DisplayTestEndedShowsTheDigitsAgain) {
+// The digit is empty, and the chip still shut down.
+TEST(Max7219Test, DigitIsDarkAgainAfterEveryLedWasLit) {
   Max7219Chain chain;
   chain.Reset(1);
   SendFrame(chain, {{0x0F, 0x01}});
@@ -194,6 +181,7 @@ TEST(Max7219Test, CodeBDecodesASelectedDigit) {
   EXPECT_EQ(chain.chips[0].Segments(0), 0xDBu);
 }
 
+// The same decode mode, with digit 1, which shows its bits as they are.
 TEST(Max7219Test, CodeBLeavesADigitNotSelected) {
   Max7219Chain chain{ChainInNormalOperation(1)};
   SendFrame(chain, {{0x09, 0x01}});
@@ -203,6 +191,7 @@ TEST(Max7219Test, CodeBLeavesADigitNotSelected) {
   EXPECT_EQ(chain.chips[0].Segments(1), 0x85);
 }
 
+// F7 is the intensity 7, as the register has four bits.
 TEST(Max7219Test, IntensityKeepsFourBits) {
   Max7219Chain chain{ChainInNormalOperation(1)};
 
@@ -211,74 +200,18 @@ TEST(Max7219Test, IntensityKeepsFourBits) {
   EXPECT_EQ(chain.chips[0].intensity, 0x07);
 }
 
-// FN-16: a test's helper; a swap lights another LED, which the test it
-// serves reports
-// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
-Max7219Chain ChainWithOneSegment(uint8_t number_of_chips, uint8_t chip,
-                                 uint8_t digit, uint8_t segment) {
-  Max7219Chain chain{ChainInNormalOperation(number_of_chips)};
-  chain.chips[chip].digit[digit] = Bit<uint8_t>::ToMask(segment);
-  return chain;
-}
-
-/* an LED as the viewer sees it, column X and row Y */
-using Led = std::pair<uint16_t, uint16_t>;
-
-std::vector<Led> LitLeds(Max7219Chain const& chain, Max7219Wiring const& wiring,
-                         bool upside_down = false) {
-  std::vector<Led> leds;
-  uint16_t const width{
-      static_cast<uint16_t>(chain.chips.size() * Max7219::kNumberOfDigits)};
-  for (uint16_t x{0}; x < width; x++) {
-    for (uint8_t y{0}; y < Max7219::kNumberOfDigits; y++) {
-      if (chain.IsLit(wiring, x, y, upside_down)) {
-        leds.emplace_back(x, y);
-      }
-    }
-  }
-  return leds;
-}
-
-/* how many LEDs each of the 64 segments of a chip lights, one after another, in
- * `wiring` */
-std::vector<size_t> LedsPerSegment(Max7219Wiring const& wiring) {
-  std::vector<size_t> counts;
-  for (uint8_t digit{0}; digit < Max7219::kNumberOfDigits; digit++) {
-    for (uint8_t segment{0}; segment < 8; segment++) {
-      counts.push_back(
-          LitLeds(ChainWithOneSegment(1, 0, digit, segment), wiring).size());
-    }
-  }
-  return counts;
-}
-
-/* the LEDs the 64 segments of a chip light, one after another, in `wiring`,
- * each that lights exactly one */
-std::vector<Led> LedOfEverySegment(Max7219Wiring const& wiring) {
-  std::vector<Led> seen;
-  for (uint8_t digit{0}; digit < Max7219::kNumberOfDigits; digit++) {
-    for (uint8_t segment{0}; segment < 8; segment++) {
-      std::vector<Led> const leds{
-          LitLeds(ChainWithOneSegment(1, 0, digit, segment), wiring)};
-      seen.insert(seen.end(), leds.begin(), leds.end());
-    }
-  }
-  return seen;
-}
-
-/* every digit and segment drives one LED of its own, in every wiring */
-class WiringTest : public ::testing::TestWithParam<Max7219Wiring> {};
-
 INSTANTIATE_TEST_SUITE_P(Wirings, WiringTest,
                          ::testing::ValuesIn(kMax7219Wirings),
                          CaseName<Max7219Wiring>);
 
+// A segment that lit none or two would be a wiring no module has.
 TEST_P(WiringTest, EverySegmentLightsOneLed) {
   std::vector<size_t> const counts{LedsPerSegment(GetParam())};
 
   EXPECT_EQ(counts, std::vector<size_t>(64, 1));
 }
 
+// With the test above, the 64 segments are the 64 LEDs.
 TEST_P(WiringTest, NoTwoSegmentsLightTheSameLed) {
   std::vector<Led> leds{LedOfEverySegment(GetParam())};
 
@@ -309,6 +242,7 @@ INSTANTIATE_TEST_SUITE_P(MdMax72xx, NamedWiringTest,
                          ::testing::ValuesIn(kNamedWirings),
                          CaseName<NamedWiring>);
 
+// One LED in a corner tells the four wirings apart.
 TEST_P(NamedWiringTest, LightsTheLedOfMdMax72xx) {
   std::vector<Led> const leds{
       LitLeds(ChainWithOneSegment(1, 0, 0, 0), *GetParam().wiring)};
@@ -335,6 +269,7 @@ TEST(Max7219Test, ChainUpsideDownRunsFromLeftToRight) {
   EXPECT_EQ(leds, (std::vector<Led>{Led(0, 7)}));
 }
 
+// The library sends the pair of module 0, the leftmost, first.
 TEST(Max7219Test, ChipAtTheLeftColumnIsTheLastOfTheChain) {
   Max7219Chain const chain{ChainInNormalOperation(2)};
 
@@ -343,6 +278,7 @@ TEST(Max7219Test, ChipAtTheLeftColumnIsTheLastOfTheChain) {
   EXPECT_EQ(&chip, &chain.chips[1]);
 }
 
+// The last column of a chain of two.
 TEST(Max7219Test, ChipAtTheRightColumnIsTheFirstOfTheChain) {
   Max7219Chain const chain{ChainInNormalOperation(2)};
 
@@ -351,6 +287,7 @@ TEST(Max7219Test, ChipAtTheRightColumnIsTheFirstOfTheChain) {
   EXPECT_EQ(&chip, chain.chips.data());
 }
 
+// Turned, the board has its first chip on the left.
 TEST(Max7219Test, ChipAtTheLeftColumnUpsideDownIsTheFirstOfTheChain) {
   Max7219Chain const chain{ChainInNormalOperation(2)};
 

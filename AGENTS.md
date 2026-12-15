@@ -227,6 +227,8 @@ it, so that the note is given its id and reason or is taken out.
   - `ControlWindow`, `ControlDotPanel` — the window and the matrix as SerialControl answers
     `picture`, to click and paint on, checked by hand;
     `.clang-tidy` there switches off the check that argues with wxWidgets' flag enums.
+  - `test/` — the control program's tests, laid out as the simulator's (`unit/ControlLinkTest.cpp`,
+    `support/`), with a `.clang-tidy` and a `CPPLINT.cfg` that say what those of `test/` say.
 - `diagram.json`, `wokwi.toml` — a Uno with four FC-16 modules for Wokwi, which runs the real
   AVR binary that `tools/wokwi.py EXAMPLE` builds; to look at, not tested in CI.
 - `docs/roadmap.md` — the roadmap: what is planned, in which order, and why. A PR that works
@@ -241,10 +243,9 @@ it, so that the note is given its id and reason or is taken out.
   (`unit/Command/CommandFixture.h`), and what every file shares, the fixtures `MaxMatrixTest`
   and `MaxMatrixMappingTest`, `Display()` and the reports, in `test/support/MaxMatrixTestSupport.h`.
   A file whose tests run in every mapping derives a suite of its own from `MaxMatrixMappingTest`.
-  The simulator's tests lie beside it, in `simulator/test/unit/`, as `add_host_tests()` of
-  `cmake/checks.cmake` takes every test below `test/` for the library's. In no level yet
-  (roadmap.md item 52) are the control program's in `test/Control/`, and the model's beside it in
-  `test/model/`.
+  The simulator's tests lie beside it, in `simulator/test/unit/`, and the control program's in
+  `control/test/unit/`, as `add_host_tests()` of `cmake/checks.cmake` takes every test below
+  `test/` for the library's; the model's are in `test/unit/model/`.
   `test/compile_warn/` holds what has to make the compiler warn, a dropped result of a getter,
   compiled under `compile_warn/` in gnu++11 and C++17 and left out by clang-tidy.
   `test/fuzz/` holds `CommandFuzz`, the fuzzer of `Command`, the one parser of what comes from
@@ -759,8 +760,9 @@ minutes where simavr's own conversion wrapped; it is built wherever simavr is, a
 
 The control program's classes without a window are tested once under the `control/` prefix:
 `ControlCommandTest` the lines, `ControlLinkTest` the waiting for `ready` and the cutting into
-lines against a port that is a string each way, and `ControlPortTest` the serial port against a
-pseudo terminal from `openpty()` and the TCP port against `SimulatorSerialHost`, on port 18086.
+lines against a port that is a string each way, and `ControlSerialPortTest` the serial port
+against a pseudo terminal from `openpty()`, and `ControlTcpPortTest` the TCP port against
+`SimulatorSerialHost`, on port 18086.
 Each test binary that opens a port holds a `RESOURCE_LOCK` of its own name, as ctest runs every
 test of it as a process of its own. The window is checked by hand: under Xvfb with
 `GDK_BACKEND=x11`, as GTK otherwise opens it on WSLg's Wayland desktop.

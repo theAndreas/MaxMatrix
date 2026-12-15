@@ -1282,8 +1282,8 @@ copyright and licence, the sources are ASCII, and no header includes itself roun
 
 As built for F-13: `test/`, of fifteen files that tested the library, the simulator, the
 control program and the model side by side, keeps the library's; the simulator's tests lay in
-`test/Simulator/`, until item 52 moved them, the control program's in `test/Control/`, and the model's test beside the
-model in `test/model/`. `control/` stays one folder of fifteen, as it holds one program.
+`test/Simulator/`, the control program's in `test/Control/`, and the model's test beside the
+model in `test/model/`, until item 52 moved them. `control/` stays one folder of fifteen, as it holds one program.
 
 As built for F-15: every example checks `Init()`, which fails on a pin the board lacks, as a
 user who copies an example may set one; it then lights the board's LED and draws nothing, at 166
@@ -1935,9 +1935,13 @@ the tests of a level are one program there.
 
 Then the simulator's, which lie beside it in `simulator/test/unit/`, as `add_host_tests()` takes
 every test below `test/` for the library's; `SimulatorTest.cpp`, which tested four headers, is a file
-per header. Open are the tests of the control program and the model, then `add_host_tests()`. It links `test/support/` into every program, the report that
-records among it, so that `MaxMatrixErrorReportTest`, which tests the library's own report, needs
-another place to be linked without it.
+per header.
+
+Then the control program's, in `control/test/unit/` for the same reason, the serial and the TCP port
+in a file each, and the model's in `test/unit/model/`, still a program of its own. Open is
+`add_host_tests()`. It links `test/support/` into every program, the report that records among it,
+so that `MaxMatrixErrorReportTest`, which tests the library's own report, needs another place to be
+linked without it.
 
 *Done when* `make unit` runs the unit tests alone, `make tidy` reports nothing of
 `house-test-file`, and `make coverage` passes on the unit tests.

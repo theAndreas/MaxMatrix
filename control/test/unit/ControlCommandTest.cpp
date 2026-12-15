@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "MaxMatrixConfig.h"
+#include "control/test/support/fixtures/unit/ControlCommandFixture.h"
 #include "test/support/CaseName.h"
 
 namespace {
@@ -48,31 +49,28 @@ INSTANTIATE_TEST_SUITE_P(SerialControl, CommandLineTest,
                          ::testing::ValuesIn(kCommandLines),
                          CaseName<CommandLine>);
 
+// The words are written down here, as Command of the library compares them.
 TEST_P(CommandLineTest, IsSpelledAsCommandReadsIt) {
   std::string const line{GetParam().make()};
 
   EXPECT_EQ(line, GetParam().line);
 }
 
-/* A line longer than the board's buffer is dropped there whole, so the program
- * does not send it; the buffer counts bytes, and an umlaut takes two of them in
- * UTF-8. */
-std::string Longest() {
-  return std::string(MAXMATRIX_COMMAND_LINE_LENGTH, 'x');
-}
-
+// The longest line the board takes.
 TEST(ControlCommandTest, FitsALineAsLongAsTheBuffer) {
   bool const fits{control_command::Fits(Longest())};
 
   EXPECT_TRUE(fits);
 }
 
+// One byte more than the longest line.
 TEST(ControlCommandTest, RefusesALineOneByteLongerThanTheBuffer) {
   bool const fits{control_command::Fits(Longest() + "x")};
 
   EXPECT_FALSE(fits);
 }
 
+// As many chars as the buffer has bytes, but one byte more.
 TEST(ControlCommandTest, CountsAnUmlautAsTwoBytes) {
   bool const fits{control_command::Fits(Longest().substr(1) + "\xC3\xA4")};
 
@@ -88,6 +86,7 @@ TEST(ControlCommandTest, RefusesANewlineInAText) {
   EXPECT_FALSE(fits);
 }
 
+// A carriage return at the end, which the board would leave out of the text.
 TEST(ControlCommandTest, RefusesACarriageReturnInAText) {
   bool const fits{
       control_command::Fits(control_command::MakeText("one\r", false))};
@@ -103,12 +102,14 @@ TEST(ControlCommandTest, BytesLeftOfAnEmptyLineAreTheBuffer) {
   EXPECT_EQ(left, MAXMATRIX_COMMAND_LINE_LENGTH);
 }
 
+// The last count at which the line is still sent.
 TEST(ControlCommandTest, BytesLeftOfAFullLineAreNone) {
   int32_t const left{control_command::GetBytesLeft(Longest())};
 
   EXPECT_EQ(left, 0);
 }
 
+// Two bytes too many, which the field shows as what has to go.
 TEST(ControlCommandTest, BytesLeftOfALineTooLongAreNegative) {
   int32_t const left{control_command::GetBytesLeft(Longest() + "xy")};
 
@@ -138,6 +139,7 @@ TEST(ControlCommandTest, DecodesThePicture) {
                             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
+// The board prints capitals; both digits of the first column are letters.
 TEST(ControlCommandTest, DecodesHexDigitsInLowerCase) {
   ControlPicture const lower_case{control_command::DecodePicture(
       "picture=ff"
@@ -181,6 +183,7 @@ INSTANTIATE_TEST_SUITE_P(Chars, NoHexDigitTest,
                          ::testing::ValuesIn(kNoHexDigits),
                          CaseName<NoHexDigit>);
 
+// The length is right, so that the digit alone is what is wrong.
 TEST_P(NoHexDigitTest, DecodesThePictureAsEmpty) {
   std::string line{
       "picture=" +
@@ -209,6 +212,7 @@ class OtherLineTest : public ::testing::TestWithParam<OtherLine> {};
 INSTANTIATE_TEST_SUITE_P(Answers, OtherLineTest,
                          ::testing::ValuesIn(kOtherLines), CaseName<OtherLine>);
 
+// The link shows such a line in the log rather than drawing it.
 TEST_P(OtherLineTest, IsNoAnswerToPicture) {
   ControlPicture const picture{control_command::DecodePicture(GetParam().line)};
 
