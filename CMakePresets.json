@@ -149,7 +149,8 @@
     {
       "name": "coverage",
       "configurePreset": "coverage",
-      "output": { "outputOnFailure": true }
+      "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "label": "^(multi_unit|component|shuffled)$" } }
     },
     {
       "name": "ci-default",
@@ -179,7 +180,8 @@
     {
       "name": "ci-coverage",
       "configurePreset": "ci-coverage",
-      "output": { "outputOnFailure": true }
+      "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "label": "^(multi_unit|component|shuffled)$" } }
     }
   ],
   "workflowPresets": [

@@ -33,13 +33,17 @@ PROJECT_CHECKS :=
 # The project's headers that name its version, as a firmware's does for what it reports of itself;
 # `make changelog` writes the version into them as well. tools/project.mk adds them.
 VERSION_HEADERS :=
+# The project's files whose pins `make pins` checks, as a platformio.ini that names a platform or
+# a library by its URL; tools/project.mk adds them. The template's own, as the Dockerfile's tools,
+# the template's workflow moves, and `copier update` brings them.
+PIN_FILES :=
 
 # Before the rules, as `check` reads PROJECT_CHECKS when it is read; its targets are listed after
 # these all the same, as `make help` reads the files in turn.
 -include tools/project.mk
 
-.PHONY: help check lint fmt setup tests clang cxx20 sanitize coverage examples sizes self-check \
-        stack fuzz tidy cppcheck headers docs arduino-lint changelog clean
+.PHONY: help check lint fmt setup tests unit clang cxx20 sanitize coverage examples sizes self-check \
+        stack fuzz tidy cppcheck headers docs arduino-lint changelog pins clean
 
 help: ## This list
 	@awk 'BEGIN { FS = ":.*## " } /^## / { printf "\n%s\n", substr($$0, 4) } \
@@ -68,6 +72,15 @@ setup: ## The pinned Arduino core of each target, and what tools/project.sh prep
 
 tests: ## The tests on the host, by GCC
 	cmake --workflow --preset $(PRESET)default
+
+# The programs of the unit tests of the preset default alone, and their tests, as the loop of a
+# change runs them: seconds where the other levels take longer. No unit test is an error, as in a
+# project whose tests lie in no level yet (docs/testing.md TS-33).
+unit: ## The unit tests on the host alone, by GCC: the quick loop while writing code
+	cmake --preset $(PRESET)default
+	cmake --build --preset $(PRESET)default --target unit_tests
+	ctest --preset $(PRESET)default --label-regex '^unit$$' --label-exclude '^shuffled$$' \
+	    --no-tests=error
 
 clang: ## The same tests by clang, which warns about other things
 	cmake --workflow --preset $(PRESET)clang
@@ -142,6 +155,12 @@ arduino-lint: ## The rules of the Arduino Library Manager
 # tag: commit, then `git tag -a`.
 changelog: ## The entries of changelog.d/ into CHANGELOG.md, for a release; VERSION=x.y.z to name it
 	python3 tools/changelog.py release $(VERSION) $(addprefix --header ,$(VERSION_HEADERS))
+
+# Each pin of PIN_FILES that a comment `pin:` marks, against the newest release or commit of its
+# repository that is a week old; tools/pins.py says how a pin is marked. FIX=1 moves them, as the
+# workflow Pins does every week in a pull request of its own.
+pins: ## The pins of PIN_FILES against their newest releases; FIX=1 to move them
+	python3 tools/pins.py $(if $(FIX),--fix) $(PIN_FILES)
 
 clean: ## Every build directory
 	rm -rf build

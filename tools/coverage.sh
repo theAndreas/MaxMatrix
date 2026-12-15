@@ -3,8 +3,8 @@
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Runs the tests on the host with --coverage and fails unless they reach every line, branch and
-# condition of src/ (docs/testing.md TS-4), or as much of them as COVERAGE_MINIMUM of
+# Runs the unit tests on the host with --coverage and fails unless they reach every line, branch
+# and condition of src/ (docs/testing.md TS-4), or as much of them as COVERAGE_MINIMUM of
 # tools/project.sh says: what no test reaches on the terminal, and all of it as HTML in
 # build/coverage/html/. The variants of CMakeLists.txt count together, as each takes other
 # branches of #if, and with them the suites coverage_suites() of tools/project.sh runs. gcovr
@@ -12,7 +12,8 @@
 #
 # Usage: tools/coverage.sh [PRESET]
 #
-# PRESET is the CMake workflow that builds and runs the tests, coverage unless given, or
+# PRESET is the CMake workflow that builds the tests and runs the unit tests, as the filter of its
+# test preset leaves out the labels multi_unit, component and shuffled, coverage unless given, or
 # ci-coverage, with warnings as errors, as `make check` passes it; both build into
 # build/coverage.
 
@@ -169,9 +170,9 @@ main() {
   fi
   if (( status != 0 )); then
     if [[ "${COVERAGE_MINIMUM[*]}" == "100 100 100" ]]; then
-      err "Not every line, branch and condition of src/ is reached by a test (testing.md TS-4)."
+      err "Not every line, branch and condition of src/ is reached by a unit test (testing.md TS-4)."
     else
-      err "The tests reach less of src/ than COVERAGE_MINIMUM of tools/project.sh, the lines," \
+      err "The unit tests reach less of src/ than COVERAGE_MINIMUM of tools/project.sh, the lines," \
         "branches and conditions in percent: ${COVERAGE_MINIMUM[*]} (testing.md TS-4)."
     fi
     err "The conditions missed are marked in ${COVERAGE_DIR}/html/index.html."

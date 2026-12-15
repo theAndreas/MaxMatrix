@@ -41,7 +41,8 @@ After every step:
 ```bash
 make lint      # clang-format, cpplint, shellcheck, actionlint, ruff: seconds
 make tidy      # clang-tidy, for the host and the board
-make tests     # GoogleTest on the host
+make unit      # the unit tests on the host, in seconds
+make tests     # all tests on the host
 ```
 
 `make fmt` formats the code and the Doxygen blocks in place.
@@ -94,8 +95,10 @@ A change is done when all of these hold, not when it compiles:
 
 Before a pull request that adds or changes behaviour, and before further commits of new
 behaviour to one that is open, the change is reviewed by a reviewer who has not seen how it came
-about: a subagent or a new session, for Claude the agent `code-reviewer` of `.claude/agents/`.
-Give it the task and where the change is, not your reasoning, so that its reading is its own.
+about: the skill `implementation-loop` and its agent `fresh-reviewer`, which `grimoire.toml`
+declares and `make setup` installs, in a subagent or a new session. Give it the task, its
+acceptance criteria and the base branch, not your reasoning, so that its reading is its own; it
+holds the change against this file, "Done" above among it, and the rules in `docs/`.
 Fix each real finding before you open the pull request or push the commits; your answer says
 what the review found, what you fixed, and what you left, with the reason. A change without new
 behaviour, as a refactoring, a formatting or the documentation alone, needs no review; your
@@ -106,14 +109,14 @@ answer says that it had none, and why.
 | What | Where |
 |---|---|
 | The library | `src/`, the header a sketch includes is `src/MaxMatrix.h` |
-| Tests | `test/`, GoogleTest against a mock of the Arduino core in `test/mock/` |
+| Tests | `test/unit/`, `test/multi_unit/`, `test/component/`, GoogleTest against a mock of the Arduino core in `test/mock/`; fixtures, shared helpers and fakes in `test/support/` |
 | Examples | `examples/`, sketches; `SelfCheck` runs on the board in simavr |
 | The project's settings | `tools/project.sh` (targets, variants, hooks), `tools/project.mk` (own targets) |
 | The scripts behind `make` | `tools/`; `tools/README.md` says what each is, and when a script is shell or Python |
 | A library the project depends on | A git submodule, in `extern/<Name>/`; its headers included as a system's, `SYSTEM` in CMake or `-isystem`, so that the warnings, clang-tidy and cppcheck do not read another's code by this project's rules. A public repository, or one on the same host by a relative URL: CI checks out with its own token, which reads no other private repository. `make setup` checks out one that a clone left empty |
 
-`.clang-tidy`, `.clang-format`, `CPPLINT.cfg`, the `Makefile`, `tools/`, `.github/` and
-`.claude/agents/code-reviewer.md` come from the template and are updated by `copier update`.
+`.clang-tidy`, `.clang-format`, `CPPLINT.cfg`, the `Makefile`, `tools/`, `.github/`,
+`grimoire.toml` and `grimoire.lock` come from the template and are updated by `copier update`.
 Change them only when asked; a project's own exception goes at the end of a list, with its
 reason.
 

@@ -46,6 +46,14 @@ The `postCreateCommand` runs `tools/setup.sh`, which checks out the submodules a
 empty, installs the core and builds what
 `tools/project.sh` prepares, configures CMake and writes the compilation databases, so that a new container can build, check and complete code at once.
 
+**Built in CI by hand.** No workflow that runs on a pull request builds the image: CI installs
+what a job needs on the runner. `.github/workflows/devcontainer.yml` builds and starts the Linux
+variant as VS Code does, the Dockerfile, the shared feature and its `postCreateCommand`; inside,
+it builds the checks of our own against the image's LLVM headers and runs `make lint`. Start it
+after a change to `.devcontainer/`, `pyproject.toml` or `uv.lock`, or a `copier update` that
+brings one: `gh workflow run devcontainer.yml`, or from the Actions tab, where another variant
+can be named.
+
 **Flashing is not covered.** The container builds; getting a USB serial adapter into it is another
 matter, and under WSL2 it needs `usbipd-win` on the Windows side first. Build here, flash from the
 host.
@@ -125,9 +133,10 @@ by GitHub, so the first SSH operation does not fail with `Host key verification 
 
 ## Pinned tools
 
-`arduino-cli`, `arduino-lint` and `uv` are pinned release downloads, each verified against its
-published SHA-256 in the `Dockerfile`; `clangd` is pinned on PyPI. Bumping a version means bumping
-its checksums as well.
+`arduino-cli`, `arduino-lint`, `uv` and `grim` are pinned release downloads, each verified against
+its published SHA-256 in the `Dockerfile`; `clangd` is pinned on PyPI. The comment `pin:` above
+each download's version is for `tools/pins.py`: the template's workflow Pins moves the version and
+its checksums every week, and `copier update` brings them, so a project leaves them to it.
 
 LLVM's headers are not pinned closer than their major version, `ARG LLVM_MAJOR`: `llvm_headers.sh`
 takes them from apt.llvm.org, which keeps only the newest build of a release branch, and checks the

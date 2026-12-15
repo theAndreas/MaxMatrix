@@ -7,7 +7,7 @@ through.
 
 | File | What it is |
 |---|---|
-| `setup.sh` | `make setup`: the submodules a clone left empty, what each target needs, as its pinned Arduino core, and what `prepare()` of `project.sh` builds |
+| `setup.sh` | `make setup`: the submodules a clone left empty, the skills and agents of `grimoire.lock` where grim is, what each target needs, as its pinned Arduino core, and what `prepare()` of `project.sh` builds |
 | `lint.sh` | `make lint` and `make fmt`: clang-format, cpplint, the Doxygen indent, shellcheck, actionlint, ruff, and that every source is ASCII |
 | `compile_examples.sh` | `make examples`: every example for each target and variant; the table of flash and RAM |
 | `documented_sizes.py` | `make sizes`: the README's table against the last `make examples` |
@@ -23,6 +23,7 @@ through.
 | `docs.sh` | `make docs`: Doxygen, failing on a gap |
 | `arduino_lint.sh` | `make arduino-lint` |
 | `changelog.py` | `make changelog`: the entries of `changelog.d/`, a file for each change, gathered into `CHANGELOG.md` for a release, and the version written into `library.properties`, `library.json` and `project()` of `CMakeLists.txt`, which `release.yml` compares with the tag, and into the headers `tools/project.mk` adds to `VERSION_HEADERS`; `make lint` checks that each is an entry |
+| `pins.py` | `make pins`: each pin of `PIN_FILES` that a comment `pin:` marks, a tool of the Dockerfile with its checksums or a URL of `platformio.ini`, against the newest release or commit of its repository that is a week old; `FIX=1` moves them, as the workflow Pins does every week |
 | `common.sh` | What the shell scripts share: the paths, the defaults of `project.sh`, the targets, `select_target()`, the `target_` functions each build system answers, and `download`, which tries a download three times. A script of the project's own sources it as well |
 | `project.sh` | The project's: the targets, each with its board and core, the variants and the hooks |
 | `project.mk` | The project's: its own targets of the `Makefile` |
