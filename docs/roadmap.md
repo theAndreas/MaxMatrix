@@ -1935,9 +1935,13 @@ the tests of a level are one program there.
 
 Then the simulator's, which lie beside it in `simulator/test/unit/`, as `add_host_tests()` takes
 every test below `test/` for the library's; `SimulatorTest.cpp`, which tested four headers, is a file
-per header. Open are the tests of the control program and the model, then `add_host_tests()`. It links `test/support/` into every program, the report that
-records among it, so that `MaxMatrixErrorReportTest`, which tests the library's own report, needs
-another place to be linked without it.
+per header.
+
+Then the control program's, in `control/test/unit/` for the same reason, the serial and the TCP port
+in a file each, and the model's in `test/unit/model/`, still a program of its own. Open is
+`add_host_tests()`. It links `test/support/` into every program, the report that records among it,
+so that `MaxMatrixErrorReportTest`, which tests the library's own report, needs another place to be
+linked without it.
 
 *Done when* `make unit` runs the unit tests alone, `make tidy` reports nothing of
 `house-test-file`, and `make coverage` passes on the unit tests.
