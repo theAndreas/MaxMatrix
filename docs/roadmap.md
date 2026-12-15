@@ -1945,7 +1945,10 @@ tests among them, and a run of each program in a random order. It links `test/su
 program, the report that records among it, so `MaxMatrixErrorReportTest`, which tests the library's
 own report, is still built into a program of its own as well, by a definition without which the file is
 empty. The simulators and the pictures, which run whole programs, are labelled `component`, so that the
-coverage counts the unit tests alone.
+coverage counts the unit tests alone. One branch of the library, a sprite right of the panel, only the
+simulators had reached; it has its unit test now. A program of every test of a variant costs time where
+each test runs as a process of its own, which registers all of them first: the run under the sanitizers
+takes eight minutes in CI rather than four and a half, of the thirty the job has.
 
 *Done when* `make unit` runs the unit tests alone, `make tidy` reports nothing of
 `house-test-file`, and `make coverage` passes on the unit tests.
