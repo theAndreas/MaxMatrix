@@ -233,10 +233,14 @@ it, so that the note is given its id and reason or is taken out.
   and a model of the MAX7219 chain in `test/model/`, built by `CMakeLists.txt` in the root.
   CMake includes the mock as a system header, as the board includes the core, so that nothing
   in it is reported; the model is our own code and is checked as the tests are. The tests of
-  the library are a file per header, in folders as in `src/` (`test/Command/CommandTest.cpp`),
-  so that clang-tidy reads them side by side; what they share, the fixtures `MaxMatrixTest`
-  and `MaxMatrixMappingTest`, `Display()` and the reports, is in `MaxMatrixTestSupport.h`.
-  The tests of what is not the library lie in folders of their own (F-13): the simulator's in
+  the library are unit tests, a file per header in folders as in `src/`
+  (`test/unit/Command/CommandTest.cpp`), so that clang-tidy reads them side by side. A test file
+  holds its tests alone (TS-36): its fixtures lie in `test/support/fixtures/`
+  (`unit/Command/CommandFixture.h`), and what every file shares, the fixtures `MaxMatrixTest`
+  and `MaxMatrixMappingTest`, `Display()` and the reports, in `test/support/MaxMatrixTestSupport.h`.
+  A file whose tests run in every mapping derives a suite of its own from `MaxMatrixMappingTest`.
+  The tests of what is not the library lie in no level yet (roadmap.md item 52), but in folders of
+  their own (F-13): the simulator's in
   `test/Simulator/`, the control program's in `test/Control/`, and the model's beside it in
   `test/model/`.
   `test/compile_warn/` holds what has to make the compiler warn, a dropped result of a getter,
@@ -552,8 +556,9 @@ reference), and a glyph, which `font::GetGlyph()` writes into a `Glyph&` and lea
 for a char the font lacks: a value of five bytes with its error, which AVR-8 sends through a
 parameter, and returned as a `Result<Glyph>` it cost the examples that draw text 56 to 184 bytes
 of flash on the Uno (roadmap.md item 51). A new reason gets its own value in the enum, a text in `kErrorTexts`
-(`src/MaxMatrixError.cpp`), a case in `kTextCases` of `test/MaxMatrixErrorTest.cpp`, and each
-way to fail a case of `ErrorCaseTest` there, which checks the reason and that the call changes
+(`src/MaxMatrixError.cpp`), a case in `kTextCases` of
+`test/support/fixtures/unit/MaxMatrixErrorFixture.h`, and each
+way to fail a case of `ErrorCaseTest` in `test/unit/MaxMatrixErrorTest.cpp`, which checks the reason and that the call changes
 nothing. One function does change something when it fails: `SetText()` draws the chars before
 one the font lacks, and returns `Error::kUnknownChar`, so that a text from outside shows as far
 as it can; its cases in `ErrorCaseTest` fail on the first char, and `TextTest` pins the chars
@@ -688,7 +693,7 @@ Arduino core are ignored.
 `make tests` configures into `build/host`, builds the library four times, with bit banging,
 with SPI, with `MAXMATRIX_DEV_ERROR_DETECT` on and `portable`, bit banging through
 `digitalWrite()`, and runs the same tests on each through `ctest`, each test under a `bitbang/`,
-`spi/`, `det/` or `portable/` prefix; the simulators are built for the first two only. The tests of a variant are a binary per folder of `test/`: ctest runs every test
+`spi/`, `det/` or `portable/` prefix; the simulators are built for the first two only. The tests of a variant are a binary per folder of `test/unit/`, labelled `unit`, which `make unit` runs alone: ctest runs every test
 as a process of its own, which registers every test of its binary first, and under the sanitizers
 that took 121 ms a process with all of them in one binary; a new folder gets its line in
 `MaxMatrixTestFolders` of `CMakeLists.txt`. In `det/`, `MaxMatrixTestSupport.cpp` defines `ReportError()` itself and records

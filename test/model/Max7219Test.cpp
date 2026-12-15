@@ -18,8 +18,8 @@
 #include <utility>
 #include <vector>
 
-#include "CaseName.h"
 #include "Utility/Bit.h"
+#include "test/support/CaseName.h"
 
 namespace {
 

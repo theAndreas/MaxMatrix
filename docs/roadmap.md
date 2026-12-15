@@ -61,7 +61,7 @@ Status: `open`, `in progress`, `done`, `dropped` (with the reason in the item).
 | 49 | Fast integer types for what the library computes with | – | done | #183 |
 | 50 | Families of functions as namespaces | – | done | #184 |
 | 51 | A glyph through a parameter | 50 | done | #186 |
-| 52 | Tests in the template's three levels | – | open | |
+| 52 | Tests in the template's three levels | – | in progress | |
 
 ### 1 Build with CMake
 
@@ -1926,6 +1926,15 @@ To move each test file of `test/` and its folders to its level, the fixtures of
 `MaxMatrixTestSupport.h` to `test/support/`, the binary per folder of `CMakeLists.txt` to
 `add_host_tests()` per variant, and to give every test its comment. The tests of the simulator,
 the control program and the model are levels of their own programs and are placed alike.
+
+First the library's: its tests lie in `test/unit/`, as each file shows what one header does through
+its API, their fixtures in `test/support/fixtures/`, and every test has its comment. `make unit`
+runs them alone, still a binary per folder of `CMakeLists.txt`, as `add_host_tests()` fails on a test
+file in no level. The suite `MaxMatrixMappingTest`, which two files instantiated, is one per file, as
+the tests of a level are one program there. Open are the tests of the simulator, the control program
+and the model, then `add_host_tests()`. It links `test/support/` into every program, the report that
+records among it, so that `MaxMatrixErrorReportTest`, which tests the library's own report, needs
+another place to be linked without it.
 
 *Done when* `make unit` runs the unit tests alone, `make tidy` reports nothing of
 `house-test-file`, and `make coverage` passes on the unit tests.

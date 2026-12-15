@@ -13,8 +13,8 @@
 #include <string>
 #include <vector>
 
-#include "CaseName.h"
 #include "MaxMatrixConfig.h"
+#include "test/support/CaseName.h"
 
 namespace {
 
