@@ -92,7 +92,7 @@ TEST(SpanTest, IsMadeOnlyOfElementsItCanView) {
                 "nor an array that cannot be written");
 }
 
-// The chars of a font behind its first byte.
+// The columns of a glyph, which lie behind its width in a font.
 TEST(SpanTest, GivesTheElementsFromAnOffsetOn) {
   array<uint8_t, 4> rows{{1, 2, 3, 4}};
   span<uint8_t const> const all{rows};
@@ -114,7 +114,7 @@ TEST(SpanTest, GivesItsFirstElements) {
   EXPECT_EQ(first.data(), all.data());
 }
 
-// Each function of it, as a font is checked when compiling.
+// Each function of it, on an array whose address is a constant.
 TEST(SpanTest, ReachesItsElementsWhenCompiling) {
   static constexpr array<uint8_t, 3> kThree{{1, 2, 3}};
   static_assert(span<uint8_t const>{kThree}.size() == 3, "its size");

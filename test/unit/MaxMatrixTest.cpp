@@ -410,7 +410,7 @@ TEST_F(MaxMatrixTest, ShiftStepWithoutAShiftSendsNothing) {
   EXPECT_EQ(matrix_.GetState(), State::kReady);
 }
 
-// Stopped twice, or before any shift.
+// No shift has run before, and the text that stands stays as it is.
 TEST_F(MaxMatrixTest, StopShiftWithoutAShiftDoesNothing) {
   matrix_.SetText("Hi");
   int32_t const frames_before{mock::frames};

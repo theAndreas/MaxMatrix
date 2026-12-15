@@ -132,7 +132,8 @@ TEST_P(FrameCountTest, CallSendsAtMostEightFrames) {
   EXPECT_LE(mock::frames - frames_before, 8);
 }
 
-// A step moves every column, with both chars of "Hi" partly on the panel.
+// The step moves the H, which is whole on the panel, and brings in more of the
+// i.
 TEST_P(PanelMappingTest, ShiftStepSendsAtMostEightFrames) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hi").GetError(), Error::kOk);
   ShiftSteps(matrix_, 6);
@@ -904,7 +905,7 @@ class FarBitmapTest : public PanelTest,
 INSTANTIATE_TEST_SUITE_P(Places, FarBitmapTest,
                          ::testing::ValuesIn(kFarBitmaps), CaseName<FarBitmap>);
 
-// A sum that wrapped round would draw the bitmap on the panel.
+// As far off as an int16_t allows, on each side of the panel.
 TEST_P(FarBitmapTest, DrawsNothing) {
   GetParam().draw(matrix_);
 

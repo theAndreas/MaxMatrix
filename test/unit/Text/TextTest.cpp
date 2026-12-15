@@ -163,7 +163,7 @@ TEST_F(TextTest, RepeatingTextWithoutAKnownCharEnds) {
   EXPECT_EQ(matrix_.GetState(), State::kReady);
 }
 
-// A text that repeats ends by nothing else.
+// A text that repeats never ends by itself.
 TEST_F(TextTest, StopShiftEndsARepeatingText) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hello ", true).GetError(), Error::kOk);
   ShiftSteps(matrix_, 20);

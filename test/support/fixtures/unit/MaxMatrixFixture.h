@@ -98,7 +98,7 @@ class ChainFixture : public ::testing::TestWithParam<Parameter> {
 
 /* Of the mapping, only the matrix orientation reckons with the length of the
  * chain, as it turns the whole panel; a module type works within a module, and
- * MaxMatrixMappingTest tries every one. So the behaviours run on one module
+ * PanelMappingTest tries every one. So the behaviours run on one module
  * type, and only a change of the mapping, which works on a pair of modules at a
  * time, on every one. */
 using ChainParameter = std::tuple<uint8_t, MatrixOrientation, ModuleType>;

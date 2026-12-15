@@ -375,7 +375,7 @@ TEST_F(FontTest, CharWiderThanASpriteTakesAStepPerColumn) {
 INSTANTIATE_TEST_SUITE_P(SetFont, BadFontTest, ::testing::ValuesIn(kBadFonts),
                          CaseName<BadFont>);
 
-// Each font is wrong in one way, which its name says.
+// Each is refused with the same error, whichever check finds it.
 TEST_P(BadFontTest, IsRefused) {
   Error const error{
       matrix_.SetFont({GetParam().font, GetParam().size}).GetError()};
@@ -400,7 +400,7 @@ TEST_F(FontTest, SetFontTakesAFontThatFillsItsArray) {
   EXPECT_EQ(error, Error::kOk);
 }
 
-// A font that is no array of the library, as one of MD_MAX72XX is.
+// Address and length apart, as for a font that is no array of the library.
 TEST_F(FontTest, SetFontTakesAFontByItsAddressAndLength) {
   Error const error{
       matrix_.SetFont({kDigitFontVersion2.data(), kDigitFontVersion2.size()})
