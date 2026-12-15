@@ -4,7 +4,8 @@
 /* The report of MAXMATRIX_DEV_ERROR_DETECT as a sketch without a report of its
  * own gets it: the library's default. Built into a program of its own, the only
  * one with MAXMATRIX_TEST_DEFAULT_REPORT, as test/support/ defines the report
- * itself to record it; in the programs of the levels this file is empty. */
+ * itself to record it; in the programs of the levels this file is empty. Tested
+ * by defined(), not by value (T-27): it is no switch of the library. */
 #if defined(MAXMATRIX_TEST_DEFAULT_REPORT)
 
 #include <gtest/gtest.h>

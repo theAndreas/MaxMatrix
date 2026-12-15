@@ -173,6 +173,18 @@ file(GLOB_RECURSE LibrarySources CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.c
 file(GLOB Examples ${PROJECT_SOURCE_DIR}/examples/*/*.ino)
 set_source_files_properties(${Examples} PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-include;Arduino.h")
 
+# The library's own report, which prints on Serial: in a program of its own, without test/support/, which defines the
+# report itself to record it, as the default is linked only where nothing else defines it. The programs of the levels
+# take the file as well, as they take every test; there the definition is missing and it is empty.
+# Before the variants, as tools/tidy.sh reads a file as the first program built of it compiles it: behind them,
+# clang-tidy would read the empty one.
+add_executable(MaxMatrixErrorReportTest test/unit/MaxMatrixErrorReportTest.cpp)
+set_target_properties(MaxMatrixErrorReportTest PROPERTIES CXX_STANDARD ${TestStandard})
+target_compile_definitions(MaxMatrixErrorReportTest PRIVATE MAXMATRIX_TEST_DEFAULT_REPORT)
+target_link_libraries(MaxMatrixErrorReportTest PRIVATE MaxMatrix-det GTest::gtest_main)
+gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/unit/" PROPERTIES LABELS unit)
+add_dependencies(unit_tests MaxMatrixErrorReportTest)
+
 add_maxmatrix_variant(bitbang)
 # The fuzzer of Command, the one parser of what comes from outside (TS-28), against the library with bit banging: the
 # transfer path makes no difference to the lines. Only with the preset fuzz, which `make fuzz` builds and runs.
@@ -186,15 +198,6 @@ add_maxmatrix_variant(det MAXMATRIX_DEV_ERROR_DETECT=1)
 # Bit banging through digitalWrite(), as on every board but the AVR, which the host builds as an AVR otherwise: once and
 # without the simulators, as the frames are the same.
 add_maxmatrix_variant(portable MAXMATRIX_USE_PORT_REGISTERS=0)
-# The library's own report, which prints on Serial: in a program of its own, without test/support/, which defines the
-# report itself to record it, as the default is linked only where nothing else defines it. The programs of the levels
-# take the file as well, as they take every test; there the definition is missing and it is empty.
-add_executable(MaxMatrixErrorReportTest test/unit/MaxMatrixErrorReportTest.cpp)
-set_target_properties(MaxMatrixErrorReportTest PROPERTIES CXX_STANDARD ${TestStandard})
-target_compile_definitions(MaxMatrixErrorReportTest PRIVATE MAXMATRIX_TEST_DEFAULT_REPORT)
-target_link_libraries(MaxMatrixErrorReportTest PRIVATE MaxMatrix-det GTest::gtest_main)
-gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/unit/" PROPERTIES LABELS unit)
-add_dependencies(unit_tests MaxMatrixErrorReportTest)
 
 # What the compiler has to warn of, test/compile_warn/: in gnu++11, as a sketch is built, and in C++17, as the tests
 # are; or in C++20 alone.
@@ -275,17 +278,18 @@ if(MAXMATRIX_AVR_TESTS)
             add_test(NAME avr/${Transfer}/${Example}
                      COMMAND SimulatorAvr --elf ${Directory}/${Example}.ino.elf ${SerialArguments} --for ${Seconds}
                              --expect ${PROJECT_SOURCE_DIR}/simulator/Expected/${Example}.txt)
+            set_tests_properties(avr/${Transfer}/${Example} PROPERTIES LABELS component)
         endforeach()
         # SerialControl controlled as the page does, through the UART of the AVR; on a port of its own, one transfer
         # path at a time.
         add_test(NAME avr/${Transfer}/control
                  COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/ControlTest.sh $<TARGET_FILE:SimulatorAvr> 18083
                          --elf ${CMAKE_BINARY_DIR}/avr/${Transfer}/SerialControl/SerialControl.ino.elf)
-        set_tests_properties(avr/${Transfer}/control PROPERTIES RESOURCE_LOCK SimulatorAvrControlPort)
+        set_tests_properties(avr/${Transfer}/control PROPERTIES LABELS component RESOURCE_LOCK SimulatorAvrControlPort)
         add_test(NAME avr/${Transfer}/tcp
                  COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/TcpTest.sh $<TARGET_FILE:SimulatorAvr> 18085
                          --elf ${CMAKE_BINARY_DIR}/avr/${Transfer}/SerialControl/SerialControl.ino.elf)
-        set_tests_properties(avr/${Transfer}/tcp PROPERTIES RESOURCE_LOCK SimulatorAvrTcpPort)
+        set_tests_properties(avr/${Transfer}/tcp PROPERTIES LABELS component RESOURCE_LOCK SimulatorAvrTcpPort)
     endforeach()
     add_custom_target(AvrExamples ALL DEPENDS ${AvrElfs})
 endif()
