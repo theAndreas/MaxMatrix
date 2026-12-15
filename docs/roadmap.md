@@ -1863,7 +1863,8 @@ Decided on 2026-12-06: in `src/` alone, as the host code gains nothing on 64 bit
 the parameters of the parts below the facade and of private functions, so that a value stays fast
 on its way down rather than being cut back at each call. Exact stay what is stored or sent, a
 return value, the public functions of the facade and of `Command`, which a sketch calls, and
-`Utility/`, whose classes follow Utl and the standard. `AGENTS.md` says so under "Integer types".
+`Utility/`, whose classes follow Utl and the standard. `docs/code-conventions.md`
+says so under "Integer types".
 
 As built, measured by CI against `main`, every example in every variant: on the Uno flash and RAM
 are the same to the byte, as the fast types are the exact ones there; on the Uno R4 40 to 56 bytes
