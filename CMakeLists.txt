@@ -61,7 +61,8 @@ target_compile_definitions(ArduinoMock PUBLIC ARDUINO_ARCH_AVR)
 add_executable(Max7219Test test/model/Max7219Test.cpp)
 set_target_properties(Max7219Test PROPERTIES CXX_STANDARD ${TestStandard})
 target_link_libraries(Max7219Test PRIVATE Max7219Model GTest::gtest_main)
-target_include_directories(Max7219Test PRIVATE test)
+# The root, so that a test includes what it shares as "test/support/...", as add_host_tests() of checks.cmake has it.
+target_include_directories(Max7219Test PRIVATE ${PROJECT_SOURCE_DIR})
 gtest_discover_tests(Max7219Test TEST_PREFIX "model/" NO_PRETTY_VALUES)
 
 # The simulator's hosts once as well, the web host and the serial port on TCP: they know neither the library nor the
@@ -75,8 +76,7 @@ foreach(Test SimulatorWebSocketTest SimulatorWebHostTest SimulatorSerialHostTest
     add_executable(${Test} test/Simulator/${Test}.cpp)
     set_target_properties(${Test} PROPERTIES CXX_STANDARD ${TestStandard})
     target_link_libraries(${Test} PRIVATE SimulatorHosts GTest::gtest_main)
-    # test/ for CaseName.h, which names the cases of a table
-    target_include_directories(${Test} PRIVATE test)
+    target_include_directories(${Test} PRIVATE ${PROJECT_SOURCE_DIR})
     # one port per test binary, and ctest runs every test of it as a process of its own
     gtest_discover_tests(${Test} TEST_PREFIX "simulator/" NO_PRETTY_VALUES PROPERTIES RESOURCE_LOCK ${Test})
 endforeach()
@@ -92,7 +92,7 @@ target_compile_definitions(Simulator PRIVATE SIMULATOR_PAGE="${PROJECT_SOURCE_DI
 add_executable(SimulatorTest test/Simulator/SimulatorTest.cpp)
 set_target_properties(SimulatorTest PROPERTIES CXX_STANDARD ${TestStandard})
 target_link_libraries(SimulatorTest PRIVATE Simulator GTest::gtest_main)
-target_include_directories(SimulatorTest PRIVATE test)
+target_include_directories(SimulatorTest PRIVATE ${PROJECT_SOURCE_DIR})
 gtest_discover_tests(SimulatorTest TEST_PREFIX "simulator/" NO_PRETTY_VALUES)
 
 # The control program, and its classes without a window once: they know neither the library nor the sketch. Its ports
@@ -102,8 +102,7 @@ foreach(Test ControlCommandTest ControlLinkTest ControlPortTest)
     add_executable(${Test} test/Control/${Test}.cpp)
     set_target_properties(${Test} PROPERTIES CXX_STANDARD ${TestStandard})
     target_link_libraries(${Test} PRIVATE Control SimulatorHosts GTest::gtest_main)
-    # test/ for CaseName.h, which names the cases of a table
-    target_include_directories(${Test} PRIVATE test)
+    target_include_directories(${Test} PRIVATE ${PROJECT_SOURCE_DIR})
     gtest_discover_tests(${Test} TEST_PREFIX "control/" NO_PRETTY_VALUES PROPERTIES RESOURCE_LOCK ${Test})
 endforeach()
 
@@ -119,20 +118,24 @@ endif()
 
 # One library per variant: the two transfer paths are separate code, and the reports of MAXMATRIX_DEV_ERROR_DETECT
 # are compiled in only where it is on.
-# The tests of the library, a file per header as in src/ (TS-5 of docs/testing.md), so that clang-tidy reads them side
-# by side; what they share is in MaxMatrixTestSupport. A binary per folder of test/ and variant: ctest runs every test as
-# a process of its own, and each process registers every test of its binary before it runs one, which under the
-# sanitizers took 121 ms with the 2031 tests of a variant in one binary, against 14 ms for the 41 of the model's.
+# The tests of the library are unit tests (TS-33 of docs/testing.md), a file per header as in src/ (TS-5); their fixtures
+# and what they share lie in test/support/. Not yet built by add_host_tests() of cmake/checks.cmake, which takes every
+# test file below test/ and fails on one in no level, as those of the simulator, the control program and the model still
+# are; the label and the target unit_tests are the ones it gives. A binary per folder of test/unit/ and variant: ctest
+# runs every test as a process of its own, and each process registers every test of its binary before it runs one, which
+# under the sanitizers took 121 ms with the 2031 tests of a variant in one binary, against 14 ms for the 41 of the
+# model's.
+add_custom_target(unit_tests)
 set(MaxMatrixTestFolders Facade Command Font Interval Matrix Max7219 Text Utility)
-set(MaxMatrixFacadeTests test/MaxMatrixTest.cpp test/MaxMatrixBatchTest.cpp test/MaxMatrixErrorTest.cpp)
-set(MaxMatrixCommandTests test/Command/CommandTest.cpp)
-set(MaxMatrixFontTests test/Font/FontTest.cpp)
-set(MaxMatrixIntervalTests test/Interval/IntervalTest.cpp)
-set(MaxMatrixMatrixTests test/Matrix/PanelTest.cpp test/Matrix/WiredTest.cpp)
-set(MaxMatrixMax7219Tests test/Max7219/ChainTest.cpp)
-set(MaxMatrixTextTests test/Text/TextTest.cpp)
-set(MaxMatrixUtilityTests test/Utility/BitTest.cpp test/Utility/ByteTest.cpp test/Utility/arrayTest.cpp
-                          test/Utility/reference_wrapperTest.cpp test/Utility/spanTest.cpp)
+set(MaxMatrixFacadeTests test/unit/MaxMatrixTest.cpp test/unit/MaxMatrixBatchTest.cpp test/unit/MaxMatrixErrorTest.cpp)
+set(MaxMatrixCommandTests test/unit/Command/CommandTest.cpp)
+set(MaxMatrixFontTests test/unit/Font/FontTest.cpp)
+set(MaxMatrixIntervalTests test/unit/Interval/IntervalTest.cpp)
+set(MaxMatrixMatrixTests test/unit/Matrix/PanelTest.cpp test/unit/Matrix/WiredTest.cpp)
+set(MaxMatrixMax7219Tests test/unit/Max7219/ChainTest.cpp)
+set(MaxMatrixTextTests test/unit/Text/TextTest.cpp)
+set(MaxMatrixUtilityTests test/unit/Utility/BitTest.cpp test/unit/Utility/ByteTest.cpp test/unit/Utility/arrayTest.cpp
+                          test/unit/Utility/reference_wrapperTest.cpp test/unit/Utility/spanTest.cpp)
 
 function(add_maxmatrix_variant Variant)
     add_library(MaxMatrix-${Variant} STATIC ${LibrarySources})
@@ -141,10 +144,10 @@ function(add_maxmatrix_variant Variant)
     target_link_libraries(MaxMatrix-${Variant} PUBLIC ArduinoMock)
 
     # The support once per variant, its objects linked into every binary, the report of the det variant among them.
-    add_library(MaxMatrixTestSupport-${Variant} OBJECT test/MaxMatrixTestSupport.cpp)
+    add_library(MaxMatrixTestSupport-${Variant} OBJECT test/support/MaxMatrixTestSupport.cpp)
     set_target_properties(MaxMatrixTestSupport-${Variant} PROPERTIES CXX_STANDARD ${TestStandard})
-    # MaxMatrixTestSupport.h for the tests in the folders below test/, by its name, as src/ is
-    target_include_directories(MaxMatrixTestSupport-${Variant} PUBLIC ${PROJECT_SOURCE_DIR}/test)
+    # the root, as for the tests of the model
+    target_include_directories(MaxMatrixTestSupport-${Variant} PUBLIC ${PROJECT_SOURCE_DIR})
     target_link_libraries(MaxMatrixTestSupport-${Variant} PUBLIC MaxMatrix-${Variant} GTest::gtest)
 
     foreach(Folder ${MaxMatrixTestFolders})
@@ -153,7 +156,8 @@ function(add_maxmatrix_variant Variant)
         set_target_properties(${Test} PROPERTIES CXX_STANDARD ${TestStandard})
         target_link_libraries(${Test} PRIVATE MaxMatrixTestSupport-${Variant} GTest::gtest_main)
         # NO_PRETTY_VALUES keeps the names the tests give their parameters - /90 rather than the enum's /1.
-        gtest_discover_tests(${Test} TEST_PREFIX "${Variant}/" NO_PRETTY_VALUES)
+        gtest_discover_tests(${Test} TEST_PREFIX "${Variant}/" NO_PRETTY_VALUES PROPERTIES LABELS unit)
+        add_dependencies(unit_tests ${Test})
     endforeach()
 endfunction()
 
@@ -207,10 +211,11 @@ add_maxmatrix_variant(det MAXMATRIX_DEV_ERROR_DETECT=1)
 add_maxmatrix_variant(portable MAXMATRIX_USE_PORT_REGISTERS=0)
 # The library's own report, which prints on Serial: in a binary of its own, as the tests above define the report
 # themselves to record it, and the default is linked only where nothing else defines it.
-add_executable(MaxMatrixErrorReportTest test/MaxMatrixErrorReportTest.cpp)
+add_executable(MaxMatrixErrorReportTest test/unit/MaxMatrixErrorReportTest.cpp)
 set_target_properties(MaxMatrixErrorReportTest PROPERTIES CXX_STANDARD ${TestStandard})
 target_link_libraries(MaxMatrixErrorReportTest PRIVATE MaxMatrix-det GTest::gtest_main)
-gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/")
+gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/" PROPERTIES LABELS unit)
+add_dependencies(unit_tests MaxMatrixErrorReportTest)
 
 # What the compiler has to warn of, test/compile_warn/: in gnu++11, as a sketch is built, and in C++17, as the tests
 # are; or in C++20 alone.

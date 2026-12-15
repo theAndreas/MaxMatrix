@@ -20,9 +20,9 @@
 #include <sstream>
 #include <string>
 
-#include "CaseName.h"
 #include "MaxMatrixAttributes.h"
 #include "Utility/Bit.h"
+#include "test/support/CaseName.h"
 
 namespace {
 

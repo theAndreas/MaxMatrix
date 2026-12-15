@@ -16,11 +16,11 @@
 #include <vector>
 
 #include "Arduino.h"
-#include "CaseName.h"
 #include "SimulatorOptions.h"
 #include "SimulatorPanel.h"
 #include "SimulatorTerminal.h"
 #include "Web/SimulatorWeb.h"
+#include "test/support/CaseName.h"
 
 namespace {
 
