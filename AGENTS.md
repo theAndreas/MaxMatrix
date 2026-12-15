@@ -206,7 +206,9 @@ it, so that the note is given its id and reason or is taken out.
     `mock::` variables the Arduino stand-in writes, so panel, terminal and page work unchanged.
   - `Expected/` — `EXAMPLE.txt`, the panel a test expects of an example at a time CMake names,
     `Basics.txt` one second into `Basics` on an FC-16 board.
-  - `Test/` — `WebTest.sh` checks what a browser would get from `--web`, `ControlTest.sh` the
+  - `test/` — the simulator's tests, in folders of their own as those of `test/` are
+    (`unit/Host/SimulatorWebSocketTest.cpp`, `support/`), with a `.clang-tidy` and a `CPPLINT.cfg`
+    that say what those of `test/` say; and scripts: `WebTest.sh` checks what a browser would get from `--web`, `ControlTest.sh` the
     commands of the page with `SerialControl` (both with the WebSocket of `WebTestLib.sh`),
     `TcpTest.sh` the same commands over `--tcp`, and `PageTest.js` the page's own script, against
     stand-ins for the DOM, the WebSocket and a board on Web Serial.
@@ -239,9 +241,9 @@ it, so that the note is given its id and reason or is taken out.
   (`unit/Command/CommandFixture.h`), and what every file shares, the fixtures `MaxMatrixTest`
   and `MaxMatrixMappingTest`, `Display()` and the reports, in `test/support/MaxMatrixTestSupport.h`.
   A file whose tests run in every mapping derives a suite of its own from `MaxMatrixMappingTest`.
-  The tests of what is not the library lie in no level yet (roadmap.md item 52), but in folders of
-  their own (F-13): the simulator's in
-  `test/Simulator/`, the control program's in `test/Control/`, and the model's beside it in
+  The simulator's tests lie beside it, in `simulator/test/unit/`, as `add_host_tests()` of
+  `cmake/checks.cmake` takes every test below `test/` for the library's. In no level yet
+  (roadmap.md item 52) are the control program's in `test/Control/`, and the model's beside it in
   `test/model/`.
   `test/compile_warn/` holds what has to make the compiler warn, a dropped result of a getter,
   compiled under `compile_warn/` in gnu++11 and C++17 and left out by clang-tidy.
@@ -745,8 +747,9 @@ Node, once; CMake leaves it out where there is no `node`, as the dev container's
 installs none. A fake port there refuses to close while a stream is locked, as Chrome does.
 `SimulatorWebSocketTest` checks the rest of the protocol a browser may use, against the examples
 of the RFCs, `SimulatorWebHostTest` that a client which connects and says nothing cannot stop
-the host (on port 18081, so it needs no lock with `simulator/web`), and `SimulatorTest` the
-command line and the status line against the model, all once under the `simulator/` prefix: 
+the host (on port 18081, so it needs no lock with `simulator/web`), and the binary
+`SimulatorTest` the command line, the panel, the status line and the JSON of the page against the
+model, all once under the `simulator/` prefix: 
 all of the simulator but `main.cpp` is one library, built once, because it reads the model and 
 never the library.
 `SimulatorSerialHostTest` checks what a client of `--tcp` may do that the sketch never sees,

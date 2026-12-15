@@ -11,7 +11,6 @@
 
 #include <gtest/gtest.h>
 #include <netinet/in.h>
-#include <stdint.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -21,7 +20,9 @@
 #include <thread>
 #include <vector>
 
-static uint16_t const kPort{18081};
+#include "simulator/test/support/fixtures/unit/Host/SimulatorWebHostFixture.h"
+
+namespace {
 
 /* a connection that is opened and sends nothing is what a browser does when it
  * opens a socket ahead of a request it may never make; Task() used to wait for
@@ -72,3 +73,5 @@ TEST(SimulatorWebHostTest, FreesItsPortWhenDestroyed) {
 
   EXPECT_TRUE(second.Begin(kPort, "/dev/null"));
 }
+
+}  // namespace

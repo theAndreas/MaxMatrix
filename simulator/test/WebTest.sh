@@ -2,9 +2,9 @@
 # Starts a simulator with --web and checks what a browser gets from it: the page, a 404 for any other path, and over
 # the WebSocket the handshake and the panel. CI has no browser; this is the half of one the simulator talks to.
 #
-#   simulator/Test/WebTest.sh SIMULATOR PORT
+#   simulator/test/WebTest.sh SIMULATOR PORT
 set -eu
-# shellcheck source=simulator/Test/WebTestLib.sh
+# shellcheck source=simulator/test/WebTestLib.sh
 source "$(dirname "$0")/WebTestLib.sh"
 
 Port=$2
