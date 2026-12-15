@@ -89,7 +89,8 @@ TEST(SimulatorWebSocketTest, HandshakeFindsTheKeyInAnyCase) {
   EXPECT_EQ(answer.substr(answer.size() - 4), "\r\n\r\n");
 }
 
-// A request a browser sends for a page, which asks for no WebSocket.
+// A plain request to the path of the WebSocket, without the header that asks
+// for one.
 TEST(SimulatorWebSocketTest, HandshakeWithoutKeyFails) {
   SimulatorFoundText const found{SimulatorWebSocket::GetHandshakeAnswer(
       "GET /ws HTTP/1.1\r\nHost: localhost\r\n\r\n")};
@@ -234,7 +235,7 @@ TEST(SimulatorWebSocketTest, DecodeOfTheTakenFramesLeavesNothing) {
   EXPECT_FALSE(none.complete);
 }
 
-// A length no command of the page has; its bytes would be read as a frame.
+// No command of the page is that long, so what has arrived is dropped.
 TEST(SimulatorWebSocketTest, DecodeDropsA64BitLength) {
   std::string buffer{std::string("\x81\xFF", 2) + std::string(12, '\0')};
 

@@ -1281,8 +1281,8 @@ rather than `static` (F-9). Every example the same size. Nothing else: every fil
 copyright and licence, the sources are ASCII, and no header includes itself round about.
 
 As built for F-13: `test/`, of fifteen files that tested the library, the simulator, the
-control program and the model side by side, keeps the library's; the simulator's tests lie in
-`test/Simulator/`, the control program's in `test/Control/`, and the model's test beside the
+control program and the model side by side, keeps the library's; the simulator's tests lay in
+`test/Simulator/`, until item 52 moved them, the control program's in `test/Control/`, and the model's test beside the
 model in `test/model/`. `control/` stays one folder of fifteen, as it holds one program.
 
 As built for F-15: every example checks `Init()`, which fails on a pin the board lacks, as a

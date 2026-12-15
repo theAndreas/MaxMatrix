@@ -9,7 +9,6 @@
 #include "SimulatorOptions.h"
 
 #include <gtest/gtest.h>
-#include <stdint.h>
 
 #include <array>
 

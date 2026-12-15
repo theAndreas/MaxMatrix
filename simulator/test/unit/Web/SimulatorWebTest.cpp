@@ -39,7 +39,7 @@ class SerialOutputTest : public ::testing::TestWithParam<JsonCase> {};
 INSTANTIATE_TEST_SUITE_P(Json, SerialOutputTest,
                          ::testing::ValuesIn(kJsonCases), CaseName<JsonCase>);
 
-// Each kind of char a browser would not take as it is.
+// A char of each kind beside the printable ASCII, and the two a string escapes.
 TEST_P(SerialOutputTest, IsEscapedForJson) {
   std::string const text{GetParam().text, GetParam().length};
 

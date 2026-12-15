@@ -19,7 +19,7 @@
 
 namespace {
 
-// what a client sends reaches the sketch's Serial as it is
+// A line of the control program, with the newline Command waits for.
 TEST(SimulatorSerialHostTest, CarriesWhatAClientSendsToTheSketch) {
   SimulatorSerialHost host;
   ASSERT_TRUE(host.Begin(kPort));
@@ -33,7 +33,7 @@ TEST(SimulatorSerialHostTest, CarriesWhatAClientSendsToTheSketch) {
   close(client);
 }
 
-// what the sketch prints reaches the client
+// The answer to a line; the host knows the client only once Task() has run.
 TEST(SimulatorSerialHostTest, CarriesWhatTheSketchPrintsToTheClient) {
   SimulatorSerialHost host;
   ASSERT_TRUE(host.Begin(kPort));
@@ -47,9 +47,9 @@ TEST(SimulatorSerialHostTest, CarriesWhatTheSketchPrintsToTheClient) {
   close(client);
 }
 
-// a serial port has one program at its other end; a second client is told at
-// once that the port is taken, rather than being left waiting for answers that
-// go to the first
+/* a serial port has one program at its other end; a second client is told at
+ * once that the port is taken, rather than being left waiting for answers that
+ * go to the first */
 TEST(SimulatorSerialHostTest, ClosesASecondClient) {
   SimulatorSerialHost host;
   ASSERT_TRUE(host.Begin(kPort));
@@ -66,7 +66,7 @@ TEST(SimulatorSerialHostTest, ClosesASecondClient) {
   close(second);
 }
 
-// the first client keeps its connection when a second is closed
+// Still connected, the first gets the answers as before.
 TEST(SimulatorSerialHostTest, KeepsTheFirstClientBesideASecond) {
   SimulatorSerialHost host;
   ASSERT_TRUE(host.Begin(kPort));
