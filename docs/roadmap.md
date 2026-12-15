@@ -1282,8 +1282,8 @@ copyright and licence, the sources are ASCII, and no header includes itself roun
 
 As built for F-13: `test/`, of fifteen files that tested the library, the simulator, the
 control program and the model side by side, keeps the library's; the simulator's tests lay in
-`test/Simulator/`, until item 52 moved them, the control program's in `test/Control/`, and the model's test beside the
-model in `test/model/`. `control/` stays one folder of fifteen, as it holds one program.
+`test/Simulator/`, the control program's in `test/Control/`, and the model's test beside the
+model in `test/model/`, until item 52 moved them. `control/` stays one folder of fifteen, as it holds one program.
 
 As built for F-15: every example checks `Init()`, which fails on a pin the board lacks, as a
 user who copies an example may set one; it then lights the board's LED and draws nothing, at 166

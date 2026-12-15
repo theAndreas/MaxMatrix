@@ -6,65 +6,13 @@
 #include "ControlLink.h"
 
 #include <gtest/gtest.h>
-#include <stdint.h>
 
 #include <string>
 #include <vector>
 
-#include "ControlCommand.h"
-#include "ControlPort.h"
-#include "MaxMatrixAttributes.h"
+#include "control/test/support/fixtures/unit/ControlLinkFixture.h"
 
 namespace {
-
-// A port whose other end is the test: what the link writes collects in
-// `written`, what the test puts into `incoming` arrives at the next Read(), and
-// `gone` ends the connection as a pulled cable would.
-class FakePort : public ControlPort {
- public:
-  bool open{true};
-  bool gone{false};
-  std::string written;
-  std::string incoming;
-
-  MAXMATRIX_NODISCARD bool IsOpen() const override { return open; }
-  bool Write(std::string const& data) override {
-    if (!open) {
-      return false;
-    }
-    written += data;
-    return true;
-  }
-  bool Read(std::string& data) override {
-    if (!open) {
-      return false;
-    }
-    data += incoming;
-    incoming.clear();
-    if (gone) {
-      open = false;
-    }
-    return open;
-  }
-  void Close() override { open = false; }
-};
-
-/* A link over a port that is a string each way, and the lines it has read. */
-class ControlLinkTest : public ::testing::Test {
- protected:
-  FakePort port_;
-  ControlLink link_{port_};
-  std::vector<std::string> lines_;
-
-  // Calls Task() and appends the lines it read to lines_, as the window logs
-  // them one after another; returns whether the port is still open.
-  bool Task() {
-    ControlLinkLines const read{link_.Task()};
-
-    lines_.insert(lines_.end(), read.lines.begin(), read.lines.end());
-    return read.open;
-  }
-};
 
 /* Opening the port resets an Uno, and a line sent before SerialControl has
  * started is lost; the link holds back until the sketch says ready. */
@@ -74,6 +22,7 @@ TEST_F(ControlLinkTest, IsNotReadyOnABoardBeforeItSaysSo) {
   EXPECT_FALSE(link_.IsReady());
 }
 
+// The caller is told, and nothing reaches the port.
 TEST_F(ControlLinkTest, SendsNothingToABoardBeforeItIsReady) {
   link_.Begin(true);
 
@@ -83,6 +32,7 @@ TEST_F(ControlLinkTest, SendsNothingToABoardBeforeItIsReady) {
   EXPECT_EQ(port_.written, "");
 }
 
+// The line as println() of the sketch ends it.
 TEST_F(ControlLinkTest, IsReadyOnceTheBoardSaysSo) {
   link_.Begin(true);
   port_.incoming = "ready\r\n";
@@ -92,6 +42,7 @@ TEST_F(ControlLinkTest, IsReadyOnceTheBoardSaysSo) {
   EXPECT_TRUE(link_.IsReady());
 }
 
+// The link adds the newline that ends a line for the board.
 TEST_F(ControlLinkTest, SendsALineOnceTheBoardIsReady) {
   link_.Begin(true);
   port_.incoming = "ready\r\n";
@@ -111,6 +62,7 @@ TEST_F(ControlLinkTest, IsReadyAtOnceWithTheSimulator) {
   EXPECT_TRUE(link_.IsReady());
 }
 
+// No ready has come, and none is waited for.
 TEST_F(ControlLinkTest, SendsALineAtOnceToTheSimulator) {
   link_.Begin(false);
 
@@ -131,6 +83,7 @@ TEST_F(ControlLinkTest, GivesNoLineBeforeItsEnd) {
   EXPECT_TRUE(lines_.empty());
 }
 
+// Two reads: the end of one line, a whole one, and the start of a third.
 TEST_F(ControlLinkTest, CutsWhatArrivesIntoLines) {
   link_.Begin(false);
   port_.incoming = "o";
@@ -154,35 +107,28 @@ TEST_F(ControlLinkTest, CutsALineThatNeverEnds) {
   EXPECT_EQ(lines_[0].size(), kControlLinkMaxLineLength);
 }
 
-/* A board unplugged: the link says so, with the lines that came before, and
- * takes no more commands. */
-class GoneLinkTest : public ControlLinkTest {
- protected:
-  void SetUp() override {
-    link_.Begin(false);
-    port_.incoming = "ok\r\n";
-    port_.gone = true;
-  }
-};
-
+// The window then shows the port as closed.
 TEST_F(GoneLinkTest, SaysThePortIsGone) {
   bool const open{Task()};
 
   EXPECT_FALSE(open);
 }
 
+// The last line arrives with the read that finds the port gone.
 TEST_F(GoneLinkTest, GivesTheLinesThatCameBefore) {
   Task();
 
   EXPECT_EQ(lines_, (std::vector<std::string>{"ok"}));
 }
 
+// The link was ready before, as with the simulator.
 TEST_F(GoneLinkTest, IsNoLongerReady) {
   Task();
 
   EXPECT_FALSE(link_.IsReady());
 }
 
+// The caller is told, as before the board was ready.
 TEST_F(GoneLinkTest, SendsNoMoreCommands) {
   Task();
 
@@ -206,21 +152,14 @@ TEST_F(ControlLinkTest, BeginForgetsHalfALine) {
   EXPECT_FALSE(link_.IsReady());
 }
 
-// The answer to picture with the first column `first` and the rest dark, as
-// SerialControl prints it.
-std::string Picture(char const* first) {
-  return std::string("picture=") + first +
-         std::string((2 * kControlNumberOfColumns) - 2, '0') + "\r\n";
-}
-
-/* The picture is asked for once per interval, and its answer is kept rather
- * than shown as a line. */
+// The window has nothing to draw until the first answer.
 TEST_F(ControlLinkTest, HasNoPictureBeforeAnAnswer) {
   link_.Begin(false);
 
   EXPECT_TRUE(link_.GetPicture().empty());
 }
 
+// The window asks with each tick of its timer; 10 ms are within the interval.
 TEST_F(ControlLinkTest, AsksForThePictureOncePerInterval) {
   link_.Begin(false);
 
@@ -230,6 +169,7 @@ TEST_F(ControlLinkTest, AsksForThePictureOncePerInterval) {
   EXPECT_EQ(port_.written, "picture\n");
 }
 
+// A first column that is not dark, with 31 dark ones behind it.
 TEST_F(ControlLinkTest, KeepsTheAnswerToPicture) {
   link_.Begin(false);
   link_.AskForPicture(1000);
@@ -241,6 +181,7 @@ TEST_F(ControlLinkTest, KeepsTheAnswerToPicture) {
   EXPECT_EQ(link_.GetPicture()[0], 0x81);
 }
 
+// The log would fill with twenty of them a second.
 TEST_F(ControlLinkTest, ShowsNoAnswerToPictureAsALine) {
   link_.Begin(false);
   link_.AskForPicture(1000);
@@ -263,6 +204,7 @@ TEST_F(ControlLinkTest, AsksNotAgainBeforeTheInterval) {
   EXPECT_EQ(port_.written, "picture\n");
 }
 
+// The first millisecond at which the next question is due.
 TEST_F(ControlLinkTest, AsksAgainAfterTheInterval) {
   link_.Begin(false);
   link_.AskForPicture(1000);
@@ -285,6 +227,7 @@ TEST_F(ControlLinkTest, WaitsForALostAnswerUntilTheTimeout) {
   EXPECT_EQ(port_.written, "picture\n");
 }
 
+// The first millisecond at which the second is over.
 TEST_F(ControlLinkTest, AsksAgainWhenAnAnswerIsLost) {
   link_.Begin(false);
   link_.AskForPicture(0);
@@ -309,6 +252,7 @@ TEST_F(ControlLinkTest, DropsAPictureAskedForBeforeACommand) {
   EXPECT_EQ(lines_, (std::vector<std::string>{"ok"}));
 }
 
+// The second answer, which shows the matrix with the dot lit.
 TEST_F(ControlLinkTest, KeepsThePictureAskedForAfterTheCommand) {
   link_.Begin(false);
   link_.AskForPicture(0);
@@ -337,6 +281,7 @@ TEST_F(ControlLinkTest, ShowsTheReadyOfABoardStartedAgain) {
   EXPECT_EQ(lines_, (std::vector<std::string>{"ready"}));
 }
 
+// At the next interval, 50 ms on, with the first question unanswered.
 TEST_F(ControlLinkTest, AsksAgainWhenTheBoardHasStartedAgain) {
   link_.Begin(false);
   link_.AskForPicture(0);

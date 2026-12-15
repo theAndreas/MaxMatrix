@@ -61,12 +61,13 @@ target_link_libraries(ArduinoMock PUBLIC Max7219Model)
 target_compile_definitions(ArduinoMock PUBLIC ARDUINO_ARCH_AVR)
 
 # The MAX7219 model on its own, once: it does not depend on the transfer path.
-add_executable(Max7219Test test/model/Max7219Test.cpp)
+add_executable(Max7219Test test/unit/model/Max7219Test.cpp)
 set_target_properties(Max7219Test PROPERTIES CXX_STANDARD ${TestStandard})
 target_link_libraries(Max7219Test PRIVATE Max7219Model GTest::gtest_main)
 # The root, so that a test includes what it shares as "test/support/...", as add_host_tests() of checks.cmake has it.
 target_include_directories(Max7219Test PRIVATE ${PROJECT_SOURCE_DIR})
-gtest_discover_tests(Max7219Test TEST_PREFIX "model/" NO_PRETTY_VALUES)
+gtest_discover_tests(Max7219Test TEST_PREFIX "model/" NO_PRETTY_VALUES PROPERTIES LABELS unit)
+add_dependencies(unit_tests Max7219Test)
 
 # The simulator's hosts once as well, the web host and the serial port on TCP: they know neither the library nor the
 # sketch, and the WebSocket half is tested on its own, without a network.
@@ -105,12 +106,14 @@ add_dependencies(unit_tests SimulatorTest)
 # The control program, and its classes without a window once: they know neither the library nor the sketch. Its ports
 # are tested against a pseudo terminal and against the simulator's serial host, on a port of its own.
 add_subdirectory(control)
-foreach(Test ControlCommandTest ControlLinkTest ControlPortTest)
-    add_executable(${Test} test/Control/${Test}.cpp)
+foreach(Test ControlCommandTest ControlLinkTest ControlSerialPortTest ControlTcpPortTest)
+    add_executable(${Test} control/test/unit/${Test}.cpp)
     set_target_properties(${Test} PROPERTIES CXX_STANDARD ${TestStandard})
     target_link_libraries(${Test} PRIVATE Control SimulatorHosts GTest::gtest_main)
     target_include_directories(${Test} PRIVATE ${PROJECT_SOURCE_DIR})
-    gtest_discover_tests(${Test} TEST_PREFIX "control/" NO_PRETTY_VALUES PROPERTIES RESOURCE_LOCK ${Test})
+    gtest_discover_tests(${Test} TEST_PREFIX "control/" NO_PRETTY_VALUES
+                         PROPERTIES LABELS unit RESOURCE_LOCK ${Test})
+    add_dependencies(unit_tests ${Test})
 endforeach()
 
 # The script of the simulator's page, against stand-ins for the DOM, the WebSocket and a board on Web Serial. Node is no
