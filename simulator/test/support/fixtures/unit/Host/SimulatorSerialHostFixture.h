@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* What the tests of SimulatorSerialHostTest.cpp share: a client on loopback,
- * and the tick that serves it. */
+// What the tests of SimulatorSerialHostTest.cpp share: a client on loopback,
+// and the tick that serves it.
 #ifndef MAXMATRIX_SIMULATOR_TEST_SUPPORT_FIXTURES_UNIT_HOST_SIMULATORSERIALHOSTFIXTURE_H_
 #define MAXMATRIX_SIMULATOR_TEST_SUPPORT_FIXTURES_UNIT_HOST_SIMULATORSERIALHOSTFIXTURE_H_
 

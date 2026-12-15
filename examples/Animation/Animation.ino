@@ -48,17 +48,17 @@ void loop() {
   if (matrix.GetState() == max_matrix::State::kNone) {
     return;
   }
-  /* a step only every 40 ms; the rest of loop() is free for other
-   * work */
+  // a step only every 40 ms; the rest of loop() is free for other
+  // work
   if (!step_interval.IsDue(millis())) {
     return;
   }
 
-  /* without the batch the matrix would show the frame without a ball in
-   * between, as a flicker */
+  // without the batch the matrix would show the frame without a ball in
+  // between, as a flicker
   max_matrix::Batch const batch{matrix};
   matrix.SetDot(Point{X{ball_x}, Y{ball_y}}, false);
-  /* turn round at an edge rather than leave the matrix */
+  // turn round at an edge rather than leave the matrix
   if (((ball_x + step_x) < 0) ||
       ((ball_x + step_x) >= matrix.GetNumberOfColumns())) {
     step_x = static_cast<int8_t>(-step_x);

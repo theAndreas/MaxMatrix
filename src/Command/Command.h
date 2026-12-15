@@ -140,10 +140,8 @@ class Command {
   MAXMATRIX_NODISCARD Result<uint16_t> ConvertToNumber(
       uint_fast8_t text, uint_fast16_t maximum) const;
 
-  /*
-   * As internal::Text is, the class is handed the matrix by every call rather
-   * than keeping a reference to it.
-   */
+  // As internal::Text is, the class is handed the matrix by every call rather
+  // than keeping a reference to it.
   array<char, MAXMATRIX_COMMAND_LINE_LENGTH + 1> line_;
   array<char, MAXMATRIX_COMMAND_LINE_LENGTH + 1> shift_text_;
   uint8_t line_length_{0};

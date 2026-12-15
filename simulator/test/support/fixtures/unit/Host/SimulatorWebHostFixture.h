@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The port of SimulatorWebHostTest.cpp. */
+// The port of SimulatorWebHostTest.cpp.
 #ifndef MAXMATRIX_SIMULATOR_TEST_SUPPORT_FIXTURES_UNIT_HOST_SIMULATORWEBHOSTFIXTURE_H_
 #define MAXMATRIX_SIMULATOR_TEST_SUPPORT_FIXTURES_UNIT_HOST_SIMULATORWEBHOSTFIXTURE_H_
 

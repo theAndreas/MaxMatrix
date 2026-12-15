@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Text and sprites: drawn, shifting in to its end, over again, and held. */
+// Text and sprites: drawn, shifting in to its end, over again, and held.
 
 #include <avr/pgmspace.h>
 #include <gtest/gtest.h>
@@ -32,8 +32,8 @@ TEST_F(TextTest, TextInFlashDrawsAsInRam) {
   EXPECT_EQ(LeftEdge(matrix_, 12), in_ram);
 }
 
-/* "\xC3\x84", A umlaut in UTF-8, is one char, read from flash a byte at a
- * time */
+// "\xC3\x84", A umlaut in UTF-8, is one char, read from flash a byte at a
+// time
 TEST_F(TextTest, TextInFlashDecodesUtf8AsInRam) {
   ASSERT_EQ(matrix_.SetText("\xC3\x84").GetError(), Error::kOk);
   std::vector<uint8_t> const in_ram{LeftEdge(matrix_, 6)};
@@ -102,8 +102,8 @@ TEST_F(TextTest, TextShiftInRamAfterOneInFlashReadsRam) {
   EXPECT_EQ(RightEdge(matrix_, 15), in_ram);
 }
 
-/* a table of texts lies in flash with PROGMEM, where F() cannot be written;
- * FromFlash() hands one on as F() does */
+// a table of texts lies in flash with PROGMEM, where F() cannot be written;
+// FromFlash() hands one on as F() does
 TEST_F(TextTest, TextFromAFlashTableShiftsAsInRam) {
   static char const kTableText[] PROGMEM = "Hi";
   ASSERT_EQ(matrix_.SetTextWithShift("Hi").GetError(), Error::kOk);
@@ -118,8 +118,8 @@ TEST_F(TextTest, TextFromAFlashTableShiftsAsInRam) {
   EXPECT_EQ(RightEdge(matrix_, 9), in_ram);
 }
 
-/* SetTextWithShift() took a char*, though the shift only reads the text, so
- * that a sketch could not make its text const */
+// SetTextWithShift() took a char*, though the shift only reads the text, so
+// that a sketch could not make its text const
 TEST_F(TextTest, ConstTextShiftsToItsEnd) {
   char const text[] = "Hello World!";
   ASSERT_EQ(matrix_.SetTextWithShift(text).GetError(), Error::kOk);
@@ -144,7 +144,7 @@ TEST_F(TextTest, RepeatingTextStartsOverAfterTheSpaceBehindItsLastChar) {
                                   0x44, 0x7D, 0x40, 0x00}));
 }
 
-/* "Hi" alone ends after its nine columns and the call that finds its end */
+// "Hi" alone ends after its nine columns and the call that finds its end
 TEST_F(TextTest, RepeatingTextGoesOnPastItsEnd) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hi", true).GetError(), Error::kOk);
 
@@ -153,8 +153,8 @@ TEST_F(TextTest, RepeatingTextGoesOnPastItsEnd) {
   EXPECT_EQ(matrix_.GetState(), State::kStringShift);
 }
 
-/* a text that repeats but has no char of the font ends at once, rather than
- * reading itself over and over in one call */
+// a text that repeats but has no char of the font ends at once, rather than
+// reading itself over and over in one call
 TEST_F(TextTest, RepeatingTextWithoutAKnownCharEnds) {
   ASSERT_EQ(matrix_.SetTextWithShift("\x01\x02", true).GetError(), Error::kOk);
 
@@ -173,8 +173,8 @@ TEST_F(TextTest, StopShiftEndsARepeatingText) {
   EXPECT_EQ(matrix_.GetState(), State::kReady);
 }
 
-/* the picture as it stood when the shift was stopped stays, whatever calls of
- * ShiftStep() come after */
+// the picture as it stood when the shift was stopped stays, whatever calls of
+// ShiftStep() come after
 TEST_F(TextTest, StopShiftHoldsThePicture) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hello ", true).GetError(), Error::kOk);
   ShiftSteps(matrix_, 20);
@@ -228,8 +228,8 @@ TEST_F(TextTest, SpriteDrawsItsWidthAndHeightFromItsCorner) {
                                    }));
 }
 
-/* a sprite wider than its columns read past its array; it is drawn as wide as
- * its columns, and the column beside them stays as it is */
+// a sprite wider than its columns read past its array; it is drawn as wide as
+// its columns, and the column beside them stays as it is
 TEST_F(TextTest, SpriteWiderThanItsColumnsIsDrawnAsWideAsThey) {
   Sprite const too_wide{
       kSpriteMaxWidth + 1, 8, {{0x01, 0x01, 0x01, 0x01, 0x01}}};
@@ -249,7 +249,7 @@ TEST_F(TextTest, SpriteWiderThanItsColumnsIsDrawnAsWideAsThey) {
                                    }));
 }
 
-/* a sprite higher than a module read bits beyond its bytes, as a bitmap did */
+// a sprite higher than a module read bits beyond its bytes, as a bitmap did
 TEST_F(TextTest, SpriteHigherThanAModuleIsDrawnEightHigh) {
   Sprite const too_high{1, 9, {{0x01, 0x00, 0x00, 0x00, 0x00}}};
   matrix_.FillRect(Point{X{0}, Y{0}}, Point{X{31}, Y{7}}, true);
@@ -299,8 +299,8 @@ TEST_F(TextTest, TextEndsAtTheEndOfItsSpanWithoutANullCharacter) {
                                    }));
 }
 
-/* as SetText(), the shift of a text ends at the end of its span: "Hi" ends
- * with the space behind its i */
+// as SetText(), the shift of a text ends at the end of its span: "Hi" ends
+// with the space behind its i
 TEST_F(TextTest, TextShiftEndsAtTheEndOfItsSpanWithoutANullCharacter) {
   char const longer[] = "Hi!!";
   ASSERT_EQ(matrix_.SetTextWithShift(span<char const>{longer, 2}).GetError(),
@@ -313,8 +313,8 @@ TEST_F(TextTest, TextShiftEndsAtTheEndOfItsSpanWithoutANullCharacter) {
                                   0x40, 0x00}));
 }
 
-/* a text with a char the font lacks draws the chars before it, as SetText()
- * promises: the I of 0x41, 0x7F, 0x41 */
+// a text with a char the font lacks draws the chars before it, as SetText()
+// promises: the I of 0x41, 0x7F, 0x41
 TEST_F(TextTest, TextWithAnUnknownCharDrawsTheCharsBeforeIt) {
   Error const error{matrix_.SetText("I\x01").GetError()};
 
@@ -331,8 +331,8 @@ TEST_F(TextTest, TextWithAnUnknownCharDrawsTheCharsBeforeIt) {
                                    }));
 }
 
-/* no space between chars sets them side by side: the I of 0x41, 0x7F, 0x41
- * twice */
+// no space between chars sets them side by side: the I of 0x41, 0x7F, 0x41
+// twice
 TEST_F(TextTest, NoSpaceBetweenCharsSetsThemSideBySide) {
   matrix_.SetSpaceBetweenChars(0);
 
@@ -350,8 +350,8 @@ TEST_F(TextTest, NoSpaceBetweenCharsSetsThemSideBySide) {
                                    }));
 }
 
-/* the first step of a char brought two of its columns at once, though the
- * interval is the time per column: '#' brings 0x14 first */
+// the first step of a char brought two of its columns at once, though the
+// interval is the time per column: '#' brings 0x14 first
 TEST_F(TextTest, CharShiftBringsOneColumnPerStep) {
   ASSERT_EQ(matrix_.SetCharWithShift('#').GetError(), Error::kOk);
 
@@ -372,8 +372,8 @@ TEST_F(TextTest, CharShiftEndsWithTheSpaceBehindIt) {
             (std::vector<uint8_t>{0x14, 0x3E, 0x14, 0x3E, 0x14, 0x00}));
 }
 
-/* a text ends with the space behind its last char: the end of a text brought
- * one more empty column; "Hi" is 7F 08 08 7F, the space, 44 7D 40 */
+// a text ends with the space behind its last char: the end of a text brought
+// one more empty column; "Hi" is 7F 08 08 7F, the space, 44 7D 40
 TEST_F(TextTest, TextShiftEndsWithTheSpaceBehindItsLastChar) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hi").GetError(), Error::kOk);
 

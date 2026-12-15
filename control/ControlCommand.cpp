@@ -19,8 +19,8 @@
 
 namespace {
 
-/* a column of picture is two hex digits, and the first that hex writes as a
- * letter */
+// a column of picture is two hex digits, and the first that hex writes as a
+// letter
 constexpr uint8_t kHexBase{16u};
 constexpr uint8_t kFirstLetterDigit{10u};
 

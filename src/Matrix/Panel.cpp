@@ -31,11 +31,11 @@ namespace internal {
 
 namespace {
 
-/* a line of the panel is a byte, one dot per bit */
+// a line of the panel is a byte, one dot per bit
 constexpr uint8_t kDotsPerLine{8};
 
-/* the upper bits of each half, pair and neighbour of a byte, which
- * ReverseByte() swaps with the lower ones */
+// the upper bits of each half, pair and neighbour of a byte, which
+// ReverseByte() swaps with the lower ones
 constexpr Byte kUpperHalf{0xF0};
 constexpr Byte kUpperPairs{0xCC};
 constexpr Byte kUpperBits{0xAA};
@@ -206,10 +206,8 @@ void Panel::DrawLine(Point from, Point to, bool value) {
   }
 }
 
-/*
- * The four edges, each a rectangle of one row or column between two corners:
- * the corners beside `corner` share its row or its column.
- */
+// The four edges, each a rectangle of one row or column between two corners:
+// the corners beside `corner` share its row or its column.
 void Panel::DrawRect(Point corner, Point opposite_corner, bool value) {
   int16_t const x0{corner.x.number};
   int16_t const y0{corner.y.number};

@@ -37,13 +37,13 @@ TEST_P(TakenPortTest, IsTaken) {
   EXPECT_EQ(options.GetPort(), GetParam().value);
 }
 
-/* Bug: atoi() and a cast to unsigned short turned --port 70000 into port 4464,
- * so the simulator listened somewhere else than asked, without a word. */
+// Bug: atoi() and a cast to unsigned short turned --port 70000 into port 4464,
+// so the simulator listened somewhere else than asked, without a word.
 constexpr std::array<RefusedValue, 9> kRefusedPorts{{
     {"Zero", "0"},
     {"OneBeyondTheGreatest", "65536"},
     {"FarBeyondTheGreatest", "70000"},
-    /* 2^64 + 80, port 80 if the digits wrapped round a uint64_t */
+    // 2^64 + 80, port 80 if the digits wrapped round a uint64_t
     {"BeyondAUint64", "18446744073709551696"},
     {"Negative", "-1"},
     {"Sign", "+80"},
@@ -94,8 +94,8 @@ TEST_P(TakenDurationTest, IsTakenInMilliseconds) {
   EXPECT_EQ(options.GetRunFor(), GetParam().value);
 }
 
-/* Bug: atof() took --for 2x as two seconds, and turned -1 and 1e10 into a value
- * a cast to uint32_t is undefined for. */
+// Bug: atof() took --for 2x as two seconds, and turned -1 and 1e10 into a value
+// a cast to uint32_t is undefined for.
 constexpr std::array<RefusedValue, 9> kRefusedDurations{{
     {"OneBeyondTheGreatest", "4294967.296"},
     {"LessThanAMillisecond", "0.0009"},

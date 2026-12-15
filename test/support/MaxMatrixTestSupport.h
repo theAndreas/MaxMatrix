@@ -29,18 +29,18 @@
 constexpr uint8_t kDataInPin{11};
 constexpr uint8_t kChipSelectPin{10};
 constexpr uint8_t kClockPin{13};
-/* the chain of the examples; the tests of other lengths make their own */
+// the chain of the examples; the tests of other lengths make their own
 constexpr uint8_t kNumberOfModules{4};
 constexpr uint8_t kNumberOfColumns{kNumberOfModules *
                                    max_matrix::kColumnNumberOfModule};
-/* a row of the whole panel, one byte per module */
+// a row of the whole panel, one byte per module
 using PanelRow = max_matrix::array<max_matrix::Byte, kNumberOfModules>;
 
-/* an array that is no font, for SetFont() */
+// an array that is no font, for SetFont()
 constexpr auto kNoFont PROGMEM{
     max_matrix::make_array<uint8_t>('G', 1, 32, 126, 8)};
 
-/* every error by name, in the order of the enum */
+// every error by name, in the order of the enum
 constexpr std::array<char const*, 9> kErrorNames{
     {"Error::kOk", "Error::kOutOfRange", "Error::kUnknownChar",
      "Error::kNoText", "Error::kNotANumber", "Error::kUnknownCommand",
@@ -52,19 +52,18 @@ constexpr uint8_t kNumberOfErrors{kErrorNames.size()};
  * print a type differently in a file that did not */
 namespace max_matrix {
 
-/* GoogleTest would print an error as its number */
+// GoogleTest would print an error as its number
 void PrintTo(Error error, std::ostream* out);
 
-/* what Feed() returns, compared with a state as with an error: a line is done
- * only if it did not fail as well */
+// what Feed() returns, compared with a state as with an error: a line is done
+// only if it did not fail as well
 bool operator==(Result<CommandState> const& result, CommandState state);
 
 void PrintTo(Result<CommandState> const& result, std::ostream* out);
 
 }  // namespace max_matrix
 
-/* where Command answers in a test: a Print that keeps what it is given
- */
+// where Command answers in a test: a Print that keeps what it is given
 class TextPrint final : public Print {
  public:
   std::string text;
@@ -75,7 +74,7 @@ class TextPrint final : public Print {
   }
 };
 
-/* the text of F() and GetErrorText(), which lies in RAM on the host */
+// the text of F() and GetErrorText(), which lies in RAM on the host
 std::string Text(__FlashStringHelper const* text);
 
 /* What the library reported, with MAXMATRIX_DEV_ERROR_DETECT on: the definition
@@ -86,24 +85,24 @@ using Report = std::pair<std::string, max_matrix::Error>;
 constexpr bool kDevErrorDetect{MAXMATRIX_DEV_ERROR_DETECT == 1};
 extern std::vector<Report> reports;
 
-/* GoogleTest prints a vector element by element, where a failed memcmp only
- * says that something differs */
+// GoogleTest prints a vector element by element, where a failed memcmp only
+// says that something differs
 std::vector<uint8_t> Bytes(max_matrix::span<uint8_t const> data);
 
-/* the bits of each byte, as numbers, so that a test compares the buffer with
- * the display or with numbers it writes down */
+// the bits of each byte, as numbers, so that a test compares the buffer with
+// the display or with numbers it writes down
 std::vector<uint8_t> Bytes(max_matrix::span<max_matrix::Byte const> data);
 
-/* the library sends the pair of module 0 first, so it ends up in the chip at
- * the far end of the chain */
+// the library sends the pair of module 0 first, so it ends up in the chip at
+// the far end of the chain
 Max7219 const& ChipOfModule(size_t module);
 
-/* one register of every chip, module 0 first, so that a test compares them all
- * with what it writes down */
+// one register of every chip, module 0 first, so that a test compares them all
+// with what it writes down
 std::vector<uint8_t> ChipValues(uint8_t Max7219::* value);
 
-/* what the chain shows, laid out like the buffer: a column of a module is a
- * digit, a row a segment */
+// what the chain shows, laid out like the buffer: a column of a module is a
+// digit, a row a segment
 std::vector<uint8_t> Display();
 
 class MaxMatrixTest : public ::testing::Test {
@@ -138,28 +137,27 @@ class MaxMatrixTest : public ::testing::Test {
 constexpr std::array<max_matrix::MatrixOrientation, 2> kMatrixOrientations{
     {max_matrix::MatrixOrientation::k0, max_matrix::MatrixOrientation::k180}};
 
-/* all eight, in the order of the model's kMax7219Wirings, which
- * PanelModuleTest checks */
+// all eight, in the order of the model's kMax7219Wirings, which
+// PanelModuleTest checks
 constexpr std::array<max_matrix::ModuleType, 8> kModuleTypes{
     {max_matrix::ModuleType::kDr0Cr0Rr0, max_matrix::ModuleType::kDr0Cr0Rr1,
      max_matrix::ModuleType::kDr0Cr1Rr0, max_matrix::ModuleType::kDr0Cr1Rr1,
      max_matrix::ModuleType::kDr1Cr0Rr0, max_matrix::ModuleType::kDr1Cr0Rr1,
      max_matrix::ModuleType::kDr1Cr1Rr0, max_matrix::ModuleType::kDr1Cr1Rr1}};
 
-/* the name of a module type as the model names its wiring, DR0CR0RR0 to
- * DR1CR1RR1 */
+// the name of a module type as the model names its wiring, DR0CR0RR0 to
+// DR1CR1RR1
 std::string ModuleTypeName(max_matrix::ModuleType module_type);
 
-/* the name of a mapping, its matrix orientation and its module type, as
- * 180_FC16
- */
+// the name of a mapping, its matrix orientation and its module type, as
+// 180_FC16
 std::string MappingName(max_matrix::MatrixOrientation matrix_orientation,
                         max_matrix::ModuleType module_type);
 
 using MappingPair =
     std::tuple<max_matrix::MatrixOrientation, max_matrix::ModuleType>;
 
-/* the name of a case of MaxMatrixMappingTest, as 180_FC16 */
+// the name of a case of MaxMatrixMappingTest, as 180_FC16
 std::string MappingPairName(::testing::TestParamInfo<MappingPair> const& info);
 
 /* every test of this fixture runs in all sixteen combinations of matrix
@@ -176,10 +174,10 @@ class MaxMatrixMappingTest : public MaxMatrixTest,
   }
 };
 
-/* whether the dot at x, y is lit in the pattern the tests draw */
+// whether the dot at x, y is lit in the pattern the tests draw
 bool Pattern(int16_t x, int16_t y);
 
-/* a picture as rows of '#' and '.', so that a failure prints both pictures */
+// a picture as rows of '#' and '.', so that a failure prints both pictures
 template <typename DotType>
 std::vector<std::string> Picture(DotType dot,
                                  uint8_t columns = kNumberOfColumns) {
@@ -194,11 +192,11 @@ std::vector<std::string> Picture(DotType dot,
   return rows;
 }
 
-/* the picture as the library reports it, through GetDot */
+// the picture as the library reports it, through GetDot
 std::vector<std::string> ShownPicture(max_matrix::Matrix& matrix);
 
-/* the columns at the right edge of the panel, as numbers, where a char that
- * shifts in shows what it has brought so far */
+// the columns at the right edge of the panel, as numbers, where a char that
+// shifts in shows what it has brought so far
 std::vector<uint8_t> RightEdge(max_matrix::Matrix const& matrix,
                                uint8_t width = 3);
 
@@ -209,18 +207,18 @@ max_matrix::Result<max_matrix::CommandState> FeedLine(
     max_matrix::Command& command, max_matrix::Matrix& matrix,
     std::string const& line, Print& answer);
 
-/* the columns at the left edge of the panel, as numbers, where a text set
- * with SetText() starts */
+// the columns at the left edge of the panel, as numbers, where a text set
+// with SetText() starts
 std::vector<uint8_t> LeftEdge(max_matrix::Matrix const& matrix, uint8_t width);
 
-/* steps the shift running now until it is done, at most 1000 steps, and
- * returns the steps it took */
+// steps the shift running now until it is done, at most 1000 steps, and
+// returns the steps it took
 uint16_t ShiftUntilReady(max_matrix::Matrix& matrix);
 
-/* steps the shift running now as often as `steps` says */
+// steps the shift running now as often as `steps` says
 void ShiftSteps(max_matrix::Matrix& matrix, uint16_t steps);
 
-/* draws Pattern() on the whole panel, dot by dot */
+// draws Pattern() on the whole panel, dot by dot
 void DrawPattern(max_matrix::Matrix& matrix);
 
 #endif  // MAXMATRIX_TEST_SUPPORT_MAXMATRIXTESTSUPPORT_H_

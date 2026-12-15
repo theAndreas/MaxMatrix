@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The control program's TCP port, against the simulator's serial host on
- * loopback. */
+// The control program's TCP port, against the simulator's serial host on
+// loopback.
 
 #include "ControlTcpPort.h"
 

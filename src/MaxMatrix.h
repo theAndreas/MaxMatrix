@@ -151,9 +151,9 @@ class Matrix {
   Matrix(DataInPin data_in_pin, ChipSelectPin chip_select_pin,
          ClockPin clock_pin, span<Byte> buffer);
 
-// The reference documents both transfer paths: Doxyfile.project defines
-// MAXMATRIX_DOXYGEN, which no build does, and defined() is no switch of the
-// configuration (T-27), so -Wundef stays quiet.
+/* The reference documents both transfer paths: Doxyfile.project defines
+ * MAXMATRIX_DOXYGEN, which no build does, and defined() is no switch of the
+ * configuration (T-27), so -Wundef stays quiet. */
 #if MAXMATRIX_USE_SPI || defined(MAXMATRIX_DOXYGEN)
   /*!
    * \brief Makes a matrix on the chain on this bus and at this pin CS, in the
@@ -720,12 +720,12 @@ class Buffer {
 
 }  // namespace internal
 
-// misc-multiple-inheritance, suppressed below: the buffer is a base of its own,
-// so that it is made before the Matrix it is handed to (internal::Buffer); it
-// is private and has no virtual function, so that nothing but the constructor
-// reaches it. C-8, as both bases are reused by deriving: the buffer for that
-// order, and Matrix, as a MatrixOf is the matrix a sketch hands wherever one is
-// taken, Command::Feed() and Batch among them, without its length.
+/* misc-multiple-inheritance, suppressed below: the buffer is a base of its own,
+ * so that it is made before the Matrix it is handed to (internal::Buffer); it
+ * is private and has no virtual function, so that nothing but the constructor
+ * reaches it. C-8, as both bases are reused by deriving: the buffer for that
+ * order, and Matrix, as a MatrixOf is the matrix a sketch hands wherever one is
+ * taken, Command::Feed() and Batch among them, without its length. */
 /*!
  * \brief A Matrix with the buffer for a chain of `NumberOfModules` modules.
  *

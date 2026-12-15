@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The lines a control page or program sends, carried out on a matrix. */
+// The lines a control page or program sends, carried out on a matrix.
 
 #include <gtest/gtest.h>
 #include <stdint.h>
@@ -17,8 +17,8 @@
 namespace max_matrix {
 namespace {
 
-/* "Hi!" is 7F 08 08 7F, the space, 44 7D 40, the space, 5F; the "xx" before it
- * reached to the eleventh column */
+// "Hi!" is 7F 08 08 7F, the space, 44 7D 40, the space, 5F; the "xx" before it
+// reached to the eleventh column
 TEST_F(CommandTest, TextReplacesThePanelWithItsText) {
   matrix_.SetText("xx");
 
@@ -90,7 +90,7 @@ TEST_F(CommandTest, ClearDarkensThePanel) {
   EXPECT_EQ(Display(), Dark());
 }
 
-/* a line the matrix refuses, and why */
+// a line the matrix refuses, and why
 struct RefusedLine {
   char const* name;
   char const* line;
@@ -106,7 +106,7 @@ constexpr std::array<RefusedLine, 16> kRefusedLines{{
     {"SpeedAbove65535", "speed=65536\n", Error::kOutOfRange},
     {"SpeedAboveEveryCount", "speed=99999999999999999999\n",
      Error::kOutOfRange},
-    /* 2^32, which a count in 32 bits wraps round to 0, a speed it would take */
+    // 2^32, which a count in 32 bits wraps round to 0, a speed it would take
     {"SpeedOf2To32", "speed=4294967296\n", Error::kOutOfRange},
     {"NegativeSpace", "space=-1\n", Error::kNotANumber},
     {"SetDotOfOneNumber", "setDot=5\n", Error::kNotANumber},
@@ -154,8 +154,8 @@ TEST_F(CommandTest, EmptyLineLeavesItPending) {
   EXPECT_EQ(result, CommandState::kPending);
 }
 
-/* a line is carried out at its end, and not before: the chips keep the 5 Init()
- * gave them */
+// a line is carried out at its end, and not before: the chips keep the 5 Init()
+// gave them
 TEST_F(CommandTest, LineWithoutItsEndIsPending) {
   Result<CommandState> const result{Send("intensity=8")};
 
@@ -171,8 +171,8 @@ TEST_F(CommandTest, LineWithoutItsEndIsNotAnswered) {
   EXPECT_EQ(answer_.text, "");
 }
 
-/* a line cut short would carry out a different command, so a line too long is
- * dropped whole; the next one is read */
+// a line cut short would carry out a different command, so a line too long is
+// dropped whole; the next one is read
 TEST_F(CommandTest, LineTooLongDrawsNothing) {
   Send("text=" + std::string(MAXMATRIX_COMMAND_LINE_LENGTH, 'x') + "\n");
 
@@ -189,8 +189,8 @@ TEST_F(CommandTest, LineAfterALineTooLongIsCarriedOut) {
             (std::vector<uint8_t>{2, 2, 2, 2}));
 }
 
-/* a line and the one line back a program pairs it with; an empty line has
- * none */
+// a line and the one line back a program pairs it with; an empty line has
+// none
 struct AnsweredLine {
   char const* name;
   char const* line;
@@ -227,8 +227,8 @@ TEST_F(CommandTest, LineTooLongIsAnsweredWithItsError) {
   EXPECT_EQ(answer_.text, "error: line too long\r\n");
 }
 
-/* picture answers in place of ok, with two hex digits for every column: "Hi" is
- * 7F 08 08 7F, the space, 44 7D 40 */
+// picture answers in place of ok, with two hex digits for every column: "Hi" is
+// 7F 08 08 7F, the space, 44 7D 40
 TEST_F(CommandTest, PictureIsAnsweredWithTheColumns) {
   matrix_.SetText("Hi");
 
@@ -266,7 +266,7 @@ TEST_F(CommandTest, PictureWithAValueIsUnknown) {
   EXPECT_EQ(result, Error::kUnknownCommand);
 }
 
-/* Command on the panel in every mapping. */
+// Command on the panel in every mapping.
 class CommandMappingTest : public MaxMatrixMappingTest {};
 
 INSTANTIATE_TEST_SUITE_P(

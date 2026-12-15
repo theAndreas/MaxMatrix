@@ -1,12 +1,12 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Binary constants as the Arduino core defines them in binary.h, generated for
- * B00000000 to B11111111. */
+// Binary constants as the Arduino core defines them in binary.h, generated for
+// B00000000 to B11111111.
 #ifndef MAXMATRIX_TEST_MOCK_BINARY_H_
 #define MAXMATRIX_TEST_MOCK_BINARY_H_
 
-/* The names of the Arduino core, which the library calls by them. */
+// The names of the Arduino core, which the library calls by them.
 // NOLINTBEGIN(readability-identifier-naming)
 
 #define B00000000 0

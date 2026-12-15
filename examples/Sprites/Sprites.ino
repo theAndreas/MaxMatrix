@@ -60,8 +60,8 @@ void loop() {
 
   for (int16_t x{matrix.GetNumberOfColumns()}; x >= -width; x--) {
     {
-      /* cleared and drawn again as one picture, so that the column it left goes
-       * dark without a flicker */
+      // cleared and drawn again as one picture, so that the column it left goes
+      // dark without a flicker
       max_matrix::Batch const batch{matrix};
       matrix.Clear();
       matrix.SetSprite(Point{X{x}, kSpriteY},

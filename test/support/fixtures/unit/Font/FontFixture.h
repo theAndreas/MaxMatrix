@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The fixtures of FontTest.cpp: fonts of a sketch's own, chars beyond ASCII,
- * and what is no font. */
+// The fixtures of FontTest.cpp: fonts of a sketch's own, chars beyond ASCII,
+// and what is no font.
 #ifndef MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_FONT_FONTFIXTURE_H_
 #define MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_FONT_FONTFIXTURE_H_
 
@@ -34,11 +34,11 @@ constexpr auto kWideFont PROGMEM{
     make_array<uint8_t>('F', 1, 'W', 'W', 8, 8, 0x01, 0x02, 0x04, 0x08, 0x10,
                         0x20, 0x40, 0x80)};  // W, a diagonal
 
-/* The tests on the fixture take the name of the file, as TS-7 asks. */
+// The tests on the fixture take the name of the file, as TS-7 asks.
 class FontTest : public MaxMatrixTest {};
 
-/* a char beyond ASCII of the default font, its two bytes of UTF-8 and its
- * latin-1 code */
+// a char beyond ASCII of the default font, its two bytes of UTF-8 and its
+// latin-1 code
 struct CharBeyondAscii {
   char const* name;
   char const* utf8;
@@ -58,17 +58,17 @@ constexpr std::array<CharBeyondAscii, 8> kCharsBeyondAscii{{
 
 class CharBeyondAsciiTest : public ::testing::TestWithParam<CharBeyondAscii> {};
 
-/* "ab" as it ends on the panel: a, the space, b, the space */
+// "ab" as it ends on the panel: a, the space, b, the space
 inline std::vector<uint8_t> Ab() {
   return {0x20, 0x54, 0x54, 0x78, 0x00, 0x7F, 0x44, 0x44, 0x38, 0x00};
 }
 
-/* the name of a case that is the code of a char */
+// the name of a case that is the code of a char
 inline std::string CodeName(::testing::TestParamInfo<uint16_t> const& info) {
   return "Code" + std::to_string(info.param);
 }
 
-/* what SetFont() refuses, and why */
+// what SetFont() refuses, and why
 struct BadFont {
   char const* name;
   uint8_t const* font;
@@ -110,7 +110,7 @@ constexpr std::array<BadFont, 12> kBadFonts{{
     {"ArrayOneShort", kDigitFont.data(), kDigitFont.size() - 1},
 }};
 
-/* only what starts as a font and fills its array is taken */
+// only what starts as a font and fills its array is taken
 class BadFontTest : public MaxMatrixTest,
                     public ::testing::WithParamInterface<BadFont> {
  protected:

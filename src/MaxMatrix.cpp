@@ -186,7 +186,7 @@ Status Matrix::Init() {
   }
   state_ = State::kInit;
 
-  /* initialize registers, turn all LEDs off */
+  // initialize registers, turn all LEDs off
   panel_.GetWired().Clear();
   Update();
 

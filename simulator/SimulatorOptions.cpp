@@ -23,14 +23,14 @@
 
 namespace {
 
-/* the milliseconds of a second, and the digits of a fraction that say them */
+// the milliseconds of a second, and the digits of a fraction that say them
 constexpr uint64_t kMillisecondsPerSecond{1000u};
 constexpr size_t kMillisecondDigits{3u};
-/* the digits of the most whole seconds whose milliseconds a uint32_t holds,
- * 4294967, so that a longer number is refused before it is read */
+// the digits of the most whole seconds whose milliseconds a uint32_t holds,
+// 4294967, so that a longer number is refused before it is read
 constexpr size_t kMaxSecondDigits{7u};
 
-/* the digits a number is written in */
+// the digits a number is written in
 constexpr uint64_t kDecimalBase{10u};
 
 // Whether `c` is a decimal digit, compared rather than asked of isdigit(),
@@ -42,9 +42,9 @@ bool IsDigits(std::string const& text) {
   return std::all_of(text.begin(), text.end(), IsDigit);
 }
 
-// The value of `digits`, decimal digits only, up to `maximum`: past it, the
-// digits are no longer counted, so that a run too long for a uint64_t returns
-// a value above `maximum` rather than wrapping round into range.
+/* The value of `digits`, decimal digits only, up to `maximum`: past it, the
+ * digits are no longer counted, so that a run too long for a uint64_t returns
+ * a value above `maximum` rather than wrapping round into range. */
 uint64_t ConvertDigits(std::string const& digits, uint64_t maximum) {
   uint64_t value{0};
 
@@ -109,10 +109,8 @@ bool SimulatorOptions::ParseOption(std::vector<char const*> const& arguments,
   return ParseValue(option, arguments[index]);
 }
 
-/*
- * Takes `value` for `option`, one that has a value. Returns false if the option
- * is unknown or cannot take the value.
- */
+// Takes `value` for `option`, one that has a value. Returns false if the option
+// is unknown or cannot take the value.
 bool SimulatorOptions::ParseValue(std::string const& option,
                                   char const* value) {
   if (option == "--port") {

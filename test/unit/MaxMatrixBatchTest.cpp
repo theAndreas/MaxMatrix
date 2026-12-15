@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Batch: auto update held off for a block, and put back as it was. */
+// Batch: auto update held off for a block, and put back as it was.
 
 #include "MaxMatrixBatch.h"
 
@@ -50,8 +50,8 @@ TEST_F(MaxMatrixBatchTest, SendsNothingInsideItsBlock) {
   EXPECT_EQ(frames_inside, frames_before);
 }
 
-/* the end of the block sends each changed column of a module once: columns 0
- * and 3 here */
+// the end of the block sends each changed column of a module once: columns 0
+// and 3 here
 TEST_F(MaxMatrixBatchTest, SendsAtTheEndOfItsBlock) {
   int32_t const frames_before{mock::frames};
 
@@ -64,8 +64,8 @@ TEST_F(MaxMatrixBatchTest, SendsAtTheEndOfItsBlock) {
   EXPECT_EQ(mock::frames - frames_before, 2);
 }
 
-/* the inner batch puts back the state it found, which the outer one had turned
- * off, so that nothing is sent before the outer block ends */
+// the inner batch puts back the state it found, which the outer one had turned
+// off, so that nothing is sent before the outer block ends
 TEST_F(MaxMatrixBatchTest, NestedBatchesSendAtTheOutermost) {
   int32_t const frames_before{mock::frames};
   int32_t frames_after_inner{0};
@@ -84,7 +84,7 @@ TEST_F(MaxMatrixBatchTest, NestedBatchesSendAtTheOutermost) {
   EXPECT_EQ(mock::frames - frames_before, 2);
 }
 
-/* a batch inside a sketch that sends with Update() itself leaves it that way */
+// a batch inside a sketch that sends with Update() itself leaves it that way
 TEST_F(MaxMatrixBatchTest, KeepsAutoUpdateOffThatWasOff) {
   matrix_.SetAutoUpdate(false);
 

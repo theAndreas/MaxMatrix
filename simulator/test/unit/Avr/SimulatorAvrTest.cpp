@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* SimulatorAvr: the simulated time it runs the AVR to. */
+// SimulatorAvr: the simulated time it runs the AVR to.
 
 #include "Avr/SimulatorAvr.h"
 

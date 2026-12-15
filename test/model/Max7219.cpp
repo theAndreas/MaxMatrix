@@ -14,14 +14,14 @@ namespace {
 
 using Bits = max_matrix::Bit<uint8_t>;
 
-/* the fields of the registers, as the datasheet gives them */
+// the fields of the registers, as the datasheet gives them
 constexpr uint8_t kAddressBits{0x0Fu};
 constexpr uint8_t kIntensityBits{0x0Fu};
 constexpr uint8_t kScanLimitBits{0x07u};
 constexpr uint8_t kSwitchBit{0x01u};
 constexpr uint8_t kDecimalPoint{0x80u};
 constexpr uint8_t kCodeBDigit{0x0Fu};
-/* the first bit on the wire, and the one that falls out of a register */
+// the first bit on the wire, and the one that falls out of a register
 constexpr uint8_t kTopBit{0x80u};
 constexpr uint8_t kTopPosition{7u};
 
@@ -82,8 +82,8 @@ void Max7219::Latch(uint8_t address, uint8_t data) {
  * (or row) and a segment one LED. Display test lights everything, even in
  * shutdown. */
 uint8_t Max7219::Segments(uint8_t digit_index) const {
-  /* Code B font, segments A to G in bits 6 to 0: 0-9, '-', 'E', 'H', 'L', 'P',
-   * blank */
+  // Code B font, segments A to G in bits 6 to 0: 0-9, '-', 'E', 'H', 'L', 'P',
+  // blank
   static std::array<uint8_t, 16> const kCodeB{
       {0x7E, 0x30, 0x6D, 0x79, 0x33, 0x5B, 0x5F, 0x70, 0x7F, 0x7B, 0x01, 0x4F,
        0x37, 0x0E, 0x67, 0x00}};
@@ -107,7 +107,7 @@ void Max7219Chain::Reset(uint8_t number_of_chips) {
   shift_register_.assign(size_t{2} * number_of_chips, 0);
 }
 
-/* a byte as the wire carries it, most significant bit first */
+// a byte as the wire carries it, most significant bit first
 void Max7219Chain::Shift(uint8_t value) {
   uint8_t mask{kTopBit};
   while (mask != 0u) {
@@ -135,9 +135,8 @@ void Max7219Chain::ShiftBit(bool bit) {
   shift_register_[0] = Bits::WriteBit(shifted, 0, bit);
 }
 
-/* every chip latches whatever its register holds on the rising edge of chip
- * select - after a frame that was too short, that is part of the frame before
- */
+// every chip latches whatever its register holds on the rising edge of chip
+// select - after a frame that was too short, that is part of the frame before
 void Max7219Chain::Latch() {
   for (size_t chip{0}; chip < chips.size(); chip++) {
     chips[chip].Latch(shift_register_[(2 * chip) + 1],
@@ -151,7 +150,7 @@ void Max7219Chain::Latch() {
  * upside down shows every LED at the opposite place: its chain starts on the
  * left, each module turned around. */
 // FN-16: x before y, as everywhere; a swap reads another LED, which
-// MaxMatrixModuleTest reports for every wiring
+// PanelModuleTest reports for every wiring
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 bool Max7219Chain::IsLit(Max7219Wiring const& wiring, uint16_t x, uint8_t y,
                          bool upside_down) const {
@@ -176,8 +175,8 @@ bool Max7219Chain::IsLit(Max7219Wiring const& wiring, uint16_t x, uint8_t y,
   return Bits::ReadBit(chip.Segments(digit), segment);
 }
 
-/* the chip that drives the LEDs in column X of the panel, by the same placement
- * as IsLit() */
+// the chip that drives the LEDs in column X of the panel, by the same placement
+// as IsLit()
 Max7219 const& Max7219Chain::ChipAt(uint16_t x, bool upside_down) const {
   if (upside_down) {
     x = static_cast<uint16_t>((chips.size() * Max7219::kNumberOfDigits) - 1 -

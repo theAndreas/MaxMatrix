@@ -18,8 +18,8 @@ using max_matrix::Point;
 using max_matrix::X;
 using max_matrix::Y;
 
-/* a chain of four modules, with the buffer for them; one of eight is
- * max_matrix::MatrixOf<8> */
+// a chain of four modules, with the buffer for them; one of eight is
+// max_matrix::MatrixOf<8>
 max_matrix::MatrixOf<4> matrix{max_matrix::DataInPin{MOSI},
                                max_matrix::ChipSelectPin{SS},
                                max_matrix::ClockPin{SCK}};
@@ -38,14 +38,14 @@ void setup() {
       max_matrix::ModuleType::kFc16);  // see the README for other modules
 }
 
-/* text that stands */
+// text that stands
 void ShowText() {
   matrix.Clear();
   matrix.SetText("Hi!");
   delay(2000);
 }
 
-/* a diagonal line, dot by dot */
+// a diagonal line, dot by dot
 void DrawDiagonal() {
   matrix.Clear();
   for (uint8_t column{0}; column < matrix.GetNumberOfColumns(); column++) {
@@ -57,7 +57,7 @@ void DrawDiagonal() {
   delay(1000);
 }
 
-/* row 3 on every module */
+// row 3 on every module
 void FillRow() {
   for (uint8_t module{0}; module < matrix.GetNumberOfModules(); module++) {
     matrix.SetRow(max_matrix::Module{module}, 3, max_matrix::Byte{0xFF});
@@ -65,7 +65,7 @@ void FillRow() {
   delay(1000);
 }
 
-/* a frame of many dots, shown at once rather than dot by dot */
+// a frame of many dots, shown at once rather than dot by dot
 void DrawFrame() {
   {
     // nothing is sent until the end of this block
@@ -86,7 +86,7 @@ void DrawFrame() {
   delay(1000);
 }
 
-/* the intensity, from dark to bright */
+// the intensity, from dark to bright
 void FadeIn() {
   for (uint8_t intensity{0}; intensity <= 15; intensity++) {
     matrix.SetIntensity(intensity);

@@ -32,14 +32,14 @@ using max_matrix::State;
 constexpr uint8_t kDataInPin{11};
 constexpr uint8_t kChipSelectPin{10};
 constexpr uint8_t kClockPin{13};
-/* SerialControl's chain, whose picture is 32 columns */
+// SerialControl's chain, whose picture is 32 columns
 constexpr uint8_t kNumberOfModules{4};
-/* "picture=" and two hex digits a column */
+// "picture=" and two hex digits a column
 constexpr size_t kPictureLength{8 + (2 * 32)};
-/* more steps than a line of text has columns, at the least space */
+// more steps than a line of text has columns, at the least space
 constexpr uint16_t kShiftSteps{512};
 
-/* what the matrix answers, as a program reads it */
+// what the matrix answers, as a program reads it
 class Answer final : public Print {
  public:
   std::string text;
@@ -56,8 +56,8 @@ bool IsHexDigit(char c) {
   return digit || letter;
 }
 
-/* whether a line of the answer, without its "\r\n", is one a program knows:
- * ok, an error, or a picture of every column */
+// whether a line of the answer, without its "\r\n", is one a program knows:
+// ok, an error, or a picture of every column
 bool IsKnownAnswer(std::string const& line) {
   bool known{(line == "ok") || (line.compare(0, 7, "error: ") == 0)};
   if (!known && (line.size() == kPictureLength) &&
@@ -70,8 +70,8 @@ bool IsKnownAnswer(std::string const& line) {
   return known;
 }
 
-/* Stops the run where what a program relies on does not hold, so that libFuzzer
- * keeps the input. */
+// Stops the run where what a program relies on does not hold, so that libFuzzer
+// keeps the input.
 void Require(bool holds) {
   if (!holds) {
     // MISRA 18.5.2: how a fuzzer reports what does not hold (Testing TS-29)
@@ -82,13 +82,13 @@ void Require(bool holds) {
 }  // namespace
 
 extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size) {
-  /* every input from the same state, as a board that has just started */
+  // every input from the same state, as a board that has just started
   mock::Reset(kDataInPin, kChipSelectPin, kClockPin, kNumberOfModules);
   MatrixOf<kNumberOfModules> matrix{DataInPin{kDataInPin},
                                     ChipSelectPin{kChipSelectPin},
                                     ClockPin{kClockPin}};
   Require(matrix.Init().IsOk());
-  /* speed= sets it; the steps below come one per call regardless */
+  // speed= sets it; the steps below come one per call regardless
   Interval shift_interval{50};
   Command command;
   Answer answer;
@@ -107,11 +107,11 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size) {
     step++;
   }
 
-  /* every bit went out within a frame, with the interrupts off, which are on
-   * again */
+  // every bit went out within a frame, with the interrupts off, which are on
+  // again
   Require(mock::errors == 0);
   Require(SREG == 0x80);
-  /* one line back for every line at most, each one a program knows */
+  // one line back for every line at most, each one a program knows
   size_t answered{0};
   size_t start{0};
   size_t end{answer.text.find("\r\n")};

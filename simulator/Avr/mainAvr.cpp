@@ -49,8 +49,8 @@ SimulatorAvr avr;
 // Runs the AVR a millisecond at a time, for `--for` or until Ctrl+C, and the
 // front end with it. Returns false if the AVR stopped.
 bool RunAvr() {
-  /* a page or the control program, and whoever is in front of it, speaks in
-   * real time */
+  // a page or the control program, and whoever is in front of it, speaks in
+  // real time
   bool const real_time{options.IsWeb() || (options.GetTcpPort() != 0) ||
                        (options.GetRunFor() == 0)};
   std::chrono::steady_clock::time_point const start{

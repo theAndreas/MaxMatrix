@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The transfer to the chain: the pins and the bus it takes, and every bit
- * within a frame. */
+// The transfer to the chain: the pins and the bus it takes, and every bit
+// within a frame.
 
 #include <gtest/gtest.h>
 #include <stdint.h>
@@ -28,8 +28,8 @@ TEST_F(ChainTest, ChipSelectIsAnOutput) {
   EXPECT_EQ(mode, OUTPUT);
 }
 
-/* chip select was not an output in SPI mode, and the SPI transaction was never
- * ended */
+// chip select was not an output in SPI mode, and the SPI transaction was never
+// ended
 TEST_F(ChainTest, ChipSelectIsHighAfterTheTransfers) {
   Transfer();
 
@@ -56,8 +56,8 @@ TEST_F(ChainTest, InterruptsThatWereOffStayOff) {
   EXPECT_EQ(status_register_after, 0x00);
 }
 
-/* the AVR writes its pins through their port registers; every other board, and
- * the AVR when told so, through digitalWrite(), which every core has */
+// the AVR writes its pins through their port registers; every other board, and
+// the AVR when told so, through digitalWrite(), which every core has
 TEST_F(ChainTest, PinsGoThroughPortRegistersWhenTheyAreConfigured) {
   Transfer();
 
@@ -71,8 +71,8 @@ TEST_F(ChainTest, TransfersGoThroughSpiWhenItIsConfigured) {
   EXPECT_EQ(mock::UsesSpi(), MAXMATRIX_USE_SPI == 1);
 }
 
-/* with SPI, the bus drives data in and clock at pins of its own, so that only
- * chip select is the sketch's */
+// with SPI, the bus drives data in and clock at pins of its own, so that only
+// chip select is the sketch's
 INSTANTIATE_TEST_SUITE_P(
     EachPin, PinBeyondTheBoardTest,
     ::testing::Values(
@@ -131,7 +131,7 @@ TEST_P(LastPinTest, IsTakenByInit) {
   EXPECT_EQ(pinned_.GetState(), State::kReady);
 }
 
-/* Init() sends the intensity it starts with, 5, to every chip */
+// Init() sends the intensity it starts with, 5, to every chip
 TEST_P(LastPinTest, CarriesTheTransfers) {
   ASSERT_EQ(pinned_.Init().GetError(), Error::kOk);
 
@@ -139,7 +139,7 @@ TEST_P(LastPinTest, CarriesTheTransfers) {
             (std::vector<uint8_t>{5, 5, 5, 5}));
 }
 
-/* a failed Init() keeps the pins the chain was set up with */
+// a failed Init() keeps the pins the chain was set up with
 TEST_F(ChainTest, InitAfterAChipSelectPinBeyondTheBoardIsRefused) {
   matrix_.SetChipSelectPin(kBeyondPin);
 
@@ -157,7 +157,7 @@ TEST_F(ChainTest, FailedInitLeavesTheMatrixReady) {
   EXPECT_EQ(matrix_.GetState(), State::kReady);
 }
 
-/* "Hi!" is 7F 08 08 7F, the space, 44 7D 40, the space, 5F */
+// "Hi!" is 7F 08 08 7F, the space, 44 7D 40, the space, 5F
 TEST_F(ChainTest, MatrixDrawsOnTheOldPinsAfterAFailedInit) {
   matrix_.SetChipSelectPin(kBeyondPin);
   matrix_.Init();
@@ -180,8 +180,8 @@ TEST_F(ChainTest, NothingIsSentBeforeInitSucceeded) {
   ASSERT_EQ(matrix.Init().GetError(), Error::kOutOfRange);
 
   matrix.SetDot(Point{X{0}, Y{0}}, true);
-  /* a frame for every module at once, as SetIntensity() sent one before it
-   * refused a matrix not set up itself */
+  // a frame for every module at once, as SetIntensity() sent one before it
+  // refused a matrix not set up itself
   matrix.RegisterWrite(max7219::Register::kIntensity, 1);
   matrix.Update();
 
@@ -189,8 +189,8 @@ TEST_F(ChainTest, NothingIsSentBeforeInitSucceeded) {
 }
 
 #if MAXMATRIX_USE_SPI
-/* the pin constructor takes data in and clock only so that a sketch builds
- * with bit banging and with SPI alike; with SPI they are the bus's */
+// the pin constructor takes data in and clock only so that a sketch builds
+// with bit banging and with SPI alike; with SPI they are the bus's
 TEST_F(ChainTest, DataInAndClockBeyondTheBoardAreLeftToTheBus) {
   MatrixOf<kNumberOfModules> matrix{DataInPin{kBeyondPin},
                                     ChipSelectPin{kChipSelectPin},
@@ -201,7 +201,7 @@ TEST_F(ChainTest, DataInAndClockBeyondTheBoardAreLeftToTheBus) {
   EXPECT_EQ(error, Error::kOk);
 }
 
-/* Init() sends the intensity it starts with, 5, to every chip */
+// Init() sends the intensity it starts with, 5, to every chip
 TEST_F(ChainBusTest, InitSendsOnTheBusGiven) {
   ASSERT_EQ(on_bus_.Init().GetError(), Error::kOk);
 
@@ -209,7 +209,7 @@ TEST_F(ChainBusTest, InitSendsOnTheBusGiven) {
             (std::vector<uint8_t>{5, 5, 5, 5}));
 }
 
-/* the mock counts a call on a bus the chain is not wired to as an error */
+// the mock counts a call on a bus the chain is not wired to as an error
 TEST_F(ChainBusTest, SpiIsLeftAlone) {
   on_bus_.Init();
 

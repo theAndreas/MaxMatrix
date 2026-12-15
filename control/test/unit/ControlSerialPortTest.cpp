@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The control program's serial port, against a pseudo terminal. */
+// The control program's serial port, against a pseudo terminal.
 
 #include "ControlSerialPort.h"
 
@@ -59,8 +59,8 @@ TEST_F(ControlSerialPortTest, ReadDoesNotWait) {
   EXPECT_EQ(received, "");
 }
 
-/* A board unplugged: the read says the port is gone rather than reporting no
- * data for ever, which a read that returned 0 would have done with VMIN 0. */
+// A board unplugged: the read says the port is gone rather than reporting no
+// data for ever, which a read that returned 0 would have done with VMIN 0.
 TEST_F(ControlSerialPortTest, ReadSaysWhenTheBoardIsGone) {
   ControlSerialPort port;
   std::string received;

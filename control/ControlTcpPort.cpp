@@ -32,13 +32,13 @@
 
 namespace {
 
-/* ControlTcpPort Parameter */
+// ControlTcpPort Parameter
 constexpr intptr_t kNone{(-1)};
 constexpr int kWriteTimeoutMs{1000};
 
 #ifdef _WIN32
 using Socket = SOCKET;
-/* send() takes the length as an int on Windows, a size_t on POSIX */
+// send() takes the length as an int on Windows, a size_t on POSIX
 using Length = int;
 constexpr int kSendFlags{0};
 
@@ -56,8 +56,8 @@ bool SetNonBlocking(Socket socket) {
 #else
 using Socket = int;
 using Length = size_t;
-/* a write to a socket the simulator has closed fails rather than ending the
- * program with SIGPIPE */
+// a write to a socket the simulator has closed fails rather than ending the
+// program with SIGPIPE
 constexpr int kSendFlags{MSG_NOSIGNAL};
 
 bool WouldBlock() { return (errno == EAGAIN) || (errno == EWOULDBLOCK); }
@@ -90,10 +90,8 @@ ControlTcpPort::ControlTcpPort() : socket_{kNone} {}
 // The class is final, so Close() is its own here, as nothing can override it.
 ControlTcpPort::~ControlTcpPort() { Close(); }
 
-/*
- * The connection is made blocking, which on loopback is answered at once, and
- * only then switched to return at once, so that Read() never waits.
- */
+// The connection is made blocking, which on loopback is answered at once, and
+// only then switched to return at once, so that Read() never waits.
 bool ControlTcpPort::Open(uint16_t port) {
   Close();
 #ifdef _WIN32

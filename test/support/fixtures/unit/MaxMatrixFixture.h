@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The fixtures of MaxMatrixTest.cpp: a matrix before its Init(), a char that
- * shifts in, and chains of other lengths. */
+// The fixtures of MaxMatrixTest.cpp: a matrix before its Init(), a char that
+// shifts in, and chains of other lengths.
 #ifndef MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MAXMATRIXFIXTURE_H_
 #define MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MAXMATRIXFIXTURE_H_
 
@@ -19,7 +19,7 @@
 
 namespace max_matrix {
 
-/* a matrix on the fixture's pins that no Init() has set up yet */
+// a matrix on the fixture's pins that no Init() has set up yet
 class MatrixBeforeInitTest : public ::testing::Test {
  protected:
   array<Byte, BufferSize(kNumberOfModules)> buffer_{};
@@ -69,8 +69,8 @@ class ChainFixture : public ::testing::TestWithParam<Parameter> {
     matrix_.SetModuleType(std::get<2>(this->GetParam()));
   }
 
-  /* as in MaxMatrixTest: the LEDs show the buffer, and every bit went out
-   * within a frame */
+  // as in MaxMatrixTest: the LEDs show the buffer, and every bit went out
+  // within a frame
   void TearDown() override {
     EXPECT_EQ(Display(), Bytes({buffer_.data(), buffer_.size()}))
         << "display differs from the buffer";
@@ -81,7 +81,7 @@ class ChainFixture : public ::testing::TestWithParam<Parameter> {
     return Picture(::Pattern, number_of_columns_);
   }
 
-  /* a picture of one lit dot */
+  // a picture of one lit dot
   MAXMATRIX_NODISCARD std::vector<std::string> OneDot(int16_t dot_x,
                                                       int16_t dot_y) const {
     return Picture(
@@ -110,12 +110,12 @@ inline std::string ChainName(
          MappingName(std::get<1>(info.param), std::get<2>(info.param));
 }
 
-/* a row of the whole panel takes one byte per module; an array longer than the
- * chain is taken up to the chain */
+// a row of the whole panel takes one byte per module; an array longer than the
+// chain is taken up to the chain
 array<Byte, 6> const kRowValues{
     {Byte{0x81}, Byte{0x42}, Byte{0x24}, Byte{0x18}, Byte{0xF0}, Byte{0x0F}}};
 
-/* chains of more than one module, for what a row of one byte does there */
+// chains of more than one module, for what a row of one byte does there
 class LongChainTest : public ChainLengthTest {};
 
 }  // namespace max_matrix

@@ -19,7 +19,7 @@ constexpr uint8_t kChipSelectPin{10};
 constexpr uint8_t kClockPin{13};
 constexpr uint8_t kNumberOfModules{4};
 
-/* a call that fails prints its name and the error on Serial */
+// a call that fails prints its name and the error on Serial
 TEST(MaxMatrixErrorReportTest, DefaultReportPrintsOnSerial) {
   mock::Reset(kDataInPin, kChipSelectPin, kClockPin, kNumberOfModules);
   MatrixOf<kNumberOfModules> const matrix{DataInPin{kDataInPin},

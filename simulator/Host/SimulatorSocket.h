@@ -21,7 +21,7 @@
 
 #include "MaxMatrixAttributes.h"
 
-/* SimulatorSocket Parameter */
+// SimulatorSocket Parameter
 constexpr int kSimulatorSocketNone{(-1)};
 
 /*!

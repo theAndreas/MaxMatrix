@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The fixture of ControlSerialPortTest.cpp: a pseudo terminal, which stands in
- * for a board's port as the kernel gives it to a program. */
+// The fixture of ControlSerialPortTest.cpp: a pseudo terminal, which stands in
+// for a board's port as the kernel gives it to a program.
 #ifndef MAXMATRIX_CONTROL_TEST_SUPPORT_FIXTURES_UNIT_CONTROLSERIALPORTFIXTURE_H_
 #define MAXMATRIX_CONTROL_TEST_SUPPORT_FIXTURES_UNIT_CONTROLSERIALPORTFIXTURE_H_
 

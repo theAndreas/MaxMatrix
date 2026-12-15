@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The simulator's terminal: the line below the panel, which must not show the
- * chips in the wrong order. */
+// The simulator's terminal: the line below the panel, which must not show the
+// chips in the wrong order.
 
 #include "SimulatorTerminal.h"
 

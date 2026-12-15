@@ -72,9 +72,9 @@ Status Text::SetText(Panel& panel, span<char const> text) const {
   return DrawText(panel, text, false);
 }
 
-// A null pointer is no text, as an empty span; `{}` is one, as a sketch may
-// write for an empty text. F("") is a text of no char, as "" is in RAM, which
-// draws nothing.
+/* A null pointer is no text, as an empty span; `{}` is one, as a sketch may
+ * write for an empty text. F("") is a text of no char, as "" is in RAM, which
+ * draws nothing. */
 Status Text::SetText(Panel& panel, __FlashStringHelper const* text) const {
   if (text == nullptr) {
     return Error::kNoText;
@@ -169,7 +169,7 @@ span<char const> Text::ReadChars(span<char const> text, size_t position,
 }
 
 void Text::SetSpaceBetweenChars(uint8_t space_between_chars) {
-  /* every byte value is a valid number of spaces, so it cannot fail */
+  // every byte value is a valid number of spaces, so it cannot fail
   space_between_chars_ = space_between_chars;
 }
 

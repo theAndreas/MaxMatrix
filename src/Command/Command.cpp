@@ -23,22 +23,21 @@ namespace max_matrix {
 
 namespace {
 
-/* the chars that end a line and divide it */
+// the chars that end a line and divide it
 constexpr char kLineEnd{'\n'};
 constexpr char kCarriageReturn{'\r'};
 constexpr char kValueSeparator{'='};
 constexpr char kListSeparator{','};
 
-/* the largest numbers the commands take: a column, row or space fits a byte,
- * the shift interval a uint16_t */
+// the largest numbers the commands take: a column, row or space fits a byte,
+// the shift interval a uint16_t
 constexpr uint16_t kMaxByte{0xFF};
 constexpr uint16_t kMaxInterval{0xFFFFu};
 
-/* the digits a number is written in, and the first that hex writes as a letter
- */
+// the digits a number is written in, and the first that hex writes as a letter
 constexpr uint8_t kDecimalBase{10};
 
-/* a byte of `picture` is two hex digits, the high nibble first */
+// a byte of `picture` is two hex digits, the high nibble first
 constexpr uint8_t kLowNibble{0x0Fu};
 constexpr uint8_t kNibbleWidth{4u};
 
@@ -129,11 +128,11 @@ Result<CommandState> Command::Execute(Matrix& matrix, Interval& shift_interval,
   return CommandState::kDone;
 }
 
-// Returns the position of the first `c` in the line from `from` on, or that of
-// the line's null character if there is none. The line always ends with one,
-// as Feed() puts it there.
-// FN-16: private; its callers pass a position in the line and a named
-// separator
+/* Returns the position of the first `c` in the line from `from` on, or that of
+ * the line's null character if there is none. The line always ends with one,
+ * as Feed() puts it there.
+ * FN-16: private; its callers pass a position in the line and a named
+ * separator */
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 uint8_t Command::Find(uint_fast8_t from, char c) const {
   uint_fast8_t position{from};

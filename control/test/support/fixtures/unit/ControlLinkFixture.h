@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The fixtures of ControlLinkTest.cpp: a link over a port that is a string each
- * way, and one whose port goes. */
+// The fixtures of ControlLinkTest.cpp: a link over a port that is a string each
+// way, and one whose port goes.
 #ifndef MAXMATRIX_CONTROL_TEST_SUPPORT_FIXTURES_UNIT_CONTROLLINKFIXTURE_H_
 #define MAXMATRIX_CONTROL_TEST_SUPPORT_FIXTURES_UNIT_CONTROLLINKFIXTURE_H_
 
@@ -16,9 +16,9 @@
 #include "ControlPort.h"
 #include "MaxMatrixAttributes.h"
 
-// A port whose other end is the test: what the link writes collects in
-// `written`, what the test puts into `incoming` arrives at the next Read(), and
-// `gone` ends the connection as a pulled cable would.
+/* A port whose other end is the test: what the link writes collects in
+ * `written`, what the test puts into `incoming` arrives at the next Read(), and
+ * `gone` ends the connection as a pulled cable would. */
 class FakePort : public ControlPort {
  public:
   bool open{true};
@@ -48,7 +48,7 @@ class FakePort : public ControlPort {
   void Close() override { open = false; }
 };
 
-/* A link over a port that is a string each way, and the lines it has read. */
+// A link over a port that is a string each way, and the lines it has read.
 class ControlLinkTest : public ::testing::Test {
  protected:
   FakePort port_;
@@ -65,8 +65,8 @@ class ControlLinkTest : public ::testing::Test {
   }
 };
 
-/* A board unplugged: the link says so, with the lines that came before, and
- * takes no more commands. */
+// A board unplugged: the link says so, with the lines that came before, and
+// takes no more commands.
 class GoneLinkTest : public ControlLinkTest {
  protected:
   void SetUp() override {

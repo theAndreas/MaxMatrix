@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* internal::reference_wrapper: a reference that is never null, and copies and
- * assigns as a pointer does. */
+// internal::reference_wrapper: a reference that is never null, and copies and
+// assigns as a pointer does.
 
 #include "Utility/reference_wrapper.h"
 
@@ -57,8 +57,8 @@ TEST(ReferenceWrapperTest, IsMadeWhenCompiling) {
   EXPECT_EQ(kReference.get(), 5);
 }
 
-/* the reason of coding-style.md FN-15: a class with one as a member stays
- * assignable, which a reference member would not */
+// the reason of coding-style.md FN-15: a class with one as a member stays
+// assignable, which a reference member would not
 TEST(ReferenceWrapperTest, RebindsWhenAssigned) {
   int16_t first{1};
   int16_t second{2};

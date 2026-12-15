@@ -33,7 +33,7 @@ static char const kErrorTextNotAFont[] PROGMEM = "not a font";
 static char const kErrorTextNotSetUp[] PROGMEM = "not set up";
 static char const kErrorTextUnknownError[] PROGMEM = "unknown error";
 
-/* in the order of Error */
+// in the order of Error
 static constexpr auto kErrorTexts PROGMEM{make_array<char const*>(
     kErrorTextOk, kErrorTextOutOfRange, kErrorTextUnknownChar, kErrorTextNoText,
     kErrorTextNotANumber, kErrorTextUnknownCommand, kErrorTextLineTooLong,

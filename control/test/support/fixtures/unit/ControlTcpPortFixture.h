@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* What the tests of ControlTcpPortTest.cpp share: the port, and the simulator's
- * serial host at its other end. */
+// What the tests of ControlTcpPortTest.cpp share: the port, and the simulator's
+// serial host at its other end.
 #ifndef MAXMATRIX_CONTROL_TEST_SUPPORT_FIXTURES_UNIT_CONTROLTCPPORTFIXTURE_H_
 #define MAXMATRIX_CONTROL_TEST_SUPPORT_FIXTURES_UNIT_CONTROLTCPPORTFIXTURE_H_
 

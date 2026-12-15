@@ -35,7 +35,7 @@ max_matrix::ClockPin const kClockPin{SCK};
 uint32_t const kBaudRate{115200};
 
 max_matrix::MatrixOf<4> matrix{kDataInPin, kChipSelectPin, kClockPin};
-/* the pace of a shifting text, which speed= sets */
+// the pace of a shifting text, which speed= sets
 max_matrix::Interval shift_interval{50};
 max_matrix::Command command;
 
@@ -50,7 +50,7 @@ void setup() {
 #endif
     return;
   }
-  /* the common 4-in-1 FC-16 boards; the README lists the other modules */
+  // the common 4-in-1 FC-16 boards; the README lists the other modules
   matrix.SetModuleType(max_matrix::ModuleType::kFc16);
   Serial.println(F("ready"));
 }

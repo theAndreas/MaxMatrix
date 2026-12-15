@@ -37,13 +37,13 @@
 
 namespace {
 
-/* layout, in pixels */
+// layout, in pixels
 constexpr int32_t kCell{28};
-/* the height of a module, and so of the panel of one row of them */
+// the height of a module, and so of the panel of one row of them
 constexpr int32_t kPanelHeight{max_matrix::kRowNumberOfModule * kCell};
 constexpr int32_t kLed{22};
 constexpr int32_t kModuleGap{28};
-/* from the left edge of one module to that of the next */
+// from the left edge of one module to that of the next
 constexpr int32_t kModulePitch{(max_matrix::kColumnNumberOfModule * kCell) +
                                kModuleGap};
 constexpr int32_t kLeft{60};
@@ -51,7 +51,7 @@ constexpr int32_t kTop{86};
 constexpr int32_t kRight{120};
 constexpr int32_t kBottom{104};
 
-/* where a text or a shape lies from what it belongs to */
+// where a text or a shape lies from what it belongs to
 constexpr int32_t kTitleBaseline{30};    // from the top of the picture
 constexpr int32_t kFramePadding{4};      // a module's frame around its cells
 constexpr int32_t kModuleNameAbove{14};  // the module's name above its cells
@@ -69,19 +69,19 @@ constexpr int32_t kNamesBelow{46};    // the functions' names below the panel
 constexpr uint8_t kLedRadius{3};
 constexpr uint8_t kFrameRadius{4};
 
-/* the coordinate picture shows the panel only, from just above the module names
- * to just below the function names */
+// the coordinate picture shows the panel only, from just above the module names
+// to just below the function names
 constexpr int32_t kCoordinatesAbove{40};
 constexpr int32_t kCoordinatesBelow{60};
 
-/* font sizes */
+// font sizes
 constexpr uint8_t kFontTitle{20};
 constexpr uint8_t kFontModule{15};
 constexpr uint8_t kFontAxis{13};
 constexpr uint8_t kFontLed{12};
 constexpr uint8_t kFontLegend{15};
 
-/* colours */
+// colours
 constexpr char kColourText[] = "#222222";
 constexpr char kColourFrame[] = "#666666";
 constexpr char kColourLed[] = "#e53935";
@@ -90,7 +90,7 @@ constexpr char kColourLedOff[] = "#d6d6d6";
 constexpr char kColourBand[] = "#bbdefb";
 constexpr char kColourRow[] = "#1e88e5";
 
-/* the texts of a picture */
+// the texts of a picture
 constexpr DocuFont kTitleText{kFontTitle, kColourText, "start", true};
 constexpr DocuFont kNameText{kFontModule, kColourText, "middle", true};
 constexpr DocuFont kDinText{kFontModule, kColourText, "middle", false};
@@ -102,20 +102,20 @@ constexpr DocuFont kLegendText{kFontLegend, kColourText, "start", false};
 constexpr DocuFont kColumnFunctionText{kFontModule, kColourLed, "middle", true};
 constexpr DocuFont kRowFunctionText{kFontModule, kColourRow, "middle", true};
 
-/* a digit register of the MAX7219 drives eight segments, a bit each */
+// a digit register of the MAX7219 drives eight segments, a bit each
 constexpr uint8_t kBitsPerDigit{8};
 
-/* the pins the examples use; the mock needs chip select to be the one the
- * library drives */
+// the pins the examples use; the mock needs chip select to be the one the
+// library drives
 constexpr uint8_t kDataInPin{11};
 constexpr uint8_t kChipSelectPin{10};
 constexpr uint8_t kClockPin{13};
-/* the chain of the examples, four modules, which the pictures show */
+// the chain of the examples, four modules, which the pictures show
 constexpr uint8_t kNumberOfModules{4};
 constexpr uint8_t kNumberOfColumns{kNumberOfModules *
                                    max_matrix::kColumnNumberOfModule};
 
-/* what the coordinate picture shows SetColumn() and SetRow() with */
+// what the coordinate picture shows SetColumn() and SetRow() with
 constexpr uint8_t kExampleColumn{5};
 constexpr uint8_t kExampleRowModule{2};
 constexpr uint8_t kExampleRow{2};
@@ -154,8 +154,7 @@ max_matrix::MatrixOf<kNumberOfModules> matrix{
     max_matrix::DataInPin{kDataInPin},
     max_matrix::ChipSelectPin{kChipSelectPin}, max_matrix::ClockPin{kClockPin}};
 
-/* the names MD_MAX72XX gives four of the eight wirings, as the README uses them
- */
+// the names MD_MAX72XX gives four of the eight wirings, as the README uses them
 struct ModuleName {
   Max7219Wiring const* wiring;
   char const* name;
@@ -168,12 +167,12 @@ constexpr std::array<ModuleName, 4> kModuleNames{{
     {&kMax7219WiringIcstation, "ICStation"},
 }};
 
-/* something for every dot of the panel, as [x][y] */
+// something for every dot of the panel, as [x][y]
 template <typename Type>
 using PerDot = std::array<std::array<Type, max_matrix::kRowNumberOfModule>,
                           kNumberOfColumns>;
 
-/* each picture's file name and its SVG text */
+// each picture's file name and its SVG text
 using Picture = std::pair<std::string, std::string>;
 using Pictures = std::vector<Picture>;
 
@@ -249,7 +248,7 @@ FoundLed FindLedOfDot(uint8_t x, uint8_t y) {
  * \brief Returns whether a dot of the pattern IsUpright() sets is lit.
  *
  * The pattern has no symmetry a wrong wiring could hide behind, as that of
- * MaxMatrixModuleTest.
+ * PanelModuleTest.
  *
  * \param[in] x The column.
  * \param[in] y The row.
@@ -263,7 +262,7 @@ constexpr bool IsPatternDot(uint8_t x, uint8_t y) {
  * \brief Returns whether a module of a wiring shows the panel upright.
  *
  * It sets a pattern without symmetry dot by dot and compares it with what the
- * model lights for that wiring, as MaxMatrixModuleTest does.
+ * model lights for that wiring, as PanelModuleTest does.
  *
  * \param[in] wiring The wiring of the modules.
  * \return True if every dot is lit where it was set.

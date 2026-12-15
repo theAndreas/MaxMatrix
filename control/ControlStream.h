@@ -15,7 +15,7 @@
 #include <array>
 #include <string>
 
-/* the bytes control_stream::ReceiveAvailable() reads at a time */
+// the bytes control_stream::ReceiveAvailable() reads at a time
 constexpr size_t kControlStreamChunkLength{256u};
 
 /*!

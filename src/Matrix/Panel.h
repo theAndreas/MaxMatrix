@@ -112,7 +112,7 @@ struct Point {
 
 namespace internal {
 
-/* the three properties of a ModuleType, one bit each of its value */
+// the three properties of a ModuleType, one bit each of its value
 /*! DR1 of MD_MAX72XX's names: the digits of the MAX7219 are the rows. */
 constexpr uint8_t kModuleTypeDigitsAsRows{0x04};
 /*! CR1 of MD_MAX72XX's names: the columns in reverse order. */
@@ -499,7 +499,7 @@ class Panel {
   void ShiftDown(ShiftFill fill = ShiftFill::kZero);
 
  private:
-  /* where a dot lies in the buffer: the buffer column and its bit */
+  // where a dot lies in the buffer: the buffer column and its bit
   struct BufferDot {
     uint8_t column;
     uint8_t bit;

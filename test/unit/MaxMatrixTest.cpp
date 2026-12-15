@@ -1,9 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The facade: what Init() sets, sending at once or on Update(), the pace of a
- * shifting text, and the settings of the MAX7219. Batch has a file of its own.
- */
+// The facade: what Init() sets, sending at once or on Update(), the pace of a
+// shifting text, and the settings of the MAX7219. Batch has a file of its own.
 
 #include <gtest/gtest.h>
 #include <stddef.h>
@@ -59,8 +58,8 @@ TEST_F(MatrixBeforeInitTest, TextShiftNeedsInit) {
   EXPECT_EQ(matrix_.GetState(), State::kNone);
 }
 
-/* a setting sent before Init() had succeeded reported success, or nothing, and
- * Init() then sent its own; the setting was lost unseen */
+// a setting sent before Init() had succeeded reported success, or nothing, and
+// Init() then sent its own; the setting was lost unseen
 TEST_F(MatrixBeforeInitTest, IntensityNeedsInit) {
   Error const error{matrix_.SetIntensity(1).GetError()};
 
@@ -118,8 +117,8 @@ TEST_F(MaxMatrixTest, AutoUpdateOffSendsNothing) {
   matrix_.Update();
 }
 
-/* Update() sends each changed column of a module once, in one frame for every
- * module: columns 0 and 3 here, column 0 changed in two modules */
+// Update() sends each changed column of a module once, in one frame for every
+// module: columns 0 and 3 here, column 0 changed in two modules
 TEST_F(MaxMatrixTest, UpdateSendsEachChangedColumnOfAModuleOnce) {
   matrix_.SetAutoUpdate(false);
   matrix_.SetDot(Point{X{0}, Y{0}}, true);
@@ -151,8 +150,8 @@ TEST_F(MaxMatrixTest, AutoUpdateOnSendsWhatWasDrawn) {
                            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-/* the sketch decides when a step comes, with an Interval of its own: every
- * call is one, however close to the last */
+// the sketch decides when a step comes, with an Interval of its own: every
+// call is one, however close to the last
 TEST_F(ShiftStepTest, EveryCallIsAStep) {
   matrix_.ShiftStep();
   matrix_.ShiftStep();
@@ -161,8 +160,8 @@ TEST_F(ShiftStepTest, EveryCallIsAStep) {
   EXPECT_EQ(RightEdge(matrix_), (std::vector<uint8_t>{0x14, 0x3E, 0x14}));
 }
 
-/* the library reads no clock: a step comes with the call, wherever the clock
- * stands (H-2) */
+// the library reads no clock: a step comes with the call, wherever the clock
+// stands (H-2)
 TEST_F(ShiftStepTest, StepsWhateverTheClockSays) {
   mock::SetMillis(0);
 
@@ -171,8 +170,8 @@ TEST_F(ShiftStepTest, StepsWhateverTheClockSays) {
   EXPECT_EQ(RightEdge(matrix_), (std::vector<uint8_t>{0x00, 0x00, 0x14}));
 }
 
-/* a new char or text starts with the next step: '+' brings 0x08 first, beside
- * the 0x14 of '#' */
+// a new char or text starts with the next step: '+' brings 0x08 first, beside
+// the 0x14 of '#'
 TEST_F(ShiftStepTest, NewShiftStartsWithTheNextStep) {
   matrix_.ShiftStep();
   ASSERT_EQ(matrix_.SetCharWithShift('+').GetError(), Error::kOk);
@@ -221,7 +220,7 @@ TEST_F(MaxMatrixTest, DotDrawnInShutdownStaysDark) {
   ASSERT_EQ(matrix_.SetShutdown(false).GetError(), Error::kOk);
 }
 
-/* shutdown loses nothing: a dot drawn meanwhile shows once it ends */
+// shutdown loses nothing: a dot drawn meanwhile shows once it ends
 TEST_F(MaxMatrixTest, DotDrawnInShutdownShowsWhenItEnds) {
   ASSERT_EQ(matrix_.SetShutdown(true).GetError(), Error::kOk);
   matrix_.SetDot(Point{X{31}, Y{7}}, true);
@@ -246,8 +245,8 @@ TEST_F(MaxMatrixTest, ShutdownKeepsTheIntensity) {
             std::vector<uint8_t>(kNumberOfModules, 9));
 }
 
-/* the display test lights every LED of every module at full brightness, even in
- * shutdown */
+// the display test lights every LED of every module at full brightness, even in
+// shutdown
 TEST_F(MaxMatrixTest, EveryLedLightsEvenInShutdown) {
   ASSERT_EQ(matrix_.SetShutdown(true).GetError(), Error::kOk);
 
@@ -321,8 +320,8 @@ INSTANTIATE_TEST_SUITE_P(
                                  BufferSize(kMaxNumberOfModules + 1)}),
     BufferCaseName);
 
-/* an empty buffer, which Init() refuses, was cleared by a memset() of a null
- * pointer, which C does not define even for no byte */
+// an empty buffer, which Init() refuses, was cleared by a memset() of a null
+// pointer, which C does not define even for no byte
 TEST(MatrixTest, ClearOfAnEmptyBufferSendsNothing) {
   mock::Reset(kDataInPin, kChipSelectPin, kClockPin, kNumberOfModules);
   Matrix matrix{DataInPin{kDataInPin}, ChipSelectPin{kChipSelectPin},
@@ -334,7 +333,7 @@ TEST(MatrixTest, ClearOfAnEmptyBufferSendsNothing) {
   EXPECT_EQ(mock::errors, 0);
 }
 
-/* the longest chain, kMaxNumberOfModules modules, is one */
+// the longest chain, kMaxNumberOfModules modules, is one
 TEST(MatrixTest, InitTakesTheLongestChain) {
   mock::Reset(kDataInPin, kChipSelectPin, kClockPin, kMaxNumberOfModules);
   array<Byte, BufferSize(kMaxNumberOfModules)> buffer{};
@@ -349,8 +348,8 @@ TEST(MatrixTest, InitTakesTheLongestChain) {
   EXPECT_EQ(mock::errors, 0);
 }
 
-/* Init() again clears what was drawn, as the first clears what the power-up
- * left (TS-26) */
+// Init() again clears what was drawn, as the first clears what the power-up
+// left (TS-26)
 TEST_F(MaxMatrixTest, InitAgainClearsThePanel) {
   matrix_.SetDot(Point{X{3}, Y{2}}, true);
 
@@ -360,7 +359,7 @@ TEST_F(MaxMatrixTest, InitAgainClearsThePanel) {
   EXPECT_EQ(Display(), std::vector<uint8_t>(kNumberOfColumns, 0));
 }
 
-/* Init() during a shift ends it, as it clears the panel the shift draws on */
+// Init() during a shift ends it, as it clears the panel the shift draws on
 TEST_F(MaxMatrixTest, InitEndsARunningShift) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hi", true).GetError(), Error::kOk);
   matrix_.ShiftStep();
@@ -373,7 +372,7 @@ TEST_F(MaxMatrixTest, InitEndsARunningShift) {
   EXPECT_EQ(Display(), std::vector<uint8_t>(kNumberOfColumns, 0));
 }
 
-/* what is drawn before Init() only changes the buffer, which Init() clears */
+// what is drawn before Init() only changes the buffer, which Init() clears
 TEST_F(MatrixBeforeInitTest, InitClearsWhatWasDrawnBefore) {
   matrix_.SetDot(Point{X{3}, Y{2}}, true);
 
@@ -421,7 +420,7 @@ TEST_F(MaxMatrixTest, StopShiftWithoutAShiftDoesNothing) {
   EXPECT_EQ(matrix_.GetState(), State::kReady);
 }
 
-/* with auto update on, every call has sent its result already */
+// with auto update on, every call has sent its result already
 TEST_F(MaxMatrixTest, UpdateWithNothingChangedSendsNothing) {
   matrix_.SetText("Hi");
   int32_t const frames_before{mock::frames};
@@ -453,8 +452,8 @@ TEST_F(MaxMatrixTest, TextShiftTakesOverFromARunningChar) {
   EXPECT_EQ(matrix_.GetState(), State::kStringShift);
 }
 
-/* a shift that fails to start leaves the one that runs, as nothing starts on
- * an error */
+// a shift that fails to start leaves the one that runs, as nothing starts on
+// an error
 TEST_F(MaxMatrixTest, CharShiftThatFailsLeavesTheRunningText) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hi", true).GetError(), Error::kOk);
   matrix_.ShiftStep();
@@ -515,7 +514,7 @@ TEST_P(ChainLengthTest, EmptiesTheBufferItIsHanded) {
   EXPECT_EQ(buffer, std::vector<uint8_t>(number_of_columns_, 0x00));
 }
 
-/* a frame carries an address and a value for every module */
+// a frame carries an address and a value for every module
 TEST_P(ChainLengthTest, FrameCarriesEveryModule) {
   size_t const frame_length{mock::last_frame.size()};
 
@@ -639,8 +638,8 @@ TEST_P(ChainLengthTest, TextShiftEndsWithTheSpaceBehindItsLastChar) {
       (std::vector<uint8_t>{0x08, 0x08, 0x7F, 0x00, 0x44, 0x7D, 0x40, 0x00}));
 }
 
-/* picture answers with two hex digits for every column, after "picture=" and
- * before the line's end */
+// picture answers with two hex digits for every column, after "picture=" and
+// before the line's end
 TEST_P(ChainLengthTest, PictureAnswersEveryColumn) {
   Command command;
   TextPrint answer;
@@ -666,7 +665,7 @@ TEST_P(LongChainTest, GetRowIntoOneByteIsRefused) {
   EXPECT_EQ(error, Error::kOutOfRange);
 }
 
-/* a row of one byte is drawn as far as it reaches, the first module */
+// a row of one byte is drawn as far as it reaches, the first module
 TEST_P(LongChainTest, SetRowOfOneByteLeavesTheOtherModules) {
   array<Byte, 1> const one{{Byte{0xFF}}};
 
@@ -694,8 +693,8 @@ TEST_P(OneModuleChainTest, GetRowIntoOneByteIsTaken) {
   EXPECT_EQ(error, Error::kOk);
 }
 
-/* the mapping changes a pair of modules at a time, m and n - 1 - m; the picture
- * has to stay for every pair, from every mapping to every other */
+// the mapping changes a pair of modules at a time, m and n - 1 - m; the picture
+// has to stay for every pair, from every mapping to every other
 using MappingChange = std::tuple<uint8_t, MatrixOrientation, ModuleType,
                                  MatrixOrientation, ModuleType>;
 using MappingChangeTest = ChainFixture<MappingChange>;

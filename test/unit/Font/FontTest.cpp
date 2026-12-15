@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Fonts: the chars beyond ASCII and how a text reaches them, the default
- * font, and a font of a sketch's own. */
+// Fonts: the chars beyond ASCII and how a text reaches them, the default
+// font, and a font of a sketch's own.
 
 #include <avr/pgmspace.h>
 #include <gtest/gtest.h>
@@ -18,7 +18,7 @@
 namespace max_matrix {
 namespace {
 
-/* the Arduino IDE saves sketches as UTF-8, so an umlaut arrives as two bytes */
+// the Arduino IDE saves sketches as UTF-8, so an umlaut arrives as two bytes
 TEST_F(FontTest, Utf8TextIsDrawnAsLatin1) {
   ASSERT_EQ(matrix_.SetText("\xC4\xF6\xFC!").GetError(), Error::kOk);
   std::vector<std::string> const latin1{ShownPicture(matrix_)};
@@ -74,7 +74,7 @@ TEST_P(CharBeyondAsciiTest, HasAGlyphInTheDefaultFont) {
   EXPECT_EQ(error, Error::kOk);
 }
 
-/* Bug: the sprite of the U umlaut was a copy of the O, which is 3E 41 41 3E */
+// Bug: the sprite of the U umlaut was a copy of the O, which is 3E 41 41 3E
 TEST_F(FontTest, UUmlautHasAGlyphOfItsOwn) {
   Glyph u_umlaut{};
   ASSERT_EQ(font::GetGlyph(kDefaultFont, '\xDC', u_umlaut).GetError(),
@@ -84,8 +84,8 @@ TEST_F(FontTest, UUmlautHasAGlyphOfItsOwn) {
             (std::vector<uint8_t>{0x3D, 0x40, 0x40, 0x3D}));
 }
 
-/* a text of one char beyond ASCII, as UTF-8 or as latin-1, and the columns it
- * draws from the left edge */
+// a text of one char beyond ASCII, as UTF-8 or as latin-1, and the columns it
+// draws from the left edge
 struct DrawnChar {
   char const* name;
   char const* text;
@@ -108,7 +108,7 @@ class DrawnCharTest : public MaxMatrixTest,
 INSTANTIATE_TEST_SUITE_P(DefaultFont, DrawnCharTest,
                          ::testing::ValuesIn(kDrawnChars), CaseName<DrawnChar>);
 
-/* two chars at most, as the text ends at its null character */
+// two chars at most, as the text ends at its null character
 TEST_P(DrawnCharTest, IsDrawnByItsGlyph) {
   ASSERT_EQ(matrix_.SetText(span<char const>{GetParam().text, 2}).GetError(),
             Error::kOk);
@@ -124,7 +124,7 @@ TEST_F(FontTest, DecodesAsciiAsItself) {
   EXPECT_EQ(decoded.length, 1);
 }
 
-/* a lead byte of UTF-8 at the end of a text has no continuation to read */
+// a lead byte of UTF-8 at the end of a text has no continuation to read
 TEST_F(FontTest, TakesALeadByteAtTheEndAsItself) {
   DecodedChar const decoded{font::DecodeChar("\xC3")};
 
@@ -132,7 +132,7 @@ TEST_F(FontTest, TakesALeadByteAtTheEndAsItself) {
   EXPECT_EQ(decoded.length, 1);
 }
 
-/* the a of "a" and a lead byte, 20 54 54 78, and the space behind it */
+// the a of "a" and a lead byte, 20 54 54 78, and the space behind it
 TEST_F(FontTest, TextShiftEndsAtALeadByteAtItsEnd) {
   ASSERT_EQ(matrix_.SetTextWithShift("a\xC3").GetError(), Error::kOk);
 
@@ -143,8 +143,8 @@ TEST_F(FontTest, TextShiftEndsAtALeadByteAtItsEnd) {
             (std::vector<uint8_t>{0x20, 0x54, 0x54, 0x78, 0x00}));
 }
 
-/* Bug: an unknown char was shifted in all the same, with whatever sprite was
- * left over */
+// Bug: an unknown char was shifted in all the same, with whatever sprite was
+// left over
 TEST_F(FontTest, TextShiftLeavesOutUnknownCharsInTheMiddle) {
   ASSERT_EQ(matrix_
                 .SetTextWithShift("a\x01\x02"
@@ -197,14 +197,14 @@ TEST_F(FontTest, MatrixStartsWithTheDefaultFont) {
   EXPECT_EQ(font, kDefaultFont.data());
 }
 
-/* the default font was converted from the table of sprites the library had */
+// the default font was converted from the table of sprites the library had
 TEST_F(FontTest, DefaultFontPassesItsCheck) {
   Status const status{font::CheckFont(kDefaultFont)};
 
   EXPECT_TRUE(status.IsOk());
 }
 
-/* every ASCII char from the space to the tilde */
+// every ASCII char from the space to the tilde
 class AsciiCharTest : public ::testing::TestWithParam<uint16_t> {};
 
 INSTANTIATE_TEST_SUITE_P(DefaultFont, AsciiCharTest,
@@ -222,7 +222,7 @@ TEST_P(AsciiCharTest, HasAGlyphEightRowsHigh) {
   EXPECT_EQ(glyph.height, 8);
 }
 
-/* no char between the tilde and the degree sign */
+// no char between the tilde and the degree sign
 class CharBetweenTildeAndDegreeTest
     : public ::testing::TestWithParam<uint16_t> {};
 
@@ -287,8 +287,8 @@ TEST_F(FontTest, SetFontMakesItTheFont) {
   EXPECT_EQ(font, kDigitFont.data());
 }
 
-/* a font of MD_MAX72XX that the sketch sets: its chars in its height, which is
- * not the panel's; "10" is 42 7F, the space, 3E 41 3E, the space */
+// a font of MD_MAX72XX that the sketch sets: its chars in its height, which is
+// not the panel's; "10" is 42 7F, the space, 3E 41 3E, the space
 TEST_F(FontTest, SetFontDrawsInThatFont) {
   ASSERT_EQ(matrix_.SetFont(kDigitFont).GetError(), Error::kOk);
 
@@ -298,8 +298,8 @@ TEST_F(FontTest, SetFontDrawsInThatFont) {
             (std::vector<uint8_t>{0x42, 0x7F, 0x00, 0x3E, 0x41, 0x3E, 0x00}));
 }
 
-/* a char a font lacks, by a width of 0 or beyond its last, fails as one the
- * default font lacks */
+// a char a font lacks, by a width of 0 or beyond its last, fails as one the
+// default font lacks
 TEST_F(FontTest, CharOfWidthZeroIsUnknown) {
   ASSERT_EQ(matrix_.SetFont(kDigitFont).GetError(), Error::kOk);
 
@@ -327,8 +327,8 @@ TEST_F(FontTest, DefaultFontSetAgainDrawsItsChars) {
   EXPECT_EQ(error, Error::kOk);
 }
 
-/* version 2 gives first and last char in two bytes each, so its chars start two
- * bytes later: "01" is 3E 41 3E, the space, 42 7F */
+// version 2 gives first and last char in two bytes each, so its chars start two
+// bytes later: "01" is 3E 41 3E, the space, 42 7F
 TEST_F(FontTest, SetFontTakesVersion2) {
   ASSERT_EQ(matrix_.SetFont(kDigitFontVersion2).GetError(), Error::kOk);
 
@@ -338,8 +338,8 @@ TEST_F(FontTest, SetFontTakesVersion2) {
             (std::vector<uint8_t>{0x3E, 0x41, 0x3E, 0x00, 0x42, 0x7F}));
 }
 
-/* a sprite has five columns at most; a char of a font may have more, as the
- * diagonal W of eight */
+// a sprite has five columns at most; a char of a font may have more, as the
+// diagonal W of eight
 TEST_F(FontTest, CharWiderThanASpriteStandsWhole) {
   ASSERT_EQ(matrix_.SetFont(kWideFont).GetError(), Error::kOk);
 
@@ -350,7 +350,7 @@ TEST_F(FontTest, CharWiderThanASpriteStandsWhole) {
       (std::vector<uint8_t>{0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80}));
 }
 
-/* the W and the space behind it */
+// the W and the space behind it
 TEST_F(FontTest, CharWiderThanASpriteShiftsInWhole) {
   ASSERT_EQ(matrix_.SetFont(kWideFont).GetError(), Error::kOk);
   ASSERT_EQ(matrix_.SetCharWithShift('W').GetError(), Error::kOk);
@@ -362,7 +362,7 @@ TEST_F(FontTest, CharWiderThanASpriteShiftsInWhole) {
                                   0x80, 0x00}));
 }
 
-/* a step for each of its eight columns and the space */
+// a step for each of its eight columns and the space
 TEST_F(FontTest, CharWiderThanASpriteTakesAStepPerColumn) {
   ASSERT_EQ(matrix_.SetFont(kWideFont).GetError(), Error::kOk);
   ASSERT_EQ(matrix_.SetCharWithShift('W').GetError(), Error::kOk);
@@ -390,7 +390,7 @@ TEST_P(BadFontTest, LeavesTheFontSetBefore) {
   EXPECT_EQ(matrix_.GetFont().data(), kDigitFont.data());
 }
 
-/* the same char as kLastBeyondTheEnd, filling its array */
+// the same char as kLastBeyondTheEnd, filling its array
 TEST_F(FontTest, SetFontTakesAFontThatFillsItsArray) {
   static constexpr auto kOneChar PROGMEM{
       make_array<uint8_t>('F', 1, '0', '0', 7, 1, 0x7F)};

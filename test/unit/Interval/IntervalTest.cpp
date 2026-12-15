@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Interval: when a step of something that moves is due, from a clock the
- * sketch reads, at 50 ms unless a test says otherwise. */
+// Interval: when a step of something that moves is due, from a clock the
+// sketch reads, at 50 ms unless a test says otherwise.
 
 #include "Interval/Interval.h"
 
@@ -27,8 +27,8 @@ TEST(IntervalTest, GivesTheMillisecondsSetLast) {
   EXPECT_EQ(interval.GetMs(), 120);
 }
 
-/* the clock of a sketch starts at 0, and so does the interval: the first step
- * comes one interval after the start */
+// the clock of a sketch starts at 0, and so does the interval: the first step
+// comes one interval after the start
 TEST(IntervalTest, IsNotDueBeforeTheFirstIntervalHasPassed) {
   Interval interval{50};
 
@@ -58,7 +58,7 @@ TEST(IntervalTest, IsDueOnceTheNextIntervalHasPassed) {
   EXPECT_TRUE(interval.IsDue(1050));
 }
 
-/* a check after loop() was held up is due once, not for the steps it missed */
+// a check after loop() was held up is due once, not for the steps it missed
 TEST(IntervalTest, IsDueOnceAfterALateCheck) {
   Interval interval{50};
   ASSERT_TRUE(interval.IsDue(1000));
@@ -67,7 +67,7 @@ TEST(IntervalTest, IsDueOnceAfterALateCheck) {
   EXPECT_FALSE(interval.IsDue(1180));
 }
 
-/* the interval counts from a late step, not from when it was due */
+// the interval counts from a late step, not from when it was due
 TEST(IntervalTest, IsNotDueAnIntervalAfterTheMissedStep) {
   Interval interval{50};
   ASSERT_TRUE(interval.IsDue(1000));
@@ -93,7 +93,7 @@ TEST(IntervalTest, ZeroIsDueOnEveryCheck) {
   EXPECT_TRUE(interval.IsDue(1000));
 }
 
-/* a new interval counts from the last step, as the old one did */
+// a new interval counts from the last step, as the old one did
 TEST(IntervalTest, NewMillisecondsCountFromTheLastStep) {
   Interval interval{50};
   ASSERT_TRUE(interval.IsDue(1000));
