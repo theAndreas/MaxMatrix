@@ -11,3 +11,11 @@ build/
 # The lock file VS Code writes beside a devcontainer.json: the shared feature is local, and the
 # official ones it depends on follow their major version, as .devcontainer/README.md says.
 /.devcontainer/*/devcontainer-lock.json
+# What grim install writes from grimoire.lock into each agent client's folder; the lock is what is
+# kept. A skill or an agent of the project's own beside them is not ignored.
+/.grimoire/
+/.agents/skills/implementation-loop/
+/.claude/skills/implementation-loop/
+/.claude/agents/fresh-reviewer.md
+/.codex/agents/fresh-reviewer.toml
+/.opencode/agents/fresh-reviewer.md

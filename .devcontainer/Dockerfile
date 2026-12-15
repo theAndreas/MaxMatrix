@@ -86,6 +86,24 @@ RUN ARCH="$(dpkg --print-architecture)" && \
         "uv-${TRIPLE}/uv" "uv-${TRIPLE}/uvx" && \
     rm /tmp/uv.tar.gz
 
+# grim installs the skills and agents grimoire.toml declares, the reviewer AGENTS.md asks for
+# among them, for every agent client: tools/setup.sh runs it. Pinned with its published
+# checksum, as the tools above; the static build, as it runs on any base image.
+ARG GRIM_VERSION=0.17.1
+ARG GRIM_SHA256_AMD64=e2b5fa8f4d02af27a729c993e7ebc9e72477729b318fcb47736c514d906163c5
+ARG GRIM_SHA256_ARM64=ee9689a5337331ccc9347f5ff693edd792345532001fc662cec2cf20216bcee4
+RUN ARCH="$(dpkg --print-architecture)" && \
+    case "${ARCH}" in \
+        amd64) TRIPLE=x86_64-unknown-linux-musl; SHA256="${GRIM_SHA256_AMD64}" ;; \
+        arm64) TRIPLE=aarch64-unknown-linux-musl; SHA256="${GRIM_SHA256_ARM64}" ;; \
+        *) echo "grim: no pinned checksum for ${ARCH}; add one or drop grim" >&2; exit 1 ;; \
+    esac && \
+    curl -fsSL -o /tmp/grim.tar.gz \
+        "https://github.com/grimoire-rs/grimoire/releases/download/v${GRIM_VERSION}/grimoire-${TRIPLE}.tar.gz" && \
+    echo "${SHA256}  /tmp/grim.tar.gz" | sha256sum -c - && \
+    tar -xzf /tmp/grim.tar.gz -C /usr/local/bin --strip-components=1 "grimoire-${TRIPLE}/grim" && \
+    rm /tmp/grim.tar.gz
+
 # clangd gives the editor completion, navigation and the findings of clang-tidy, with the
 # .clang-tidy of the repository, reading the compilation databases that .clangd names.
 # From PyPI through uv, pinned, as clang-tidy in tools/tidy.sh; 22 is the newest there, one

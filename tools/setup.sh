@@ -57,6 +57,16 @@ init_submodules_of() {
   fi
 }
 
+# Installs the skills and agents grimoire.toml declares, at the versions grimoire.lock pins, for
+# every agent client: the reviewer AGENTS.md asks for before a pull request among them. Only where
+# grim is, as in the dev container; CI reviews nothing and has none.
+install_agent_packages() {
+  if [[ ! -f "${ROOT_DIR}/grimoire.lock" ]] || ! command -v grim >/dev/null; then
+    return 0
+  fi
+  (cd "${ROOT_DIR}" && grim install)
+}
+
 main() {
   # The build systems of the targets, one per line, so that CI installs arduino-cli only where a
   # target needs it.
@@ -78,6 +88,7 @@ main() {
   fi
 
   init_submodules
+  install_agent_packages
   local target
   for target in "${TARGETS[@]}"; do
     select_target "${target}"

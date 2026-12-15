@@ -46,6 +46,14 @@ The `postCreateCommand` runs `tools/setup.sh`, which checks out the submodules a
 empty, installs the core and builds what
 `tools/project.sh` prepares, configures CMake and writes the compilation databases, so that a new container can build, check and complete code at once.
 
+**Built in CI by hand.** No workflow that runs on a pull request builds the image: CI installs
+what a job needs on the runner. `.github/workflows/devcontainer.yml` builds and starts the Linux
+variant as VS Code does, the Dockerfile, the shared feature and its `postCreateCommand`; inside,
+it builds the checks of our own against the image's LLVM headers and runs `make lint`. Start it
+after a change to `.devcontainer/`, `pyproject.toml` or `uv.lock`, or a `copier update` that
+brings one: `gh workflow run devcontainer.yml`, or from the Actions tab, where another variant
+can be named.
+
 **Flashing is not covered.** The container builds; getting a USB serial adapter into it is another
 matter, and under WSL2 it needs `usbipd-win` on the Windows side first. Build here, flash from the
 host.

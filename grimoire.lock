@@ -1,0 +1,21 @@
+rule = []
+
+[metadata]
+lock_version = 1
+declaration_hash_version = 1
+declaration_hash = "sha256:0926f3d6037bef4d208ea306045c5021875feceae1e36b8a0ed8de807eed1ffd"
+generated_by = "grim 0.17.1"
+generated_at = "2026-12-09T19:15:53Z"
+
+[[skill]]
+name = "implementation-loop"
+pinned = "ghcr.io/theandreas/agent-skills/implementation-loop:1@sha256:c83ad865cc4a7a47d4080b16c6bba272cef021274f054a26478b3bde77d1b9b6"
+
+[[skill.requires]]
+kind = "agent"
+name = "fresh-reviewer"
+id = "./fresh-reviewer:1"
+
+[[agent]]
+name = "fresh-reviewer"
+pinned = "ghcr.io/theandreas/agent-skills/fresh-reviewer:1@sha256:c14cf987a8213aa6a359cdc5712f1992ae5b8f5527f515bf05824e5588dfe131"

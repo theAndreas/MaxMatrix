@@ -24,7 +24,7 @@ what catches it:
 | Width of a pointer | 64 bits | 16 bits | coding-style.md T-9 |
 | Width of `double` | 64 bits | 32 bits | coding-style.md H-7 |
 | Constant data | in RAM | in flash, read by its own functions | the profile, SelfCheck |
-| Compiler and standard | a recent GCC and clang | the target's, as avr-gcc 7 in C++11 | `make examples`, which alone sees what that compiler reports, as `warn_unused_result` through a cast (coding-style.md FN-10) |
+| Compiler and standard | a recent GCC and clang | the target's, as avr-gcc 7.3 in C++11 | `make examples`, which alone sees what that compiler reports, as `warn_unused_result` through a cast (coding-style.md FN-10) |
 
 | Id | Rule | Checked by |
 |---|---|---|

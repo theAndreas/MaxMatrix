@@ -1,0 +1,7 @@
+#:schema https://grimoire.rs/schemas/grimoire-config.schema.json
+# The skills and agents of the project, which `make setup` installs for every agent client where
+# grim is, from the versions grimoire.lock pins: `grim update` moves them. implementation-loop
+# brings the reviewer that AGENTS.md asks for before a pull request, fresh-reviewer.
+
+[skills]
+implementation-loop = "ghcr.io/theandreas/agent-skills/implementation-loop:1"

@@ -1,0 +1,51 @@
+# The dev container, built and started as VS Code builds it: the Dockerfile, the features with
+# their install.sh, and the lifecycle commands, which set the project up as in a fresh clone.
+# Then, inside, the checks of our own built against the image's LLVM headers, which nothing else
+# reads, and `make lint`. No other workflow builds the image; CI installs what a job needs on the
+# runner. Started by hand, from the Actions tab or `gh workflow run devcontainer.yml`, after a
+# change to .devcontainer/, pyproject.toml or uv.lock, or a `copier update` that brings one:
+# what changes by itself, a new build of LLVM's headers or of the base image, is seen at the next
+# rebuild, as without it. The image is not pushed.
+name: devcontainer
+
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: The configuration to build, a variant that a runner can start
+        type: string
+        required: true
+        default: .devcontainer/linux/devcontainer.json
+
+# Read the repository and nothing else.
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Dev container
+    runs-on: ubuntu-26.04
+    # An image built without a cache, then the lifecycle commands; the template's prepare the
+    # core, what tools/project.sh prepares, CMake and the compilation databases.
+    timeout-minutes: 60
+    steps:
+      # Without the submodules: the lifecycle commands check them out, as in a fresh clone; the
+      # template's postCreateCommand by tools/setup.sh.
+      - uses: actions/checkout@v7
+      # The Linux variant mounts the host's SSH agent and X11 socket, and its initializeCommand
+      # stops without an agent; a runner has neither, so it gets an empty agent and an empty
+      # socket folder, which is all the variant asks of the host.
+      - name: Agent and X11 folder of a host
+        run: |
+          eval "$(ssh-agent -s)"
+          echo "SSH_AUTH_SOCK=${SSH_AUTH_SOCK}" >> "${GITHUB_ENV}"
+          mkdir -p /tmp/.X11-unix
+      - uses: devcontainers/ci@v0.3
+        with:
+          configFile: ${{ inputs.config }}
+          push: never
+          runCmd: tools/lib/tidy/tidy_module.sh && make lint
