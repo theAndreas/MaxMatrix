@@ -5,8 +5,8 @@
  * own gets it: the library's default. Built into a program of its own, the only
  * one with MAXMATRIX_TEST_DEFAULT_REPORT, as test/support/ defines the report
  * itself to record it; in the programs of the levels this file is empty. Tested
- * by defined(), not by value (T-27): it is no switch of the library. */
-#if defined(MAXMATRIX_TEST_DEFAULT_REPORT)
+ * by #ifdef, not by value (T-27): it is no switch of the library. */
+#ifdef MAXMATRIX_TEST_DEFAULT_REPORT
 
 #include <gtest/gtest.h>
 #include <stdint.h>
@@ -38,4 +38,4 @@ TEST(MaxMatrixErrorReportTest, DefaultReportPrintsOnSerial) {
 
 }  // namespace
 }  // namespace max_matrix
-#endif  // defined(MAXMATRIX_TEST_DEFAULT_REPORT)
+#endif  // MAXMATRIX_TEST_DEFAULT_REPORT
