@@ -4,85 +4,22 @@
 /* Tests of the simulator's WebSocket protocol, against the RFCs rather than
  * against a browser.
  *
- * simulator/Test/WebTest.sh talks to a running simulator over a real socket,
+ * simulator/test/WebTest.sh talks to a running simulator over a real socket,
  * but only with short commands and one key. What a browser could send beyond
  * that - another key, a long message, a frame split across reads - is checked
  * here. */
 #include "Host/SimulatorWebSocket.h"
 
 #include <gtest/gtest.h>
-#include <stddef.h>
 #include <stdint.h>
 
 #include <array>
-#include <iomanip>
-#include <ios>
-#include <sstream>
 #include <string>
 
-#include "MaxMatrixAttributes.h"
-#include "Utility/Bit.h"
+#include "simulator/test/support/fixtures/unit/Host/SimulatorWebSocketFixture.h"
 #include "test/support/CaseName.h"
 
 namespace {
-
-using ByteBits = max_matrix::Bit<uint8_t>;
-using SizeBits = max_matrix::Bit<size_t>;
-
-/* the bit of the second byte that says the frame is masked */
-constexpr uint8_t kMasked{0x80u};
-constexpr uint8_t kByte{0xFFu};
-constexpr uint8_t kBitsPerByte{8u};
-
-std::string Sha1Hex(std::string const& message) {
-  std::ostringstream text;
-
-  for (uint8_t const part : SimulatorWebSocket::CalculateSha1(message)) {
-    text << std::hex << std::setw(2) << std::setfill('0')
-         << static_cast<uint16_t>(part);
-  }
-  return text.str();
-}
-
-std::string Base64(std::string const& text) {
-  return SimulatorWebSocket::ConvertToBase64(text);
-}
-
-/* a text frame as a browser sends it: final, masked, and with a mask that is
- * not zeros, which would leave a decoder that unmasks wrongly undetected */
-std::string ClientFrame(std::string const& payload) {
-  std::array<uint8_t, 4> const mask{{0x12, 0x34, 0x56, 0x78}};
-  std::string frame;
-
-  frame += static_cast<char>(0x81);
-  if (payload.size() < 126) {
-    frame += static_cast<char>(SizeBits::Combine(kMasked, payload.size()));
-  } else {
-    frame += static_cast<char>(ByteBits::Combine(kMasked, 126u));
-    frame += static_cast<char>(
-        SizeBits::ReadBitGroup(payload.size(), kByte, kBitsPerByte));
-    frame += static_cast<char>(SizeBits::ReadBitGroup(payload.size(), kByte));
-  }
-  frame.append(mask.begin(), mask.end());
-  for (size_t i{0}; i < payload.size(); i++) {
-    frame += static_cast<char>(
-        ByteBits::ToggleBits(static_cast<uint8_t>(payload[i]), mask[i % 4]));
-  }
-  return frame;
-}
-
-/* an example of a standard: what goes in, and what has to come out */
-struct Example {
-  char const* name;
-  char const* input;
-  char const* output;
-};
-
-/* Decodes what `buffer` holds as far as a test needs it taken before the call
- * it tests; what it found is no part of the test. */
-void TakeFrame(std::string& buffer) {
-  max_matrix::Discard(SimulatorWebSocket::DecodeFrame(buffer));
-}
 
 /* the examples of FIPS 180-2, appendix A, the last one two blocks long */
 constexpr std::array<Example, 3> kSha1Examples{{
@@ -97,6 +34,7 @@ class Sha1Test : public ::testing::TestWithParam<Example> {};
 INSTANTIATE_TEST_SUITE_P(Fips180, Sha1Test, ::testing::ValuesIn(kSha1Examples),
                          CaseName<Example>);
 
+// The hash is written as the standard prints it, in hex digits.
 TEST_P(Sha1Test, MatchesTheStandardsExample) {
   std::string const hash{Sha1Hex(GetParam().input)};
 
@@ -120,6 +58,7 @@ INSTANTIATE_TEST_SUITE_P(Rfc4648, Base64Test,
                          ::testing::ValuesIn(kBase64Examples),
                          CaseName<Example>);
 
+// The padding says how many bytes the last group has.
 TEST_P(Base64Test, MatchesTheRfcExample) {
   std::string const text{Base64(GetParam().input)};
 
@@ -150,6 +89,7 @@ TEST(SimulatorWebSocketTest, HandshakeFindsTheKeyInAnyCase) {
   EXPECT_EQ(answer.substr(answer.size() - 4), "\r\n\r\n");
 }
 
+// A request a browser sends for a page, which asks for no WebSocket.
 TEST(SimulatorWebSocketTest, HandshakeWithoutKeyFails) {
   SimulatorFoundText const found{SimulatorWebSocket::GetHandshakeAnswer(
       "GET /ws HTTP/1.1\r\nHost: localhost\r\n\r\n")};
@@ -168,6 +108,7 @@ TEST(SimulatorWebSocketTest, EncodeUsesTheShortLengthUpTo125Bytes) {
   EXPECT_EQ(static_cast<uint8_t>(frame[1]), 125);
 }
 
+// A length whose two bytes differ, so that the two swapped would show.
 TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthFrom126Bytes) {
   std::string const frame{
       SimulatorWebSocket::EncodeFrame(std::string(300, 'x'))};
@@ -180,6 +121,7 @@ TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthFrom126Bytes) {
   EXPECT_EQ(frame.substr(4), std::string(300, 'x'));
 }
 
+// One beyond the longest short length, the number that marks a long one.
 TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthAt126Bytes) {
   std::string const frame{
       SimulatorWebSocket::EncodeFrame(std::string(126, 'x'))};
@@ -190,6 +132,7 @@ TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthAt126Bytes) {
   EXPECT_EQ(static_cast<uint8_t>(frame[3]), 0x7Eu);
 }
 
+// The longest payload whose length fits in two bytes.
 TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthUpTo65535Bytes) {
   std::string const frame{
       SimulatorWebSocket::EncodeFrame(std::string(65535, 'x'))};
@@ -200,6 +143,7 @@ TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthUpTo65535Bytes) {
   EXPECT_EQ(static_cast<uint8_t>(frame[3]), 0xFFu);
 }
 
+// A command of the page; the frame is taken from the buffer.
 TEST(SimulatorWebSocketTest, DecodeUnmasksWhatABrowserSends) {
   std::string buffer{ClientFrame("wiring GENERIC")};
 
@@ -211,6 +155,7 @@ TEST(SimulatorWebSocketTest, DecodeUnmasksWhatABrowserSends) {
   EXPECT_TRUE(buffer.empty());
 }
 
+// A line longer than the 125 bytes of the short length.
 TEST(SimulatorWebSocketTest, DecodeReadsThe16BitLength) {
   std::string const long_text(200, 'x');
   std::string buffer{ClientFrame(long_text)};
@@ -233,6 +178,7 @@ TEST(SimulatorWebSocketTest, DecodeWaitsForTheMaskAfterTheHeader) {
   EXPECT_EQ(buffer.size(), 2u);
 }
 
+// One byte before the frame is whole.
 TEST(SimulatorWebSocketTest, DecodeWaitsForTheLastByte) {
   std::string buffer{ClientFrame("hello").substr(0, 10)};
 
@@ -242,6 +188,7 @@ TEST(SimulatorWebSocketTest, DecodeWaitsForTheLastByte) {
   EXPECT_EQ(buffer.size(), 10u);
 }
 
+// The first read brings all but the last byte.
 TEST(SimulatorWebSocketTest, DecodeTakesAFrameALaterReadCompletes) {
   std::string const sent{ClientFrame("hello")};
   std::string buffer{sent.substr(0, 10)};
@@ -265,6 +212,7 @@ TEST(SimulatorWebSocketTest, DecodeTakesTheFirstFrameFirst) {
   EXPECT_EQ(first.payload, "hello");
 }
 
+// Taking the first frame must leave the second whole.
 TEST(SimulatorWebSocketTest, DecodeTakesTheSecondFrameNext) {
   std::string buffer{ClientFrame("hello") + ClientFrame("upside-down 1")};
   TakeFrame(buffer);
@@ -275,6 +223,7 @@ TEST(SimulatorWebSocketTest, DecodeTakesTheSecondFrameNext) {
   EXPECT_EQ(second.payload, "upside-down 1");
 }
 
+// A third call finds the buffer empty.
 TEST(SimulatorWebSocketTest, DecodeOfTheTakenFramesLeavesNothing) {
   std::string buffer{ClientFrame("hello") + ClientFrame("upside-down 1")};
   TakeFrame(buffer);
@@ -285,6 +234,7 @@ TEST(SimulatorWebSocketTest, DecodeOfTheTakenFramesLeavesNothing) {
   EXPECT_FALSE(none.complete);
 }
 
+// A length no command of the page has; its bytes would be read as a frame.
 TEST(SimulatorWebSocketTest, DecodeDropsA64BitLength) {
   std::string buffer{std::string("\x81\xFF", 2) + std::string(12, '\0')};
 
@@ -294,6 +244,7 @@ TEST(SimulatorWebSocketTest, DecodeDropsA64BitLength) {
   EXPECT_TRUE(buffer.empty());
 }
 
+// Encoded without a mask, as only a browser masks.
 TEST(SimulatorWebSocketTest, DecodeReadsWhatEncodeWrites) {
   std::string buffer{SimulatorWebSocket::EncodeFrame(std::string(300, 'y'))};
 

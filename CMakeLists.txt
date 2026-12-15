@@ -41,6 +41,9 @@ add_link_options(${CHECK_INSTRUMENT})
 find_package(GTest REQUIRED)
 include(GoogleTest)
 enable_testing()
+# The programs of the unit tests, which `make unit` builds, the ones labelled unit: those of the library and of the host
+# code beside it.
+add_custom_target(unit_tests)
 
 # The model of the MAX7219 chain, which the stand-in drives: our own code, so its headers are
 # checked as every other of the tests.
@@ -73,12 +76,14 @@ add_library(SimulatorHosts STATIC simulator/Host/SimulatorSocket.cpp simulator/H
 # src/ for MaxMatrixAttributes.h alone, as for the model.
 target_include_directories(SimulatorHosts PUBLIC simulator src)
 foreach(Test SimulatorWebSocketTest SimulatorWebHostTest SimulatorSerialHostTest)
-    add_executable(${Test} test/Simulator/${Test}.cpp)
+    add_executable(${Test} simulator/test/unit/Host/${Test}.cpp)
     set_target_properties(${Test} PROPERTIES CXX_STANDARD ${TestStandard})
     target_link_libraries(${Test} PRIVATE SimulatorHosts GTest::gtest_main)
     target_include_directories(${Test} PRIVATE ${PROJECT_SOURCE_DIR})
     # one port per test binary, and ctest runs every test of it as a process of its own
-    gtest_discover_tests(${Test} TEST_PREFIX "simulator/" NO_PRETTY_VALUES PROPERTIES RESOURCE_LOCK ${Test})
+    gtest_discover_tests(${Test} TEST_PREFIX "simulator/" NO_PRETTY_VALUES
+                         PROPERTIES LABELS unit RESOURCE_LOCK ${Test})
+    add_dependencies(unit_tests ${Test})
 endforeach()
 
 # The rest of the simulator but main.cpp once too: it reads the model, never the library, so the transfer path makes no
@@ -89,11 +94,13 @@ target_include_directories(Simulator PUBLIC src)
 target_link_libraries(Simulator PUBLIC SimulatorHosts ArduinoMock)
 # read at run time, so that a change to the page needs a reload in the browser rather than a rebuild
 target_compile_definitions(Simulator PRIVATE SIMULATOR_PAGE="${PROJECT_SOURCE_DIR}/simulator/Web/index.html")
-add_executable(SimulatorTest test/Simulator/SimulatorTest.cpp)
+add_executable(SimulatorTest simulator/test/unit/SimulatorOptionsTest.cpp simulator/test/unit/SimulatorPanelTest.cpp
+                             simulator/test/unit/SimulatorTerminalTest.cpp simulator/test/unit/Web/SimulatorWebTest.cpp)
 set_target_properties(SimulatorTest PROPERTIES CXX_STANDARD ${TestStandard})
 target_link_libraries(SimulatorTest PRIVATE Simulator GTest::gtest_main)
 target_include_directories(SimulatorTest PRIVATE ${PROJECT_SOURCE_DIR})
-gtest_discover_tests(SimulatorTest TEST_PREFIX "simulator/" NO_PRETTY_VALUES)
+gtest_discover_tests(SimulatorTest TEST_PREFIX "simulator/" NO_PRETTY_VALUES PROPERTIES LABELS unit)
+add_dependencies(unit_tests SimulatorTest)
 
 # The control program, and its classes without a window once: they know neither the library nor the sketch. Its ports
 # are tested against a pseudo terminal and against the simulator's serial host, on a port of its own.
@@ -110,7 +117,7 @@ endforeach()
 # part of the dev container's Dockerfile, so the test is left out where there is none; the CI runners have it.
 find_program(NodeExecutable node)
 if(NodeExecutable)
-    add_test(NAME simulator/page COMMAND ${NodeExecutable} ${PROJECT_SOURCE_DIR}/simulator/Test/PageTest.js
+    add_test(NAME simulator/page COMMAND ${NodeExecutable} ${PROJECT_SOURCE_DIR}/simulator/test/PageTest.js
                                          ${PROJECT_SOURCE_DIR}/simulator/Web/index.html)
 else()
     message(STATUS "node not found: the test simulator/page is left out")
@@ -125,7 +132,6 @@ endif()
 # runs every test as a process of its own, and each process registers every test of its binary before it runs one, which
 # under the sanitizers took 121 ms with the 2031 tests of a variant in one binary, against 14 ms for the 41 of the
 # model's.
-add_custom_target(unit_tests)
 set(MaxMatrixTestFolders Facade Command Font Interval Matrix Max7219 Text Utility)
 set(MaxMatrixFacadeTests test/unit/MaxMatrixTest.cpp test/unit/MaxMatrixBatchTest.cpp test/unit/MaxMatrixErrorTest.cpp)
 set(MaxMatrixCommandTests test/unit/Command/CommandTest.cpp)
@@ -179,15 +185,15 @@ function(add_simulator_variant Variant)
              COMMAND Simulator-Basics-${Variant} --for 1 --expect ${PROJECT_SOURCE_DIR}/simulator/Expected/Basics.txt)
     # Off 8080, where a developer's own simulator runs, and one variant at a time, since both need the port.
     add_test(NAME ${Variant}/simulator/web
-             COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/Test/WebTest.sh $<TARGET_FILE:Simulator-Basics-${Variant}> 18080)
+             COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/WebTest.sh $<TARGET_FILE:Simulator-Basics-${Variant}> 18080)
     set_tests_properties(${Variant}/simulator/web PROPERTIES RESOURCE_LOCK SimulatorWebPort)
     # SerialControl controlled the way the control page does it, on a port of its own.
     add_test(NAME ${Variant}/simulator/control
-             COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/Test/ControlTest.sh $<TARGET_FILE:Simulator-SerialControl-${Variant}> 18082)
+             COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/ControlTest.sh $<TARGET_FILE:Simulator-SerialControl-${Variant}> 18082)
     set_tests_properties(${Variant}/simulator/control PROPERTIES RESOURCE_LOCK SimulatorControlPort)
     # SerialControl controlled the way the control program does it, over its Serial on a TCP port.
     add_test(NAME ${Variant}/simulator/tcp
-             COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/Test/TcpTest.sh $<TARGET_FILE:Simulator-SerialControl-${Variant}> 18084)
+             COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/TcpTest.sh $<TARGET_FILE:Simulator-SerialControl-${Variant}> 18084)
     set_tests_properties(${Variant}/simulator/tcp PROPERTIES RESOURCE_LOCK SimulatorTcpPort)
 endfunction()
 
@@ -251,10 +257,11 @@ endif()
 if(Simavr_FOUND)
     add_executable(SimulatorAvr simulator/Avr/mainAvr.cpp simulator/Avr/SimulatorAvr.cpp)
     target_link_libraries(SimulatorAvr PRIVATE Simulator PkgConfig::Simavr)
-    add_executable(SimulatorAvrTest test/Simulator/SimulatorAvrTest.cpp)
+    add_executable(SimulatorAvrTest simulator/test/unit/Avr/SimulatorAvrTest.cpp)
     set_target_properties(SimulatorAvrTest PROPERTIES CXX_STANDARD ${TestStandard})
     target_link_libraries(SimulatorAvrTest PRIVATE Simulator PkgConfig::Simavr GTest::gtest_main)
-    gtest_discover_tests(SimulatorAvrTest TEST_PREFIX "simulator/")
+    gtest_discover_tests(SimulatorAvrTest TEST_PREFIX "simulator/" PROPERTIES LABELS unit)
+    add_dependencies(unit_tests SimulatorAvrTest)
 elseif(MAXMATRIX_AVR_TESTS)
     message(FATAL_ERROR "MAXMATRIX_AVR_TESTS needs simavr's library, see .devcontainer/apt-packages.txt")
 endif()
@@ -298,11 +305,11 @@ if(MAXMATRIX_AVR_TESTS)
         # SerialControl controlled as the page does, through the UART of the AVR; on a port of its own, one transfer
         # path at a time.
         add_test(NAME avr/${Transfer}/control
-                 COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/Test/ControlTest.sh $<TARGET_FILE:SimulatorAvr> 18083
+                 COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/ControlTest.sh $<TARGET_FILE:SimulatorAvr> 18083
                          --elf ${CMAKE_BINARY_DIR}/avr/${Transfer}/SerialControl/SerialControl.ino.elf)
         set_tests_properties(avr/${Transfer}/control PROPERTIES RESOURCE_LOCK SimulatorAvrControlPort)
         add_test(NAME avr/${Transfer}/tcp
-                 COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/Test/TcpTest.sh $<TARGET_FILE:SimulatorAvr> 18085
+                 COMMAND bash ${PROJECT_SOURCE_DIR}/simulator/test/TcpTest.sh $<TARGET_FILE:SimulatorAvr> 18085
                          --elf ${CMAKE_BINARY_DIR}/avr/${Transfer}/SerialControl/SerialControl.ino.elf)
         set_tests_properties(avr/${Transfer}/tcp PROPERTIES RESOURCE_LOCK SimulatorAvrTcpPort)
     endforeach()

@@ -1034,7 +1034,7 @@ A first look found, besides those two:
   T-20's checks off; a text in quotes is the one C array left, as T-20 allows. Every example
   is the same size as after the third step. T-20 holds everywhere now.
 - F-10: umlauts in `Font/Font.h`, `Font/Font.cpp`, the example `Messages`, `FontTest.cpp` and
-  `simulator/Test/TcpTest.sh`.
+  `simulator/test/TcpTest.sh`.
 - FN-15: `Batch` holds its `Matrix` by reference, where the rule asks for a `reference_wrapper`;
   why no check reported it is to be found out as well. As built, `Batch` holds it in an
   `internal::reference_wrapper` of MaxMatrix's own, by M-3: avr-gcc brings no `<functional>`,
@@ -1931,8 +1931,11 @@ First the library's: its tests lie in `test/unit/`, as each file shows what one 
 its API, their fixtures in `test/support/fixtures/`, and every test has its comment. `make unit`
 runs them alone, still a binary per folder of `CMakeLists.txt`, as `add_host_tests()` fails on a test
 file in no level. The suite `MaxMatrixMappingTest`, which two files instantiated, is one per file, as
-the tests of a level are one program there. Open are the tests of the simulator, the control program
-and the model, then `add_host_tests()`. It links `test/support/` into every program, the report that
+the tests of a level are one program there.
+
+Then the simulator's, which lie beside it in `simulator/test/unit/`, as `add_host_tests()` takes
+every test below `test/` for the library's; `SimulatorTest.cpp`, which tested four headers, is a file
+per header. Open are the tests of the control program and the model, then `add_host_tests()`. It links `test/support/` into every program, the report that
 records among it, so that `MaxMatrixErrorReportTest`, which tests the library's own report, needs
 another place to be linked without it.
 
