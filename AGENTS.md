@@ -30,6 +30,9 @@ and where a decision is not yours to make, or the rules leave it open, ask rathe
 2. **Small steps.** One concern per change; what you find on the way is a note in your answer,
    not a change of its own.
    A commit holds one concern, and its message says what changed and why.
+   Neither a commit nor a pull request, a review, an issue or a release names an AI agent as
+   author or helper: no co-author trailer, no "Generated with" line, no agent's git identity
+   (`no-ai-attribution`, which `grimoire.toml` declares).
    A pull request's description says what changes for a user of the library, why, and how it
    was checked; not the code: no function names, no walk through the files, no snippets. The
    diff shows those.

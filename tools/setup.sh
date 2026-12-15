@@ -57,9 +57,11 @@ init_submodules_of() {
   fi
 }
 
-# Installs the skills and agents grimoire.toml declares, at the versions grimoire.lock pins, for
-# every agent client: the reviewer AGENTS.md asks for before a pull request among them. Only where
-# grim is, as in the dev container; CI reviews nothing and has none.
+# Installs the skills, agents, rules and hooks grimoire.toml declares, at the versions grimoire.lock
+# pins, for every agent client: the reviewer AGENTS.md asks for before a pull request among them. A
+# hook is armed only where the clone's user consented: grim asks in a terminal until it is given,
+# or `grim consent allow` gives it. Only where grim is, as in the dev container; CI reviews
+# nothing and has none.
 install_agent_packages() {
   if [[ ! -f "${ROOT_DIR}/grimoire.lock" ]] || ! command -v grim >/dev/null; then
     return 0

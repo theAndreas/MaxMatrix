@@ -1,7 +1,20 @@
 #:schema https://grimoire.rs/schemas/grimoire-config.schema.json
-# The skills and agents of the project, which `make setup` installs for every agent client where
-# grim is, from the versions grimoire.lock pins: `grim update` moves them. implementation-loop
-# brings the reviewer that AGENTS.md asks for before a pull request, fresh-reviewer.
+# The skills, agents, rules and hooks of the project, which `make setup` installs for every agent
+# client where grim is, from the versions grimoire.lock pins: `grim update` moves them.
+# implementation-loop brings the reviewer that AGENTS.md asks for before a pull request,
+# fresh-reviewer. no-ai-attribution keeps an agent's name out of commits, pull requests, comments
+# and issues, and its hook no-ai-attribution-guard enforces it for Claude Code. grim arms a hook
+# of a project only with the option below and the consent of each clone, which no file can give:
+# `grim consent allow`, or yes when `make setup` asks in a terminal.
+
+[options.experimental]
+hooks = true
 
 [skills]
 implementation-loop = "ghcr.io/theandreas/agent-skills/implementation-loop:1"
+
+[rules]
+no-ai-attribution = "ghcr.io/theandreas/agent-skills/no-ai-attribution:1"
+
+[hooks]
+no-ai-attribution-guard = "ghcr.io/theandreas/agent-skills/no-ai-attribution-guard:1"
