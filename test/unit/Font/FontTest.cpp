@@ -115,9 +115,11 @@ struct DrawnChar {
   array<uint8_t, 4> columns;
 };
 
-/* Bug: the font had no sharp s and no degree sign, so SetText() failed on them
+/*
+ * Bug: the font had no sharp s and no degree sign, so SetText() failed on them
  * and a shifting text lost them without a word; the sharp s is FE 01 49 36,
- * the degree sign 02 05 02 */
+ * the degree sign 02 05 02
+ */
 constexpr std::array<DrawnChar, 4> kDrawnChars{{
     {"SharpSUtf8", "\xC3\x9F", {{0xFE, 0x01, 0x49, 0x36}}},
     {"SharpSLatin1", "\xDF", {{0xFE, 0x01, 0x49, 0x36}}},
@@ -324,9 +326,11 @@ TEST_F(FontTest, CharAboveTheLastHasNoGlyph) {
   EXPECT_EQ(error, Error::kUnknownChar);
 }
 
-/* The glyph of a char the font lacks is left as it was, as a char shift that
+/*
+ * The glyph of a char the font lacks is left as it was, as a char shift that
  * fails leaves the glyph that shifts in: past the last char, and within the
- * font at a width of 0 */
+ * font at a width of 0
+ */
 class CharWithoutAGlyphTest : public ::testing::TestWithParam<char> {};
 
 INSTANTIATE_TEST_SUITE_P(DefaultFont, CharWithoutAGlyphTest,

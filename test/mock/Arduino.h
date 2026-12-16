@@ -1,7 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Stand-in for the Arduino core, so the library can be compiled and tested with
+/*
+ * Stand-in for the Arduino core, so the library can be compiled and tested with
  * the host compiler.
  *
  * Only what MaxMatrix uses is here. The pins are followed as the chain sees
@@ -13,7 +14,8 @@
  * a bus the chain is not wired to (mock::chain_bus in SPI.h), a frame that
  * ends within a byte, and a port written with the interrupts on or written
  * that is none of the board's, as an error. Every bit and every rising chip
- * select also go to the MAX7219 model in Max7219.h, mock::chain. */
+ * select also go to the MAX7219 model in Max7219.h, mock::chain.
+ */
 #ifndef MAXMATRIX_TEST_MOCK_ARDUINO_H_
 #define MAXMATRIX_TEST_MOCK_ARDUINO_H_
 
@@ -56,11 +58,13 @@ static uint8_t const MOSI = 11;  // NOLINT(readability-identifier-naming)
 static uint8_t const SCK = 13;   // NOLINT(readability-identifier-naming)
 
 #define bitRead(value, bit) (((value) >> (bit)) & 0x01)
-/* The core's bitSet() and bitClear() are ((value) |= (1UL << (bit))) and
+/*
+ * The core's bitSet() and bitClear() are ((value) |= (1UL << (bit))) and
  * ((value) &= ~(1UL << (bit))), which narrow an unsigned long into the byte
  * they change a bit of: avr-gcc warns of none, -Wconversion here of each, of
  * bitSet() in the sanitize build. A system header does not keep a macro's
- * warning from where it is expanded, so they are functions. */
+ * warning from where it is expanded, so they are functions.
+ */
 #define bitSet(value, bit) mock::BitSet((value), (bit))
 #define bitClear(value, bit) mock::BitClear((value), (bit))
 #define bitWrite(value, bit, bitvalue) \
@@ -68,17 +72,21 @@ static uint8_t const SCK = 13;   // NOLINT(readability-identifier-naming)
 
 void pinMode(uint8_t pin, uint8_t mode);
 void digitalWrite(uint8_t pin, uint8_t value);
-/* uint32_t rather than the core's unsigned long, which is 32 bits on the Uno
+/*
+ * uint32_t rather than the core's unsigned long, which is 32 bits on the Uno
  * and 64 on the host: a sketch keeps them in a uint32_t, which would narrow on
  * the host alone, and they overflow as the Uno's do, micros() after 71 minutes,
- * millis() after 49 days. */
+ * millis() after 49 days.
+ */
 uint32_t millis();
 uint32_t micros();
 void delay(unsigned long milliseconds);
 
-/* Print as far as the library and the examples use it: what prints a char is
+/*
+ * Print as far as the library and the examples use it: what prints a char is
  * the class below, the rest is built on it, as in the Arduino core; a line ends
- * in \r\n, as the core prints it */
+ * in \r\n, as the core prints it
+ */
 // Without a virtual destructor, as the core's Print, which a sketch's own
 // derives from. NOLINTNEXTLINE(clang-diagnostic-non-virtual-dtor)
 class Print {
@@ -92,9 +100,11 @@ class Print {
   size_t println();
 };
 
-/* Serial as far as the examples use it, declared with the types of the Arduino
+/*
+ * Serial as far as the examples use it, declared with the types of the Arduino
  * core: it reads what a test or the simulator has put into mock::serial_input
- * and appends what the sketch prints to mock::serial_output */
+ * and appends what the sketch prints to mock::serial_output
+ */
 // NOLINTNEXTLINE(clang-diagnostic-non-virtual-dtor): as Print
 class HardwareSerial : public Print {
  public:
@@ -120,9 +130,11 @@ Integer& BitClear(Integer& value, uint8_t bit) {
   return value = static_cast<Integer>(value & ~(1UL << bit));
 }
 
-/* A port register as the library writes it, by |= and &= with the mask of a
+/*
+ * A port register as the library writes it, by |= and &= with the mask of a
  * pin: an object rather than a byte, so that every bit it changes reaches its
- * pin as digitalWrite() would, with the edges the chain sees. */
+ * pin as digitalWrite() would, with the edges the chain sees.
+ */
 class PortRegister {
  public:
   uint8_t port;
@@ -132,10 +144,12 @@ class PortRegister {
 };
 }  // namespace mock
 
-/* The ports of the AVR core, by which the library bit bangs: a pin is bit pin %
+/*
+ * The ports of the AVR core, by which the library bit bangs: a pin is bit pin %
  * 8 of port pin / 8 + 1 here, so that the pins 10, 11 and 13 of the examples
  * share a port, as they share PORTB on the Uno, and port 0 is none, the core's
- * NOT_A_PORT. */
+ * NOT_A_PORT.
+ */
 uint8_t digitalPinToPort(uint8_t pin);
 uint8_t digitalPinToBitMask(uint8_t pin);
 mock::PortRegister* portOutputRegister(uint8_t port);

@@ -58,17 +58,21 @@ inline std::vector<uint8_t> ShiftInAtTheRight(
   return out;
 }
 
-/* Columns fed one by one make a band longer than the panel, and come out at the
+/*
+ * Columns fed one by one make a band longer than the panel, and come out at the
  * other edge in the order they went in: what a sketch passes on to a second
- * matrix. The band is 32 columns, 01 to 20, and three more. */
+ * matrix. The band is 32 columns, 01 to 20, and three more.
+ */
 std::vector<uint8_t> const kBand{
     0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B,
     0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16,
     0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20};
 
-/* Drawing off the panel leaves the panel as it was, sends nothing and reports
+/*
+ * Drawing off the panel leaves the panel as it was, sends nothing and reports
  * nothing; column 8 of module 0 used to be checked against the panel alone,
- * which would have drawn it on module 1. */
+ * which would have drawn it on module 1.
+ */
 struct OffPanel {
   char const* name;
   void (*draw)(Matrix&);
@@ -101,10 +105,12 @@ struct Rectangle {
   int16_t left, top, right, bottom;
 };
 
-/* A rectangle on the panel, one partly off it, one of a column, a row or a
+/*
+ * A rectangle on the panel, one partly off it, one of a column, a row or a
  * dot, and one as large as an int16_t allows. Each is checked against what it
  * is rather than a picture written down: the dots between its sides, or on
- * them. */
+ * them.
+ */
 constexpr std::array<Rectangle, 9> kRectangles{{
     {"OnThePanel", 2, 1, 6, 4},
     {"Column", 10, 0, 10, 7},

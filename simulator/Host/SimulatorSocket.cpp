@@ -43,9 +43,11 @@ int simulator_socket::OpenListener(uint16_t port) {
     return kSimulatorSocketNone;
   }
 
-  /* So that a restart does not wait out the last connection's TIME_WAIT;
+  /*
+   * So that a restart does not wait out the last connection's TIME_WAIT;
    * without it the port is taken a minute longer, which bind() below then
-   * reports. */
+   * reports.
+   */
   int const reuse{1};
   max_matrix::Discard(
       setsockopt(listening, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)));

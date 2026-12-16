@@ -1,11 +1,13 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The report of MAXMATRIX_DEV_ERROR_DETECT as a sketch without a report of its
+/*
+ * The report of MAXMATRIX_DEV_ERROR_DETECT as a sketch without a report of its
  * own gets it: the library's default. Built into a program of its own, the only
  * one with MAXMATRIX_TEST_DEFAULT_REPORT, as test/support/ defines the report
  * itself to record it; in the programs of the levels this file is empty. Tested
- * by #ifdef, not by value (T-27): it is no switch of the library. */
+ * by #ifdef, not by value (T-27): it is no switch of the library.
+ */
 #ifdef MAXMATRIX_TEST_DEFAULT_REPORT
 
 #include <gtest/gtest.h>

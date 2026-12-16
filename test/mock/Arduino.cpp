@@ -83,9 +83,11 @@ void Transfer(uint8_t value) {
 
 bool UsesSpi() { return spi_used; }
 
-/* A falling chip select starts a frame and a rising one latches it; a rising
+/*
+ * A falling chip select starts a frame and a rising one latches it; a rising
  * clock takes the level of data in as the next bit, and every eighth makes a
- * byte of the frame. A bit needs chip select low and all three pins outputs. */
+ * byte of the frame. A bit needs chip select low and all three pins outputs.
+ */
 void SetPin(uint8_t pin, uint8_t level) {
   uint8_t const was = pin_level[pin];
 
@@ -124,7 +126,8 @@ static uint8_t const kNotAPort = 0;
 static PortRegister port_registers[kNumberOfPins / 8 + 1] = {
     {kNotAPort}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}};
 
-/* Every pin of the port in mask goes to level, one after the other from bit 0,
+/*
+ * Every pin of the port in mask goes to level, one after the other from bit 0,
  * as one write sets them at once; with the interrupts on, an interrupt that
  * wrote another pin of the port between the read and the write would be undone
  */
@@ -259,9 +262,11 @@ uint32_t millis() {
   return static_cast<uint32_t>(elapsed);
 }
 
-/* Waits for real, a millisecond at a time, so that a sketch runs at its own
+/*
+ * Waits for real, a millisecond at a time, so that a sketch runs at its own
  * pace in the simulator; a held clock is moved on instead, which no waiting
- * would */
+ * would
+ */
 void delay(unsigned long milliseconds) {
   if (mock::clock_held) {
     for (uint32_t i = 0; i < milliseconds; i++) {

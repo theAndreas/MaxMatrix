@@ -15,7 +15,8 @@
 
 namespace {
 
-/* What a sketch prints goes to the page inside a JSON string, in a WebSocket
+/*
+ * What a sketch prints goes to the page inside a JSON string, in a WebSocket
  * text frame. A quote or backslash would end or break the string, and a byte
  * that is not valid UTF-8, such as a latin-1 umlaut, makes the browser close
  * the connection; so everything outside printable ASCII is written as \u00XX.

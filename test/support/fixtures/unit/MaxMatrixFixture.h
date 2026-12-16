@@ -31,9 +31,11 @@ class MatrixBeforeInitTest : public ::testing::Test {
   }
 };
 
-/* A char shifting in. Its tests tell the steps of it by the three columns at
+/*
+ * A char shifting in. Its tests tell the steps of it by the three columns at
  * the right edge of the panel, where '#' brings 0x14, 0x3E and 0x14, one per
- * step. Up to three steps, each leaves the edge another picture. */
+ * step. Up to three steps, each leaves the edge another picture.
+ */
 class ShiftStepTest : public MaxMatrixTest {
  protected:
   void SetUp() override {
@@ -42,11 +44,13 @@ class ShiftStepTest : public MaxMatrixTest {
   }
 };
 
-/* Chains of other lengths than the examples', in every orientation: one module,
+/*
+ * Chains of other lengths than the examples', in every orientation: one module,
  * which is a pair of itself when the orientation changes, three, with one
  * module in the middle, and six. The buffer is the test's, filled with a
  * pattern that the matrix has to empty. A parameter starts with the length of
- * the chain and the mapping it is set to. */
+ * the chain and the mapping it is set to.
+ */
 template <typename Parameter>
 class ChainFixture : public ::testing::TestWithParam<Parameter> {
  protected:
@@ -96,11 +100,13 @@ class ChainFixture : public ::testing::TestWithParam<Parameter> {
   }
 };
 
-/* Of the mapping, only the matrix orientation reckons with the length of the
+/*
+ * Of the mapping, only the matrix orientation reckons with the length of the
  * chain, as it turns the whole panel; a module type works within a module, and
  * PanelMappingTest tries every one. So the behaviours run on one module
  * type, and only a change of the mapping, which works on a pair of modules at a
- * time, on every one. */
+ * time, on every one.
+ */
 using ChainParameter = std::tuple<uint8_t, MatrixOrientation, ModuleType>;
 using ChainLengthTest = ChainFixture<ChainParameter>;
 

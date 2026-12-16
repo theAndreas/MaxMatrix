@@ -342,9 +342,11 @@ TEST_F(MaxMatrixTest, PictureShowsAgainAfterEveryLedWasLit) {
   EXPECT_EQ(Display(), shown);
 }
 
-/* A buffer that is no chain of 1 to kMaxNumberOfModules modules: more than 255
+/*
+ * A buffer that is no chain of 1 to kMaxNumberOfModules modules: more than 255
  * bytes wrapped the count of the columns, a length that is no multiple of eight
- * left columns no module has, and none was a chain of no module */
+ * left columns no module has, and none was a chain of no module
+ */
 struct BufferCase {
   char const* name;
   size_t length;

@@ -1,14 +1,16 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Model of a chain of MAX7219, fed from the wire by the Arduino stand-in.
+/*
+ * Model of a chain of MAX7219, fed from the wire by the Arduino stand-in.
  *
  * Driven by the bytes the library shifts out and by the rising edge of chip
  * select, not by matrix_buffer_: the buffer only says what the library believes
  * is on the LEDs, and a wrong module, register or frame length leaves it right
  * and the display wrong. Only the logic is modelled - no timing, nothing
  * electrical, and no multiplexing: a digit within the scan limit shows its
- * register for as long as the chip is not shut down. */
+ * register for as long as the chip is not shut down.
+ */
 #ifndef MAXMATRIX_TEST_MODEL_MAX7219_H_
 #define MAXMATRIX_TEST_MODEL_MAX7219_H_
 
@@ -36,14 +38,16 @@ class Max7219 {
   MAXMATRIX_NODISCARD uint8_t Segments(uint8_t digit_index) const;
 };
 
-/* How the LEDs of a module are wired to digits and segments, as the viewer sees
+/*
+ * How the LEDs of a module are wired to digits and segments, as the viewer sees
  * them, in the three properties MD_MAX72XX names its hardware types by,
  * DR0CR0RR0_HW to DR1CR1RR1_HW, and with the same meaning, so that a module
  * MD_MAX72XX has tested is the same module here. As there, a module's column is
  * counted from the right and its row from the top: digits_as_rows      a digit
  * drives a row of LEDs and a segment bit a column; otherwise a digit drives a
  * column reversed_columns   the segment bit index is reversed, bit 7 - x for x
- *   reversed_rows      the digit index is reversed, digit 7 - x for x */
+ *   reversed_rows      the digit index is reversed, digit 7 - x for x
+ */
 struct Max7219Wiring {
   char const* name;
   bool digits_as_rows;

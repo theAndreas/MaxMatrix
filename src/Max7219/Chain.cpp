@@ -33,9 +33,11 @@ namespace internal {
 
 namespace {
 
-/* The core looks a pin up in tables of NUM_DIGITAL_PINS entries without a
+/*
+ * The core looks a pin up in tables of NUM_DIGITAL_PINS entries without a
  * check: a pin beyond them takes the bytes that follow for its port, and a
- * write goes to whatever address they make. */
+ * write goes to whatever address they make.
+ */
 constexpr bool IsBoardPin(uint8_t pin) { return pin < NUM_DIGITAL_PINS; }
 
 #if !MAXMATRIX_USE_SPI
@@ -121,11 +123,13 @@ void Chain::WriteRegisterEach(max7219::Register address,
   if (!IsSetUp()) {
     return;
   }
-  /* A byte on the Uno, as the buffer of at most kMaxNumberOfModules modules
+  /*
+   * A byte on the Uno, as the buffer of at most kMaxNumberOfModules modules
    * is: the index then steps on in 8 bits, where it would compute a size_t in
    * 16. A while, as its step is cast back (T-2, T-26): avr-gcc takes a += of a
    * byte for an int. Counted by the module and worked out instead, the index
-   * cost every example 22 bytes of flash on the Uno. */
+   * cost every example 22 bytes of flash on the Uno.
+   */
   auto const columns{static_cast<uint_fast8_t>(buffer.size())};
   uint_fast8_t index{column};
 
@@ -137,9 +141,11 @@ void Chain::WriteRegisterEach(max7219::Register address,
   StopTransmission();
 }
 
-/* Starts a frame: pulls chip select low, and in SPI mode reserves the bus.
+/*
+ * Starts a frame: pulls chip select low, and in SPI mode reserves the bus.
  * StopTransmission() has to follow once the frame is transferred. Not const: it
- * changes the chain this object stands for, see Chain.h. */
+ * changes the chain this object stands for, see Chain.h.
+ */
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void Chain::StartTransmission() {
 #if MAXMATRIX_USE_SPI
@@ -224,9 +230,11 @@ void Chain::ShiftOut(uint8_t value) {
   }
 }
 #else
-/* Bit bangs `value` as above, a pin at a time through the core, which holds
+/*
+ * Bit bangs `value` as above, a pin at a time through the core, which holds
  * the interrupts off itself where its board needs it.
- * Not const: it changes the chain this object stands for, see Chain.h. */
+ * Not const: it changes the chain this object stands for, see Chain.h.
+ */
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void Chain::ShiftOut(uint8_t value) {
   uint8_t bit{kFirstBit};

@@ -103,9 +103,11 @@ uint32_t GetByte(std::string const& bytes, size_t index) {
   return static_cast<uint8_t>(bytes[index]);
 }
 
-/* The char in lower case where it is a capital of ASCII, else as it is:
+/*
+ * The char in lower case where it is a capital of ASCII, else as it is:
  * compared rather than asked of tolower(), which depends on the locale
- * (MISRA 24.5.1). A header's name is ASCII. */
+ * (MISRA 24.5.1). A header's name is ASCII.
+ */
 char ToLower(char c) {
   bool const capital{(c >= 'A') && (c <= 'Z')};
   return capital ? static_cast<char>((c - 'A') + 'a') : c;

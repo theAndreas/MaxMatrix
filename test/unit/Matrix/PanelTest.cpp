@@ -102,12 +102,14 @@ constexpr std::array<DrawCall, 11> kDrawCalls{{
     {"DrawBitmap", [](Matrix& m) { m.DrawBitmap(Point{X{3}, Y{1}}, kBitmap); }},
 }};
 
-/* Whatever a call draws, it sends one frame per changed column of a module at
+/*
+ * Whatever a call draws, it sends one frame per changed column of a module at
  * most. Every dot and column used to be a frame of its own: SetText("Hi!") on
  * FC-16 modules sent 64, and each step of a shifting text nine. The calls run
  * on a module type with digits as columns and on one with digits as rows,
  * where a column of the viewer is a row of the wiring; the other bits of the
- * mapping turn a module or the panel and change no count of columns. */
+ * mapping turn a module or the panel and change no count of columns.
+ */
 using FrameCase = std::tuple<ModuleType, DrawCall>;
 
 class FrameCountTest : public PanelTest,
@@ -277,10 +279,12 @@ TEST_P(PanelMappingTest, RowOfAModuleCrossingADarkDotOfAColumnIsDark) {
   EXPECT_EQ(value.GetValue(), Byte{0x00});
 }
 
-/* A shift and the dots it leaves of 0, 0, of 5, 3 and of 31, 7: it moves the
+/*
+ * A shift and the dots it leaves of 0, 0, of 5, 3 and of 31, 7: it moves the
  * whole picture by one dot as the viewer sees it, across the modules, and fills
  * the edge it leaves as it is told, with nothing, with what fell out at the
- * other edge, or with what the edge held. */
+ * other edge, or with what the edge held.
+ */
 struct ShiftCase {
   char const* name;
   void (*shift)(Matrix&);
@@ -374,10 +378,12 @@ TEST_P(ShiftTest, MovesThePicture) {
   EXPECT_EQ(ShownPicture(matrix_), Expected());
 }
 
-/* A column given to ShiftLeft() or ShiftRight() comes in at the edge the shift
+/*
+ * A column given to ShiftLeft() or ShiftRight() comes in at the edge the shift
  * leaves, and the one that falls out at the other edge comes back, both bit 0
  * at the top; a literal is a column, not a fill. 5A is rows 1, 3, 4 and 6, A5
- * rows 0, 2, 5 and 7. */
+ * rows 0, 2, 5 and 7.
+ */
 
 /*!
  * Test that ShiftLeft() returns the left column, 5A, which it pushes out.
@@ -500,7 +506,8 @@ TEST_F(PanelTest, NamedModuleTypesAreTheirWirings) {
             kMax7219WiringIcstation.name);
 }
 
-/* Every module type shows the picture upright on the wiring of the model it is
+/*
+ * Every module type shows the picture upright on the wiring of the model it is
  * named after, the matrix orientation 180 on a board mounted upside down, as
  * the README tells a user. Four of the eight are mirror images of the others,
  * which the module orientation of 0 to 270 degrees did not reach (roadmap.md
@@ -584,9 +591,11 @@ TEST_P(OffPanelTest, ReportsNothing) {
   EXPECT_TRUE(reports.empty());
 }
 
-/* A char partly off the panel shows the part on it, through either path of
+/*
+ * A char partly off the panel shows the part on it, through either path of
  * SetSprite(): whole columns for a char at the top, single dots for one moved
- * down. The A is 7E 11 11 7E. */
+ * down. The A is 7E 11 11 7E.
+ */
 
 /*!
  * Test that an A two columns off the left edge shows its last two columns, 11
@@ -640,8 +649,10 @@ struct Axes {
   double along_0, along_1, across_0, across_1;
 };
 
-/* Whether the dots across the line at `along` are the line's: exactly one
- * between the ends, at most half a dot from the true line, none beyond them. */
+/*
+ * Whether the dots across the line at `along` are the line's: exactly one
+ * between the ends, at most half a dot from the true line, none beyond them.
+ */
 // FN-16: a test's helper; its one caller passes `along` and `breadth` by
 // those names
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
@@ -699,11 +710,13 @@ struct LineCase {
   Line line;
 };
 
-/* A line in each of the eight directions, and lines whose ends lie off the
+/*
+ * A line in each of the eight directions, and lines whose ends lie off the
  * panel, as far as an int16_t reaches: the sum of their differences does not
  * fit in an int, which has 16 bits on the Uno. Each is checked against the
  * ideal line rather than a picture written down: a dot per column or row along
- * its longer axis, at most half a dot from it, and none beyond its ends. */
+ * its longer axis, at most half a dot from it, and none beyond its ends.
+ */
 constexpr std::array<LineCase, 13> kLines{{
     {"Flat", {2, 3, 20, 3}},
     {"Upright", {7, 0, 7, 7}},
@@ -1085,9 +1098,11 @@ TEST_F(PanelTest, BitmapAtTheTopLeavesTheRowsBelowIt) {
                                    }));
 }
 
-/* A bitmap higher than a module read bits beyond its byte, which turned the
+/*
+ * A bitmap higher than a module read bits beyond its byte, which turned the
  * dots below its eighth row off or, from bit 32 on, shifted further than C++
- * defines; it is drawn eight rows high, and the rows below stay as they are */
+ * defines; it is drawn eight rows high, and the rows below stay as they are
+ */
 class BitmapHeightTest : public PanelTest,
                          public ::testing::WithParamInterface<uint8_t> {};
 

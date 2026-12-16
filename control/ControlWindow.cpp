@@ -64,7 +64,8 @@ constexpr int kBorder{8};
 // The height of the sliders of intensity and speed
 constexpr int kSliderHeight{140};
 
-/* What a sizer does with an item and a control looks like, each combination of
+/*
+ * What a sizer does with an item and a control looks like, each combination of
  * wxWidgets' flags named once: a | of named masks in a constexpr, the one place
  * it may stand outside the bit class (coding-style.md H-9). Or'ed as uint32_t,
  * as H-8 asks; wxWidgets takes a sizer's flags as an int and a style as a long.
@@ -92,9 +93,11 @@ constexpr int32_t kLevelSlider{static_cast<int32_t>(
 constexpr int32_t kLogText{static_cast<int32_t>(
     static_cast<uint32_t>(wxTE_MULTILINE) | wxTE_READONLY)};
 
-/* The time in milliseconds of a clock that does not jump, as
+/*
+ * The time in milliseconds of a clock that does not jump, as
  * ControlLink::AskForPicture() takes it; it wraps after 49 days, which the link
- * takes in its stride, as it only subtracts. */
+ * takes in its stride, as it only subtracts.
+ */
 uint32_t GetMilliseconds() {
   auto const since_start{std::chrono::duration_cast<std::chrono::milliseconds>(
       std::chrono::steady_clock::now().time_since_epoch())};
@@ -249,10 +252,12 @@ wxWindow* ControlWindow::MakeText(wxWindow* parent) {
   return page;
 }
 
-/* The column on the right: the board's serial port, the simulator's TCP port,
+/*
+ * The column on the right: the board's serial port, the simulator's TCP port,
  * each with a button and its state, and the log below them.
  * The controls are made in the order wxWidgets tabs through them; split in
- * parts, they would come in another, which only a look at the window shows. */
+ * parts, they would come in another, which only a look at the window shows.
+ */
 // NOLINTNEXTLINE(readability-function-size)
 wxWindow* ControlWindow::MakeConnections(wxWindow* parent) {
   auto* const column{new wxPanel(parent)};

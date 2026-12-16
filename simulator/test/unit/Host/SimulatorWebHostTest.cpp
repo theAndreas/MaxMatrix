@@ -1,12 +1,14 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Tests of the simulator's web host, over a real socket on loopback.
+/*
+ * Tests of the simulator's web host, over a real socket on loopback.
  *
  * simulator/web checks what a browser gets that sends its requests. What it
  * cannot see is a client that connects and says nothing, which the host has to
  * survive without stopping the sketch. On its own port, so that it needs no
- * lock with simulator/web. */
+ * lock with simulator/web.
+ */
 #include "Host/SimulatorWebHost.h"
 
 #include <gtest/gtest.h>

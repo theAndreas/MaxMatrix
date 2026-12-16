@@ -86,17 +86,21 @@
 #define MAXMATRIX_COMMAND_LINE_LENGTH 64
 #endif
 
-/* 1 reports every error to ReportError(), see MaxMatrixError.h.
+/*
+ * 1 reports every error to ReportError(), see MaxMatrixError.h.
  * Not a Doxygen block: the Doxyfile sets it, so that the report is in the
- * reference, and the README's table has it. */
+ * reference, and the README's table has it.
+ */
 #ifndef MAXMATRIX_DEV_ERROR_DETECT
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage): T-6, T-27, #if reads it
 #define MAXMATRIX_DEV_ERROR_DETECT 0
 #endif
 
-/* E-2: a switch is 1 or 0 (T-27), and any other value is refused here rather
+/*
+ * E-2: a switch is 1 or 0 (T-27), and any other value is refused here rather
  * than taken by #if as it comes. A STD_ON or STD_OFF of before, names no longer
- * defined, stops here as well: #if read them as 0 and switched off unseen. */
+ * defined, stops here as well: #if read them as 0 and switched off unseen.
+ */
 static_assert((MAXMATRIX_USE_SPI == 1) || (MAXMATRIX_USE_SPI == 0),
               "MAXMATRIX_USE_SPI is 1 or 0");
 static_assert((MAXMATRIX_USE_PORT_REGISTERS == 1) ||

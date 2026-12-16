@@ -42,9 +42,11 @@ bool IsDigits(std::string const& text) {
   return std::all_of(text.begin(), text.end(), IsDigit);
 }
 
-/* The value of `digits`, decimal digits only, up to `maximum`: past it, the
+/*
+ * The value of `digits`, decimal digits only, up to `maximum`: past it, the
  * digits are no longer counted, so that a run too long for a uint64_t returns
- * a value above `maximum` rather than wrapping round into range. */
+ * a value above `maximum` rather than wrapping round into range.
+ */
 uint64_t ConvertDigits(std::string const& digits, uint64_t maximum) {
   uint64_t value{0};
 

@@ -196,9 +196,11 @@ bool ControlSerialPort::Open(std::string const& name, uint32_t baud_rate) {
   }
   bool const opened{Configure(baud_rate)};
   if (opened) {
-    /* What lay in the buffers from before goes, if it can; left there, it
+    /*
+     * What lay in the buffers from before goes, if it can; left there, it
      * starts the first line read, which the link passes on as a line of its
-     * own. */
+     * own.
+     */
     max_matrix::Discard(tcflush(descriptor_, TCIOFLUSH));
   } else {
     Close();
@@ -227,9 +229,11 @@ std::vector<std::string> ControlSerialPort::List() {
 
 bool ControlSerialPort::IsOpen() const { return descriptor_ >= 0; }
 
-/* A full output buffer is waited for, up to
+/*
+ * A full output buffer is waited for, up to
  * kWriteTimeoutMs: a line is a few bytes, and a port that
- * takes none for that long has no board behind it. */
+ * takes none for that long has no board behind it.
+ */
 bool ControlSerialPort::Write(std::string const& data) {
   if (!IsOpen()) {
     return false;
@@ -277,9 +281,11 @@ void ControlSerialPort::Close() {
   descriptor_ = -1;
 }
 
-/* Takes the open port for itself and sets it up as Open() says. Returns false
+/*
+ * Takes the open port for itself and sets it up as Open() says. Returns false
  * if it is taken or does not take the baud rate. FN-11: not const, as it
- * changes the port this object stands for, through its descriptor. */
+ * changes the port this object stands for, through its descriptor.
+ */
 // NOLINTNEXTLINE(readability-make-member-function-const)
 bool ControlSerialPort::Configure(uint32_t baud_rate) {
   // The modem lines ignored, and receiving on

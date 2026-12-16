@@ -72,9 +72,11 @@ Status Text::SetText(Panel& panel, span<char const> text) const {
   return DrawText(panel, text, false);
 }
 
-/* A null pointer is no text, as an empty span; `{}` is one, as a sketch may
+/*
+ * A null pointer is no text, as an empty span; `{}` is one, as a sketch may
  * write for an empty text. F("") is a text of no char, as "" is in RAM, which
- * draws nothing. */
+ * draws nothing.
+ */
 Status Text::SetText(Panel& panel, __FlashStringHelper const* text) const {
   if (text == nullptr) {
     return Error::kNoText;

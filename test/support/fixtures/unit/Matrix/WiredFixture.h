@@ -15,9 +15,11 @@
 
 namespace max_matrix {
 
-/* internal::Wired itself, set up on the chain of the examples with all it
+/*
+ * internal::Wired itself, set up on the chain of the examples with all it
  * shows sent, so that a test names the buffer column as wired rather than
- * reaching it through an orientation */
+ * reaching it through an orientation
+ */
 class WiredTest : public ::testing::Test {
  protected:
   array<Byte, BufferSize(kNumberOfModules)> buffer_{};

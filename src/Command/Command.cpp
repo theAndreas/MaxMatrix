@@ -128,11 +128,13 @@ Result<CommandState> Command::Execute(Matrix& matrix, Interval& shift_interval,
   return CommandState::kDone;
 }
 
-/* Returns the position of the first `c` in the line from `from` on, or that of
+/*
+ * Returns the position of the first `c` in the line from `from` on, or that of
  * the line's null character if there is none. The line always ends with one,
  * as Feed() puts it there.
  * FN-16: private; its callers pass a position in the line and a named
- * separator */
+ * separator
+ */
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 uint8_t Command::Find(uint_fast8_t from, char c) const {
   uint_fast8_t position{from};
@@ -174,9 +176,11 @@ Status Command::ExecuteTextShift(Matrix& matrix, uint_fast8_t value) {
   if (line_[value] == internal::kNullCharacter) {
     return Error::kNoText;
   }
-  /* The whole line is copied, and the shift starts at its text: the text alone
+  /*
+   * The whole line is copied, and the shift starts at its text: the text alone
    * by a loop cost 16 bytes more of flash in SerialControl, and strcpy() is one
-   * of the string functions of C that MISRA 21.2.2 rules out. */
+   * of the string functions of C that MISRA 21.2.2 rules out.
+   */
   shift_text_ = line_;
   return matrix.SetTextWithShift(span<char const>{shift_text_}.subspan(value));
 }

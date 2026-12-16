@@ -21,12 +21,14 @@ template <typename AddressType>
 inline uint8_t pgm_read_byte(AddressType const* address) {
   return *reinterpret_cast<uint8_t const*>(address);
 }
-/* pgm_read_ptr() reads the bytes of the pointer at address, as avr-libc reads
+/*
+ * pgm_read_ptr() reads the bytes of the pointer at address, as avr-libc reads
  * them from flash, and takes the address as it is given, as avr-libc's macro
  * does. A macro that cast the stored pointer to void* made the library's cast
  * back to its own type one through void, and a parameter of const void* a
  * conversion of the address: clang-tidy reports both in the library, though
- * neither is there on the board. */
+ * neither is there on the board.
+ */
 template <typename AddressType>
 inline void* pgm_read_ptr(AddressType const* address) {
   void* value;
