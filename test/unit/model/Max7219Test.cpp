@@ -24,8 +24,6 @@
 
 namespace {
 
-using max_matrix::Bit;
-
 /*!
  * Test that a frame to three chips puts its first pair in the chip at the far
  * end and its last in the first chip; three, so that the middle one tells the
@@ -65,7 +63,7 @@ TEST(Max7219Test, FrameOneBitShortIsLatchedOneBitOff) {
   Max7219Chain chain{ChainInNormalOperation(1)};
   uint16_t const pair{0x0222};
   for (uint8_t bit{15}; bit >= 1; bit--) {
-    chain.ShiftBit(Bit<uint16_t>::ReadBit(pair, bit));
+    chain.ShiftBit(max_matrix::Bit<uint16_t>::ReadBit(pair, bit));
   }
 
   chain.Latch();
@@ -271,24 +269,6 @@ TEST_P(WiringTest, NoTwoSegmentsLightTheSameLed) {
 
   EXPECT_EQ(std::unique(leds.begin(), leds.end()), leds.end());
 }
-
-// Digit 0, segment bit 0, where MD_MAX72XX's setPoint() puts it, with its
-// column 0 on the right.
-struct NamedWiring {
-  char const* name;
-  Max7219Wiring const* wiring;
-  uint16_t x;
-  uint16_t y;
-};
-
-constexpr std::array<NamedWiring, 4> kNamedWirings{{
-    {"FC16", &kMax7219WiringFc16, 7, 0},
-    {"GENERIC", &kMax7219WiringGeneric, 7, 7},
-    {"PAROLA", &kMax7219WiringParola, 0, 0},
-    {"ICSTATION", &kMax7219WiringIcstation, 0, 7},
-}};
-
-class NamedWiringTest : public ::testing::TestWithParam<NamedWiring> {};
 
 INSTANTIATE_TEST_SUITE_P(MdMax72xx, NamedWiringTest,
                          ::testing::ValuesIn(kNamedWirings),

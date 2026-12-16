@@ -6,7 +6,6 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-#include <array>
 #include <string>
 #include <vector>
 
@@ -120,37 +119,6 @@ TEST_F(CommandTest, ClearDarkensThePanel) {
   EXPECT_EQ(Display(), Dark());
 }
 
-// A line the matrix refuses, and why
-struct RefusedLine {
-  char const* name;
-  char const* line;
-  Error error;
-};
-
-constexpr std::array<RefusedLine, 16> kRefusedLines{{
-    {"UnknownCommand", "blink\n", Error::kUnknownCommand},
-    {"ClearWithAValue", "clear=1\n", Error::kUnknownCommand},
-    {"IntensityAbove15", "intensity=16\n", Error::kOutOfRange},
-    {"IntensityWithoutAValue", "intensity=\n", Error::kNotANumber},
-    {"IntensityOfALetter", "intensity=x\n", Error::kNotANumber},
-    {"SpeedAbove65535", "speed=65536\n", Error::kOutOfRange},
-    {"SpeedAboveEveryCount", "speed=99999999999999999999\n",
-     Error::kOutOfRange},
-    // 2^32, which a count in 32 bits wraps round to 0, a speed it would take
-    {"SpeedOf2To32", "speed=4294967296\n", Error::kOutOfRange},
-    {"NegativeSpace", "space=-1\n", Error::kNotANumber},
-    {"SetDotOfOneNumber", "setDot=5\n", Error::kNotANumber},
-    {"SetDotOfTwoNumbers", "setDot=1,2\n", Error::kNotANumber},
-    {"SetDotRightOfThePanel", "setDot=32,0,1\n", Error::kOutOfRange},
-    {"SetDotBelowThePanel", "setDot=1,8,1\n", Error::kOutOfRange},
-    {"SetDotOfValue2", "setDot=1,2,2\n", Error::kOutOfRange},
-    {"TextShiftWithoutText", "textShift=\n", Error::kNoText},
-    {"TextWithAnUnknownChar", "text=a\x01\n", Error::kUnknownChar},
-}};
-
-class RefusedLineTest : public CommandTest,
-                        public ::testing::WithParamInterface<RefusedLine> {};
-
 INSTANTIATE_TEST_SUITE_P(Lines, RefusedLineTest,
                          ::testing::ValuesIn(kRefusedLines),
                          CaseName<RefusedLine>);
@@ -242,26 +210,6 @@ TEST_F(CommandTest, LineAfterALineTooLongIsCarriedOut) {
             (std::vector<uint8_t>{2, 2, 2, 2}));
 }
 
-// A line and the one line back a program pairs it with; an empty line has
-// none
-struct AnsweredLine {
-  char const* name;
-  char const* line;
-  char const* answer;
-};
-
-constexpr std::array<AnsweredLine, 6> kAnsweredLines{{
-    {"Done", "intensity=8\n", "ok\r\n"},
-    {"DoneAfterCarriageReturn", "clear\r\n", "ok\r\n"},
-    {"OutOfRange", "intensity=16\n", "error: out of range\r\n"},
-    {"UnknownCommand", "blink\n", "error: unknown command\r\n"},
-    {"Empty", "\n", ""},
-    {"EmptyAfterCarriageReturn", "\r\n", ""},
-}};
-
-class AnsweredLineTest : public CommandTest,
-                         public ::testing::WithParamInterface<AnsweredLine> {};
-
 INSTANTIATE_TEST_SUITE_P(Lines, AnsweredLineTest,
                          ::testing::ValuesIn(kAnsweredLines),
                          CaseName<AnsweredLine>);
@@ -335,9 +283,6 @@ TEST_F(CommandTest, PictureWithAValueIsUnknown) {
 
   EXPECT_EQ(result, Error::kUnknownCommand);
 }
-
-// Command on the panel in every mapping.
-class CommandMappingTest : public MaxMatrixMappingTest {};
 
 INSTANTIATE_TEST_SUITE_P(
     AllMappings, CommandMappingTest,

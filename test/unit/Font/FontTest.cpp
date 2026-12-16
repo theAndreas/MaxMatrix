@@ -8,7 +8,6 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-#include <array>
 #include <string>
 #include <vector>
 
@@ -106,29 +105,6 @@ TEST_F(FontTest, UUmlautHasAGlyphOfItsOwn) {
   EXPECT_EQ(Bytes(u_umlaut.columns),
             (std::vector<uint8_t>{0x3D, 0x40, 0x40, 0x3D}));
 }
-
-// A text of one char beyond ASCII, as UTF-8 or as latin-1, and the columns it
-// draws from the left edge
-struct DrawnChar {
-  char const* name;
-  char const* text;
-  array<uint8_t, 4> columns;
-};
-
-/*
- * Bug: the font had no sharp s and no degree sign, so SetText() failed on them
- * and a shifting text lost them without a word; the sharp s is FE 01 49 36,
- * the degree sign 02 05 02
- */
-constexpr std::array<DrawnChar, 4> kDrawnChars{{
-    {"SharpSUtf8", "\xC3\x9F", {{0xFE, 0x01, 0x49, 0x36}}},
-    {"SharpSLatin1", "\xDF", {{0xFE, 0x01, 0x49, 0x36}}},
-    {"DegreeUtf8", "\xC2\xB0", {{0x02, 0x05, 0x02, 0x00}}},
-    {"DegreeLatin1", "\xB0", {{0x02, 0x05, 0x02, 0x00}}},
-}};
-
-class DrawnCharTest : public MaxMatrixTest,
-                      public ::testing::WithParamInterface<DrawnChar> {};
 
 INSTANTIATE_TEST_SUITE_P(DefaultFont, DrawnCharTest,
                          ::testing::ValuesIn(kDrawnChars), CaseName<DrawnChar>);
@@ -263,9 +239,6 @@ TEST_F(FontTest, DefaultFontPassesItsCheck) {
   EXPECT_TRUE(status.IsOk());
 }
 
-// Every ASCII char from the space to the tilde
-class AsciiCharTest : public ::testing::TestWithParam<uint16_t> {};
-
 INSTANTIATE_TEST_SUITE_P(DefaultFont, AsciiCharTest,
                          ::testing::Range(uint16_t{32}, uint16_t{127}),
                          CodeName);
@@ -283,10 +256,6 @@ TEST_P(AsciiCharTest, HasAGlyphEightRowsHigh) {
   EXPECT_EQ(error, Error::kOk);
   EXPECT_EQ(glyph.height, 8);
 }
-
-// No char between the tilde and the degree sign
-class CharBetweenTildeAndDegreeTest
-    : public ::testing::TestWithParam<uint16_t> {};
 
 INSTANTIATE_TEST_SUITE_P(DefaultFont, CharBetweenTildeAndDegreeTest,
                          ::testing::Range(uint16_t{127}, uint16_t{0xB0}),
@@ -325,13 +294,6 @@ TEST_F(FontTest, CharAboveTheLastHasNoGlyph) {
 
   EXPECT_EQ(error, Error::kUnknownChar);
 }
-
-/*
- * The glyph of a char the font lacks is left as it was, as a char shift that
- * fails leaves the glyph that shifts in: past the last char, and within the
- * font at a width of 0
- */
-class CharWithoutAGlyphTest : public ::testing::TestWithParam<char> {};
 
 INSTANTIATE_TEST_SUITE_P(DefaultFont, CharWithoutAGlyphTest,
                          ::testing::Values('\xFF', '\x7F'));
@@ -524,8 +486,6 @@ TEST_F(FontTest, SetFontTakesAFontByItsAddressAndLength) {
   EXPECT_EQ(error, Error::kOk);
   EXPECT_EQ(matrix_.GetFont().data(), kDigitFontVersion2.data());
 }
-
-constexpr char kHi[] = "Hi";
 
 /*!
  * Test that the end of a text is found when compiling: not within the text,

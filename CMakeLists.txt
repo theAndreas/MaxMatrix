@@ -178,6 +178,8 @@ set_source_files_properties(${Examples} PROPERTIES LANGUAGE CXX COMPILE_OPTIONS 
 add_executable(MaxMatrixErrorReportTest test/unit/MaxMatrixErrorReportTest.cpp)
 set_target_properties(MaxMatrixErrorReportTest PROPERTIES CXX_STANDARD ${TestStandard})
 target_compile_definitions(MaxMatrixErrorReportTest PRIVATE MAXMATRIX_TEST_DEFAULT_REPORT)
+# Its fixture, test/support/fixtures/, by the path from the root, as the programs of the levels find it.
+target_include_directories(MaxMatrixErrorReportTest PRIVATE ${PROJECT_SOURCE_DIR})
 target_link_libraries(MaxMatrixErrorReportTest PRIVATE MaxMatrix-det GTest::gtest_main)
 gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/report/" PROPERTIES LABELS unit)
 add_dependencies(unit_tests MaxMatrixErrorReportTest)

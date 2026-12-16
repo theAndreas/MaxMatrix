@@ -98,4 +98,22 @@ inline std::vector<Led> LedOfEverySegment(Max7219Wiring const& wiring) {
 // Every digit and segment drives one LED of its own, in every wiring
 class WiringTest : public ::testing::TestWithParam<Max7219Wiring> {};
 
+// Digit 0, segment bit 0, where MD_MAX72XX's setPoint() puts it, with its
+// column 0 on the right.
+struct NamedWiring {
+  char const* name;
+  Max7219Wiring const* wiring;
+  uint16_t x;
+  uint16_t y;
+};
+
+constexpr std::array<NamedWiring, 4> kNamedWirings{{
+    {"FC16", &kMax7219WiringFc16, 7, 0},
+    {"GENERIC", &kMax7219WiringGeneric, 7, 7},
+    {"PAROLA", &kMax7219WiringParola, 0, 0},
+    {"ICSTATION", &kMax7219WiringIcstation, 0, 7},
+}};
+
+class NamedWiringTest : public ::testing::TestWithParam<NamedWiring> {};
+
 #endif  // MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MODEL_MAX7219FIXTURE_H_

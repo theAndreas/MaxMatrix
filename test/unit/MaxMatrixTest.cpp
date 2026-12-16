@@ -9,7 +9,6 @@
 #include <stdint.h>
 
 #include <string>
-#include <tuple>
 #include <vector>
 
 #include "Arduino.h"
@@ -340,22 +339,6 @@ TEST_F(MaxMatrixTest, PictureShowsAgainAfterEveryLedWasLit) {
   ASSERT_EQ(matrix_.SetDisplayTest(false).GetError(), Error::kOk);
 
   EXPECT_EQ(Display(), shown);
-}
-
-/*
- * A buffer that is no chain of 1 to kMaxNumberOfModules modules: more than 255
- * bytes wrapped the count of the columns, a length that is no multiple of eight
- * left columns no module has, and none was a chain of no module
- */
-struct BufferCase {
-  char const* name;
-  size_t length;
-};
-
-class MatrixBufferTest : public ::testing::TestWithParam<BufferCase> {};
-
-std::string BufferCaseName(::testing::TestParamInfo<BufferCase> const& info) {
-  return info.param.name;
 }
 
 /*!
@@ -837,8 +820,6 @@ TEST_P(LongChainTest, SetRowOfOneByteLeavesTheOtherModules) {
   EXPECT_EQ(matrix_.GetRow(Module{1}, 3).GetValue(), Byte{0x00});
 }
 
-class OneModuleChainTest : public ChainLengthTest {};
-
 INSTANTIATE_TEST_SUITE_P(
     Lengths, OneModuleChainTest,
     ::testing::Combine(::testing::Values(uint8_t{1}),
@@ -856,19 +837,6 @@ TEST_P(OneModuleChainTest, GetRowIntoOneByteIsTaken) {
   Error const error{matrix_.GetRow(Y{2}, read).GetError()};
 
   EXPECT_EQ(error, Error::kOk);
-}
-
-// The mapping changes a pair of modules at a time, m and n - 1 - m; the picture
-// has to stay for every pair, from every mapping to every other
-using MappingChange = std::tuple<uint8_t, MatrixOrientation, ModuleType,
-                                 MatrixOrientation, ModuleType>;
-using MappingChangeTest = ChainFixture<MappingChange>;
-
-std::string MappingChangeName(
-    ::testing::TestParamInfo<MappingChange> const& info) {
-  return std::to_string(std::get<0>(info.param)) + "modules_from_" +
-         MappingName(std::get<1>(info.param), std::get<2>(info.param)) +
-         "_to_" + MappingName(std::get<3>(info.param), std::get<4>(info.param));
 }
 
 INSTANTIATE_TEST_SUITE_P(

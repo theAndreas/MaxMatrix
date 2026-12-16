@@ -15,14 +15,10 @@
 
 #include "Arduino.h"
 #include "MaxMatrix.h"
+#include "test/support/fixtures/unit/MaxMatrixErrorReportFixture.h"
 
 namespace max_matrix {
 namespace {
-
-constexpr uint8_t kDataInPin{11};
-constexpr uint8_t kChipSelectPin{10};
-constexpr uint8_t kClockPin{13};
-constexpr uint8_t kNumberOfModules{4};
 
 /*!
  * Test that a call that fails, GetColumn() left of the panel, prints its name
