@@ -8,7 +8,6 @@
 #include <gtest/gtest.h>
 #include <stddef.h>
 
-#include <array>
 #include <string>
 
 #include "simulator/test/support/fixtures/unit/Web/SimulatorWebFixture.h"

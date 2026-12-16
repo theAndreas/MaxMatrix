@@ -15,7 +15,6 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-#include <array>
 #include <string>
 
 #include "simulator/test/support/fixtures/unit/Host/SimulatorWebSocketFixture.h"

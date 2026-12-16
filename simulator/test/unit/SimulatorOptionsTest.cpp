@@ -12,8 +12,6 @@
 
 #include <gtest/gtest.h>
 
-#include <array>
-
 #include "simulator/test/support/fixtures/unit/SimulatorOptionsFixture.h"
 #include "test/support/CaseName.h"
 

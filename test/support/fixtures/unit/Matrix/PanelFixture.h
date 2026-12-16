@@ -13,12 +13,15 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <string>
 #include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
+#include "Max7219.h"
+#include "MaxMatrixAttributes.h"
 #include "test/support/MaxMatrixTestSupport.h"
 
 namespace max_matrix {

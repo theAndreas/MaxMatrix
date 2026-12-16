@@ -63,7 +63,7 @@ TEST(Max7219Test, FrameOneBitShortIsLatchedOneBitOff) {
   Max7219Chain chain{ChainInNormalOperation(1)};
   uint16_t const pair{0x0222};
   for (uint8_t bit{15}; bit >= 1; bit--) {
-    chain.ShiftBit(Bit<uint16_t>::ReadBit(pair, bit));
+    chain.ShiftBit(max_matrix::Bit<uint16_t>::ReadBit(pair, bit));
   }
 
   chain.Latch();

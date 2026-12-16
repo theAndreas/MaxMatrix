@@ -4,8 +4,6 @@
 // Bit: the bits of an unsigned integer, read and written by static functions,
 // the one place for bitwise operators (coding-style.md H-9).
 
-#include "Utility/Bit.h"
-
 #include <gtest/gtest.h>
 
 #include <cstdint>

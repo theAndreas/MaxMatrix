@@ -8,17 +8,13 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-#include <algorithm>
 #include <array>
-#include <cmath>
 #include <string>
-#include <tuple>
 #include <utility>
 #include <vector>
 
 #include "Arduino.h"
 #include "Max7219.h"
-#include "MaxMatrixAttributes.h"
 #include "test/support/MaxMatrixTestSupport.h"
 #include "test/support/fixtures/unit/Matrix/PanelFixture.h"
 
