@@ -48,8 +48,10 @@ class Batch {
    */
   explicit Batch(Matrix& matrix);
 
-  /*! \brief Puts auto update back as it was, which sends the picture if it was
-   * on. */
+  /*!
+   * \brief Puts auto update back as it was, which sends the picture if it was
+   *        on.
+   */
   ~Batch();
 
   /*! \brief No batch without the matrix it holds back. */

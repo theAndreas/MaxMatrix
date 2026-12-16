@@ -40,8 +40,10 @@ constexpr uint32_t kControlLinkPictureTimeoutMs{1000u};
 struct ControlLinkLines {
   /*! Whether the port is still open, or closed now or gone at its other end. */
   bool open;
-  /*! Every whole line that has arrived, without its line end, but an answer to
-   * `picture`, which ControlLink::GetPicture() returns. */
+  /*!
+   * Every whole line that has arrived, without its line end, but an answer to
+   * `picture`, which ControlLink::GetPicture() returns.
+   */
   std::vector<std::string> lines;
 };
 
@@ -81,7 +83,8 @@ class ControlLink {
   /*! \brief Returns whether the port is open, ready or not. */
   MAXMATRIX_NODISCARD bool IsOpen() const { return port_.get().IsOpen(); }
 
-  /*! \brief Returns whether the port is open and SerialControl takes commands.
+  /*!
+   * \brief Returns whether the port is open and SerialControl takes commands.
    */
   MAXMATRIX_NODISCARD bool IsReady() const;
 

@@ -30,15 +30,18 @@ constexpr size_t kSimulatorWebSocketSha1Length{20u};
 // The hash of SHA-1
 using SimulatorSha1Digest = std::array<uint8_t, kSimulatorWebSocketSha1Length>;
 
-/*! \brief A text looked for in a request: a header's value, a path or an
- *         answer. */
+/*!
+ * \brief A text looked for in a request: a header's value, a path or an answer.
+ */
 struct SimulatorFoundText {
   bool found;       /*!< Whether there is one. */
   std::string text; /*!< The text; empty if there is none. */
 };
 
-/*! \brief The first frame out of what has arrived, as
- *         SimulatorWebSocket::DecodeFrame() takes it. */
+/*!
+ * \brief The first frame out of what has arrived, as
+ *        SimulatorWebSocket::DecodeFrame() takes it.
+ */
 struct SimulatorWebSocketFrame {
   bool complete;       /*!< Whether a whole frame had arrived. */
   uint8_t opcode;      /*!< Its opcode. */

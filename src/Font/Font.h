@@ -39,18 +39,24 @@ constexpr uint16_t kDefaultFontSize{614};
  * A char of a font is a Glyph instead.
  */
 struct Sprite {
-  /*! The columns it takes, 1 to kSpriteMaxWidth; more count as
-   * kSpriteMaxWidth, and 0 draws nothing. */
+  /*!
+   * The columns it takes, 1 to kSpriteMaxWidth; more count as
+   * kSpriteMaxWidth, and 0 draws nothing.
+   */
   uint8_t width;
   /*! The rows it takes, 1 to 8; more count as 8, and 0 draws nothing. */
   uint8_t height;
-  /*! Its columns, the leftmost first, bit 0 the top row; those beyond `width`
-   * are not drawn. */
+  /*!
+   * Its columns, the leftmost first, bit 0 the top row; those beyond `width`
+   * are not drawn.
+   */
   array<uint8_t, kSpriteMaxWidth> columns;
 };
 
-/*! \brief A char of a font, as it lies in flash: where its columns are, and how
- * many. */
+/*!
+ * \brief A char of a font, as it lies in flash: where its columns are, and how
+ *        many.
+ */
 struct Glyph {
   /*! Its columns in flash, leftmost first, bit 0 the top row; 1 to 255. */
   span<uint8_t const> columns;

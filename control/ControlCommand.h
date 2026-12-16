@@ -28,13 +28,17 @@ constexpr uint8_t kControlNumberOfModules{4};
 constexpr uint8_t kControlNumberOfColumns{kControlNumberOfModules *
                                           max_matrix::kColumnNumberOfModule};
 
-/*! \brief A line SerialControl answered with, as
- *         control_command::DecodePicture() reads it. */
+/*!
+ * \brief A line SerialControl answered with, as
+ *        control_command::DecodePicture() reads it.
+ */
 struct ControlPicture {
   bool answers_picture; /*!< Whether the line answers `picture`. */
-  /*! One byte per column as the viewer sees it, from the left, bit 0 the top
+  /*!
+   * One byte per column as the viewer sees it, from the left, bit 0 the top
    * row; empty if the picture is not one of `kControlNumberOfColumns` columns
-   * in hex, as from a sketch built for another chain. */
+   * in hex, as from a sketch built for another chain.
+   */
   std::vector<uint8_t> columns;
 };
 
