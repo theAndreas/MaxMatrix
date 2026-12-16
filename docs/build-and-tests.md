@@ -29,7 +29,9 @@ leaves it out: what the library does has to be reached by a unit test. In `det/`
 `MaxMatrixTestSupport.cpp` defines `ReportError()` itself and records into `reports`, which stays
 empty in the other three, so that a test expects reports in every variant. The library's own report is
 tested by `MaxMatrixErrorReportTest` in a program of its own without that support, the only one that
-defines `MAXMATRIX_TEST_DEFAULT_REPORT`, without which the file is empty. The library and the mock are built as `gnu++11`, like `avr-gcc` builds a sketch;
+defines `MAXMATRIX_TEST_DEFAULT_REPORT`, without which the file is empty. Its tests lie under `det/report/`,
+not `det/unit/`: the sanitizers leave out a single test under a level's prefix, as they run the
+program of the level as a whole, which this one has not. The library and the mock are built as `gnu++11`, like `avr-gcc` builds a sketch;
 only the tests are C++17, which GoogleTest needs. A test that loops over the orientations and
 module types is a `TEST_P` instead. The mock follows the pins as the chain sees them, given by `mock::Reset()`:
 a falling chip select starts a frame, a rising clock takes the level of data in as a bit, and a

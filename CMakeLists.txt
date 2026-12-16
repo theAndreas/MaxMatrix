@@ -179,7 +179,7 @@ add_executable(MaxMatrixErrorReportTest test/unit/MaxMatrixErrorReportTest.cpp)
 set_target_properties(MaxMatrixErrorReportTest PROPERTIES CXX_STANDARD ${TestStandard})
 target_compile_definitions(MaxMatrixErrorReportTest PRIVATE MAXMATRIX_TEST_DEFAULT_REPORT)
 target_link_libraries(MaxMatrixErrorReportTest PRIVATE MaxMatrix-det GTest::gtest_main)
-gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/unit/" PROPERTIES LABELS unit)
+gtest_discover_tests(MaxMatrixErrorReportTest TEST_PREFIX "det/report/" PROPERTIES LABELS unit)
 add_dependencies(unit_tests MaxMatrixErrorReportTest)
 
 add_maxmatrix_variant(bitbang)
