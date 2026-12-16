@@ -141,7 +141,7 @@ TEST_F(MaxMatrixTest, AutoUpdateOffSendsNothing) {
 
   EXPECT_EQ(mock::frames, frames_before);
   EXPECT_EQ(Display(), std::vector<uint8_t>(kNumberOfColumns, 0));
-  // the check after every test compares the LEDs with the buffer
+  // The check after every test compares the LEDs with the buffer
   matrix_.Update();
 }
 
@@ -249,7 +249,7 @@ TEST_F(MaxMatrixTest, ShutdownDarkensEveryModule) {
             std::vector<uint8_t>(kNumberOfModules,
                                  max7219::kShutdownModeShutdownMode));
   EXPECT_EQ(Display(), std::vector<uint8_t>(kNumberOfColumns, 0));
-  // the check after every test compares the LEDs with the buffer
+  // The check after every test compares the LEDs with the buffer
   ASSERT_EQ(matrix_.SetShutdown(false).GetError(), Error::kOk);
 }
 
@@ -263,7 +263,7 @@ TEST_F(MaxMatrixTest, DotDrawnInShutdownStaysDark) {
   matrix_.SetDot(Point{X{31}, Y{7}}, true);
 
   EXPECT_EQ(Display(), std::vector<uint8_t>(kNumberOfColumns, 0));
-  // the check after every test compares the LEDs with the buffer
+  // The check after every test compares the LEDs with the buffer
   ASSERT_EQ(matrix_.SetShutdown(false).GetError(), Error::kOk);
 }
 
@@ -307,7 +307,7 @@ TEST_F(MaxMatrixTest, EveryLedLightsEvenInShutdown) {
   ASSERT_EQ(matrix_.SetDisplayTest(true).GetError(), Error::kOk);
 
   EXPECT_EQ(Display(), std::vector<uint8_t>(kNumberOfColumns, 0xFF));
-  // the check after every test compares the LEDs with the buffer
+  // The check after every test compares the LEDs with the buffer
   ASSERT_EQ(matrix_.SetDisplayTest(false).GetError(), Error::kOk);
   ASSERT_EQ(matrix_.SetShutdown(false).GetError(), Error::kOk);
 }
@@ -324,7 +324,7 @@ TEST_F(MaxMatrixTest, ShutdownIsDarkAgainAfterEveryLedWasLit) {
   ASSERT_EQ(matrix_.SetDisplayTest(false).GetError(), Error::kOk);
 
   EXPECT_EQ(Display(), std::vector<uint8_t>(kNumberOfColumns, 0));
-  // the check after every test compares the LEDs with the buffer
+  // The check after every test compares the LEDs with the buffer
   ASSERT_EQ(matrix_.SetShutdown(false).GetError(), Error::kOk);
 }
 
@@ -342,7 +342,7 @@ TEST_F(MaxMatrixTest, PictureShowsAgainAfterEveryLedWasLit) {
   EXPECT_EQ(Display(), shown);
 }
 
-/* a buffer that is no chain of 1 to kMaxNumberOfModules modules: more than 255
+/* A buffer that is no chain of 1 to kMaxNumberOfModules modules: more than 255
  * bytes wrapped the count of the columns, a length that is no multiple of eight
  * left columns no module has, and none was a chain of no module */
 struct BufferCase {
@@ -856,7 +856,7 @@ TEST_P(OneModuleChainTest, GetRowIntoOneByteIsTaken) {
   EXPECT_EQ(error, Error::kOk);
 }
 
-// the mapping changes a pair of modules at a time, m and n - 1 - m; the picture
+// The mapping changes a pair of modules at a time, m and n - 1 - m; the picture
 // has to stay for every pair, from every mapping to every other
 using MappingChange = std::tuple<uint8_t, MatrixOrientation, ModuleType,
                                  MatrixOrientation, ModuleType>;

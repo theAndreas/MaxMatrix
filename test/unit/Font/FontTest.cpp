@@ -107,7 +107,7 @@ TEST_F(FontTest, UUmlautHasAGlyphOfItsOwn) {
             (std::vector<uint8_t>{0x3D, 0x40, 0x40, 0x3D}));
 }
 
-// a text of one char beyond ASCII, as UTF-8 or as latin-1, and the columns it
+// A text of one char beyond ASCII, as UTF-8 or as latin-1, and the columns it
 // draws from the left edge
 struct DrawnChar {
   char const* name;
@@ -261,7 +261,7 @@ TEST_F(FontTest, DefaultFontPassesItsCheck) {
   EXPECT_TRUE(status.IsOk());
 }
 
-// every ASCII char from the space to the tilde
+// Every ASCII char from the space to the tilde
 class AsciiCharTest : public ::testing::TestWithParam<uint16_t> {};
 
 INSTANTIATE_TEST_SUITE_P(DefaultFont, AsciiCharTest,
@@ -282,7 +282,7 @@ TEST_P(AsciiCharTest, HasAGlyphEightRowsHigh) {
   EXPECT_EQ(glyph.height, 8);
 }
 
-// no char between the tilde and the degree sign
+// No char between the tilde and the degree sign
 class CharBetweenTildeAndDegreeTest
     : public ::testing::TestWithParam<uint16_t> {};
 
@@ -324,7 +324,7 @@ TEST_F(FontTest, CharAboveTheLastHasNoGlyph) {
   EXPECT_EQ(error, Error::kUnknownChar);
 }
 
-/* the glyph of a char the font lacks is left as it was, as a char shift that
+/* The glyph of a char the font lacks is left as it was, as a char shift that
  * fails leaves the glyph that shifts in: past the last char, and within the
  * font at a width of 0 */
 class CharWithoutAGlyphTest : public ::testing::TestWithParam<char> {};

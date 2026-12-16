@@ -74,7 +74,7 @@ void SimulatorFrontEnd::Follow(SimulatorPanel& panel, uint32_t now) {
     } else if (terminal_on_) {
       simulator_terminal::Draw(panel);
     } else {
-      // neither draws while the run lasts: --for prints the panel at its end
+      // Neither draws while the run lasts: --for prints the panel at its end
     }
     panel.SetDrawn(now);
   }

@@ -31,10 +31,10 @@ namespace internal {
 
 namespace {
 
-// a line of the panel is a byte, one dot per bit
+// A line of the panel is a byte, one dot per bit
 constexpr uint8_t kDotsPerLine{8};
 
-// the upper bits of each half, pair and neighbour of a byte, which
+// The upper bits of each half, pair and neighbour of a byte, which
 // ReverseByte() swaps with the lower ones
 constexpr Byte kUpperHalf{0xF0};
 constexpr Byte kUpperPairs{0xCC};
@@ -321,7 +321,7 @@ void Panel::DrawColumn(Point top, uint_fast8_t height, Byte value) {
                ReadBit(value, static_cast<uint8_t>(row)));
     }
   } else {
-    // the column lies wholly above or below the panel
+    // The column lies wholly above or below the panel
   }
 }
 
@@ -499,7 +499,7 @@ void Panel::ChangeMapping(MatrixOrientation matrix_orientation,
   ModuleType const old_module_type{module_type_};
 
   uint_fast8_t const modules{GetNumberOfModules()};
-  // a module in the middle of an odd chain pairs with itself
+  // A module in the middle of an odd chain pairs with itself
   auto const pairs{static_cast<uint_fast8_t>((modules + 1) / 2)};
 
   for (uint_fast8_t left{0}; left < pairs; left++) {

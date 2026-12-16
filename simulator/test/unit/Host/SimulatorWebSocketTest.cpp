@@ -21,7 +21,7 @@
 
 namespace {
 
-// the examples of FIPS 180-2, appendix A, the last one two blocks long
+// The examples of FIPS 180-2, appendix A, the last one two blocks long
 constexpr std::array<Example, 3> kSha1Examples{{
     {"Empty", "", "da39a3ee5e6b4b0d3255bfef95601890afd80709"},
     {"OneBlock", "abc", "a9993e364706816aba3e25717850c26c9cd0d89d"},
@@ -44,7 +44,7 @@ TEST_P(Sha1Test, MatchesTheStandardsExample) {
   EXPECT_EQ(hash, GetParam().output);
 }
 
-// the examples of RFC 4648, section 10: every length of the last group
+// The examples of RFC 4648, section 10: every length of the last group
 constexpr std::array<Example, 7> kBase64Examples{{
     {"Empty", "", ""},
     {"OneByte", "f", "Zg=="},

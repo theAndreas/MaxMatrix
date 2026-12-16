@@ -41,7 +41,7 @@ TEST(ControlTcpPortTest, ReadsWhatTheSimulatorSays) {
   ControlTcpPort port;
   ASSERT_TRUE(host.Begin(kPort));
   ASSERT_TRUE(port.Open(kPort));
-  // the host takes the connection; nothing has been sent that it could return
+  // The host takes the connection; nothing has been sent that it could return
   max_matrix::Discard(host.Task());
   host.Send("ok\r\n");
 
@@ -63,11 +63,11 @@ TEST(ControlTcpPortTest, ClosesItselfWhenTheSimulatorIsGone) {
     SimulatorSerialHost host;
     ASSERT_TRUE(host.Begin(kPort));
     ASSERT_TRUE(port.Open(kPort));
-    // the host takes the connection; nothing has been sent that it could return
+    // The host takes the connection; nothing has been sent that it could return
     max_matrix::Discard(host.Task());
   }
 
-  max_matrix::Discard(ReadUntilReceived(port));  // the port is asked afterwards
+  max_matrix::Discard(ReadUntilReceived(port));  // The port is asked afterwards
 
   EXPECT_FALSE(port.IsOpen());
 }

@@ -19,7 +19,7 @@
 
 namespace {
 
-// a command SerialControl knows, and the line it is spelled as
+// A command SerialControl knows, and the line it is spelled as
 struct CommandLine {
   char const* name;
   std::string (*make)();
@@ -195,7 +195,7 @@ TEST(ControlCommandTest, DecodesAPictureTooLongAsEmpty) {
   EXPECT_TRUE(too_long.columns.empty());
 }
 
-// a char that is no hex digit, in the first column's high or low digit: each
+// A char that is no hex digit, in the first column's high or low digit: each
 // lies just outside one of the three ranges of hex digits
 struct NoHexDigit {
   char const* name;
@@ -235,7 +235,7 @@ TEST_P(NoHexDigitTest, DecodesThePictureAsEmpty) {
   EXPECT_TRUE(no_hex.columns.empty());
 }
 
-// any other line is no answer to picture
+// Any other line is no answer to picture
 struct OtherLine {
   char const* name;
   char const* line;

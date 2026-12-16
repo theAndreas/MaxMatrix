@@ -169,7 +169,7 @@ span<char const> Text::ReadChars(span<char const> text, size_t position,
 }
 
 void Text::SetSpaceBetweenChars(uint8_t space_between_chars) {
-  // every byte value is a valid number of spaces, so it cannot fail
+  // Every byte value is a valid number of spaces, so it cannot fail
   space_between_chars_ = space_between_chars;
 }
 

@@ -18,7 +18,7 @@
 
 namespace max_matrix {
 
-// a whole line to a command of its own, and why it failed
+// A whole line to a command of its own, and why it failed
 inline Error FeedText(Matrix& matrix, std::string const& text) {
   Command command;
   Interval shift_interval{50};
@@ -34,7 +34,7 @@ inline Error FeedText(Matrix& matrix, std::string const& text) {
 // The tests on the fixture take the name of the file, as TS-7 asks.
 class MaxMatrixErrorTest : public MaxMatrixTest {};
 
-// a way a call can fail, with the reason it gives and the function of Matrix
+// A way a call can fail, with the reason it gives and the function of Matrix
 // that reports it, if any
 struct ErrorCase {
   char const* name;
@@ -52,7 +52,7 @@ inline std::string ErrorCaseName(
   return info.param.name;
 }
 
-// what MAXMATRIX_DEV_ERROR_DETECT reports of a case: its function once, or
+// What MAXMATRIX_DEV_ERROR_DETECT reports of a case: its function once, or
 // nothing without the switch
 inline std::vector<Report> ReportsOf(ErrorCase const& error_case) {
   std::vector<Report> expected;
@@ -65,7 +65,7 @@ inline std::vector<Report> ReportsOf(ErrorCase const& error_case) {
 class ErrorCaseTest : public MaxMatrixTest,
                       public ::testing::WithParamInterface<ErrorCase> {};
 
-// an error and its text, as SerialControl answers with it
+// An error and its text, as SerialControl answers with it
 struct TextCase {
   char const* name;
   Error error;
@@ -92,7 +92,7 @@ constexpr std::array<TextCase, 9> kTextCases{{
     {"NotAFont", Error::kNotAFont, "not a font"},
     {"NotSetUp", Error::kNotSetUp, "not set up"},
 }};
-// a new error that kErrorNames has needs its text here as well
+// A new error that kErrorNames has needs its text here as well
 static_assert(kTextCases.size() == kNumberOfErrors, "every error has a case");
 
 class ErrorTextTest : public ::testing::TestWithParam<TextCase> {};

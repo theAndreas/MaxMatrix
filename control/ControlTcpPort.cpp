@@ -56,7 +56,7 @@ bool SetNonBlocking(Socket socket) {
 #else
 using Socket = int;
 using Length = size_t;
-// a write to a socket the simulator has closed fails rather than ending the
+// A write to a socket the simulator has closed fails rather than ending the
 // program with SIGPIPE
 constexpr int kSendFlags{MSG_NOSIGNAL};
 
@@ -112,7 +112,7 @@ bool ControlTcpPort::Open(uint16_t port) {
   address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
   bool const connected{
       connect(ToSocket(socket_),
-              // the sockets API takes every address as a sockaddr
+              // The sockets API takes every address as a sockaddr
               // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
               reinterpret_cast<sockaddr*>(&address), sizeof(address)) == 0};
   bool const opened{connected && SetNonBlocking(ToSocket(socket_))};

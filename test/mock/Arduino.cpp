@@ -29,14 +29,14 @@ std::string serial_output;
 void (*tick)() = NULL;
 bool spi_used;
 SPIClass* chain_bus{&SPI};
-// the bits of the byte that is being clocked in, and how many there are
+// The bits of the byte that is being clocked in, and how many there are
 static uint8_t bits;
 static uint8_t bit_count;
 
-// the host clock from the first call on, as an Arduino counts from reset
+// The host clock from the first call on, as an Arduino counts from reset
 static std::chrono::steady_clock::time_point start =
     std::chrono::steady_clock::now();
-// or a clock that a test holds and sets, so that a step 50 ms on does not
+// Or a clock that a test holds and sets, so that a step 50 ms on does not
 // depend on how fast the host is
 static bool clock_held = false;
 static uint32_t held_millis = 0;
@@ -72,7 +72,7 @@ void Reset(uint8_t data_in, uint8_t chip_select, uint8_t clock,
   chain.Reset(number_of_chips);
 }
 
-// a byte only reaches the chain while chip select is low, and over SPI only
+// A byte only reaches the chain while chip select is low, and over SPI only
 // inside a transaction
 void Transfer(uint8_t value) {
   if (pin_mode[chip_select_pin] != OUTPUT || pin_level[chip_select_pin] != LOW)
@@ -117,14 +117,14 @@ void SetPin(uint8_t pin, uint8_t level) {
   }
 }
 
-// the core's NOT_A_PORT, whose register is address 0 on the Uno, the register
+// The core's NOT_A_PORT, whose register is address 0 on the Uno, the register
 // r0
 static uint8_t const kNotAPort = 0;
 
 static PortRegister port_registers[kNumberOfPins / 8 + 1] = {
     {kNotAPort}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}};
 
-/* every pin of the port in mask goes to level, one after the other from bit 0,
+/* Every pin of the port in mask goes to level, one after the other from bit 0,
  * as one write sets them at once; with the interrupts on, an interrupt that
  * wrote another pin of the port between the read and the write would be undone
  */
@@ -259,7 +259,7 @@ uint32_t millis() {
   return static_cast<uint32_t>(elapsed);
 }
 
-/* waits for real, a millisecond at a time, so that a sketch runs at its own
+/* Waits for real, a millisecond at a time, so that a sketch runs at its own
  * pace in the simulator; a held clock is moved on instead, which no waiting
  * would */
 void delay(unsigned long milliseconds) {

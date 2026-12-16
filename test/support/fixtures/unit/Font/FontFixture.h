@@ -19,7 +19,7 @@
 
 namespace max_matrix {
 
-/* fonts in the format of MD_MAX72XX for the tests of SetFont(): the digits 0
+/* Fonts in the format of MD_MAX72XX for the tests of SetFont(): the digits 0
  * and 1, 7 rows high, with a 2 of width 0 that the font lacks, in version 1 and
  * in version 2; and a char of 8 columns. kNoFont, which the tests of errors
  * use as well, lies in MaxMatrixTestSupport.h */
@@ -37,7 +37,7 @@ constexpr auto kWideFont PROGMEM{
 // The tests on the fixture take the name of the file, as TS-7 asks.
 class FontTest : public MaxMatrixTest {};
 
-// a char beyond ASCII of the default font, its two bytes of UTF-8 and its
+// A char beyond ASCII of the default font, its two bytes of UTF-8 and its
 // latin-1 code
 struct CharBeyondAscii {
   char const* name;
@@ -63,12 +63,12 @@ inline std::vector<uint8_t> Ab() {
   return {0x20, 0x54, 0x54, 0x78, 0x00, 0x7F, 0x44, 0x44, 0x38, 0x00};
 }
 
-// the name of a case that is the code of a char
+// The name of a case that is the code of a char
 inline std::string CodeName(::testing::TestParamInfo<uint16_t> const& info) {
   return "Code" + std::to_string(info.param);
 }
 
-// what SetFont() refuses, and why
+// What SetFont() refuses, and why
 struct BadFont {
   char const* name;
   uint8_t const* font;
@@ -110,7 +110,7 @@ constexpr std::array<BadFont, 12> kBadFonts{{
     {"ArrayOneShort", kDigitFont.data(), kDigitFont.size() - 1},
 }};
 
-// only what starts as a font and fills its array is taken
+// Only what starts as a font and fills its array is taken
 class BadFontTest : public MaxMatrixTest,
                     public ::testing::WithParamInterface<BadFont> {
  protected:

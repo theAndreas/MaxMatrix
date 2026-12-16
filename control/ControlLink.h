@@ -21,18 +21,18 @@
 
 // ControlLink Parameter
 
-/* what SerialControl says at the end of setup()
+/* What SerialControl says at the end of setup()
  * M-4: defined once, as its address is taken. T-20: a text, which the check
  * takes as one only where it is defined with its quotes. */
 // NOLINTNEXTLINE(modernize-avoid-c-arrays)
 extern char const kControlLinkReady[];
-// the longest line kept whole; a sketch that never ends a line is shown in
+// The longest line kept whole; a sketch that never ends a line is shown in
 // pieces of this length
 constexpr size_t kControlLinkMaxLineLength{256u};
-// how often the picture is asked for at most: 20 times a second, whose answers
+// How often the picture is asked for at most: 20 times a second, whose answers
 // take an eighth of 115200 baud
 constexpr uint32_t kControlLinkPictureIntervalMs{50u};
-// how long an answer to picture is waited for before it is taken as lost and
+// How long an answer to picture is waited for before it is taken as lost and
 // asked for again
 constexpr uint32_t kControlLinkPictureTimeoutMs{1000u};
 
@@ -132,7 +132,7 @@ class ControlLink {
 
   std::reference_wrapper<ControlPort> port_;
   bool ready_{false};
-  // what has arrived after the last line feed
+  // What has arrived after the last line feed
   std::string received_;
   std::vector<uint8_t> picture_;
   /*

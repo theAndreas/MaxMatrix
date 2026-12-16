@@ -27,7 +27,7 @@ constexpr uint8_t kSimulatorWebSocketOpcodeClose{0x8u};
 
 // SimulatorWebSocket Parameter
 constexpr size_t kSimulatorWebSocketSha1Length{20u};
-// the hash of SHA-1
+// The hash of SHA-1
 using SimulatorSha1Digest = std::array<uint8_t, kSimulatorWebSocketSha1Length>;
 
 /*! \brief A text looked for in a request: a header's value, a path or an
@@ -123,7 +123,7 @@ class SimulatorWebSocket {
       std::string const& bytes);
 
  private:
-  // the five words of the hash while SHA-1 runs, FIPS 180-4
+  // The five words of the hash while SHA-1 runs, FIPS 180-4
   static constexpr uint8_t kSha1StateWords{5};
   using Sha1State = std::array<uint32_t, kSha1StateWords>;
 

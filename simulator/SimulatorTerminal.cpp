@@ -34,12 +34,12 @@ constexpr char kClearLineEnd[] =
     "\x1b"
     "[K";
 
-// a dot is two chars wide while it is drawn, so that the panel is about as wide
+// A dot is two chars wide while it is drawn, so that the panel is about as wide
 // as it is high
 constexpr char kLit[] = "\u2588\u2588";
 constexpr char kDark[] = "\u00b7 ";
 
-// a dot is one ASCII char in the result, which a test compares with a file
+// A dot is one ASCII char in the result, which a test compares with a file
 constexpr char kResultLit[] = "#";
 constexpr char kResultDark[] = ".";
 

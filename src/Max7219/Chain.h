@@ -69,7 +69,7 @@ enum class Register : uint8_t {
   kDisplayTest = 0x0F
 };
 
-// the values of the decode mode register
+// The values of the decode mode register
 /*! No digit decoded: each bit is an LED. */
 constexpr uint8_t kDecodeModeNoDecode{0x00};
 /*! Code B for digit 0, none for 7 to 1. */
@@ -79,7 +79,7 @@ constexpr uint8_t kDecodeModeCodeBDecodeDigit3To0{0x0F};
 /*! Code B for every digit. */
 constexpr uint8_t kDecodeModeCodeBDecodeDigit7To0{0xFF};
 
-// the values of the intensity register
+// The values of the intensity register
 /*! The lowest brightness, 1/32 duty cycle. */
 constexpr uint8_t kIntensityMinValue{0x00};
 /*! The highest brightness, 31/32 duty cycle. */
@@ -99,7 +99,7 @@ static_assert((MAXMATRIX_SPI_CLOCK_SPEED > 0) &&
                   (MAXMATRIX_SPI_CLOCK_SPEED <= kClockSpeedMaxValue),
               "MAXMATRIX_SPI_CLOCK_SPEED is 1 to 10000000 Hz");
 
-// the values of the scan limit register
+// The values of the scan limit register
 /*! Digit 0 alone is lit. */
 constexpr uint8_t kScanLimitDisplayDigit0{0x00};
 /*! Digits 0 to 1 are lit. */
@@ -117,13 +117,13 @@ constexpr uint8_t kScanLimitDisplayDigit0To6{0x06};
 /*! Digits 0 to 7 are lit. */
 constexpr uint8_t kScanLimitDisplayDigit0To7{0x07};
 
-// the values of the shutdown register
+// The values of the shutdown register
 /*! Shut down: the LEDs off, the registers kept. */
 constexpr uint8_t kShutdownModeShutdownMode{0x00};
 /*! Normal operation. */
 constexpr uint8_t kShutdownModeNormalOperation{0x01};
 
-// the values of the display test register
+// The values of the display test register
 /*! Normal operation. */
 constexpr uint8_t kDisplayTestNormalOperation{0x00};
 /*! Display test: every LED on at full brightness. */
@@ -305,14 +305,14 @@ class Chain {
 
  private:
 #if MAXMATRIX_USE_PORT_REGISTERS
-  // a pin's port and its bit there, as one, so that the two cannot be mixed up
+  // A pin's port and its bit there, as one, so that the two cannot be mixed up
   // between pins or swapped in a call (FN-16)
   struct OutputPin {
     uint8_t port;
     uint8_t mask;
   };
 #else
-  // the pin as Init() took it, for digitalWrite(); kNoPin until then, as pin 0
+  // The pin as Init() took it, for digitalWrite(); kNoPin until then, as pin 0
   // is a board's on most boards, and no board has 255
   static constexpr uint8_t kNoPin{0xFFu};
   struct OutputPin {

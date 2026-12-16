@@ -120,7 +120,7 @@ TEST_F(CommandTest, ClearDarkensThePanel) {
   EXPECT_EQ(Display(), Dark());
 }
 
-// a line the matrix refuses, and why
+// A line the matrix refuses, and why
 struct RefusedLine {
   char const* name;
   char const* line;
@@ -242,7 +242,7 @@ TEST_F(CommandTest, LineAfterALineTooLongIsCarriedOut) {
             (std::vector<uint8_t>{2, 2, 2, 2}));
 }
 
-// a line and the one line back a program pairs it with; an empty line has
+// A line and the one line back a program pairs it with; an empty line has
 // none
 struct AnsweredLine {
   char const* name;

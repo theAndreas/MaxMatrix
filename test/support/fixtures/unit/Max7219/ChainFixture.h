@@ -20,7 +20,7 @@ uint8_t const kBeyondPin{NUM_DIGITAL_PINS};
 // The tests on the fixture take the name of the file, as TS-7 asks.
 class ChainTest : public MaxMatrixTest {
  protected:
-  // a text drawn, a module type changed, and a text shifted to its end: every
+  // A text drawn, a module type changed, and a text shifted to its end: every
   // kind of transfer the matrix makes
   void Transfer() {
     matrix_.SetText("Hi!");
@@ -30,7 +30,7 @@ class ChainTest : public MaxMatrixTest {
   }
 };
 
-// the three pins of a chain, one of them at the edge of the board's
+// The three pins of a chain, one of them at the edge of the board's
 struct PinCase {
   char const* name;
   uint8_t data_in;
@@ -38,7 +38,7 @@ struct PinCase {
   uint8_t clock;
 };
 
-// a matrix on the pins of a case, beside the fixture's, on a chain reset
+// A matrix on the pins of a case, beside the fixture's, on a chain reset
 class PinTest : public ChainTest,
                 public ::testing::WithParamInterface<PinCase> {
  protected:
@@ -59,7 +59,7 @@ class PinBeyondTheBoardTest : public PinTest {
   }
 };
 
-// the last pin of the board is one of it
+// The last pin of the board is one of it
 class LastPinTest : public PinTest {
  protected:
   void SetUp() override {
@@ -70,7 +70,7 @@ class LastPinTest : public PinTest {
 };
 
 #if MAXMATRIX_USE_SPI
-// a matrix on a bus other than SPI, as a board with two may want, on a chain
+// A matrix on a bus other than SPI, as a board with two may want, on a chain
 // wired to that bus
 class ChainBusTest : public ChainTest {
  protected:

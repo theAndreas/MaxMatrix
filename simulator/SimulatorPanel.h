@@ -27,7 +27,7 @@
 // takes as one only where it is defined with its quotes.
 // NOLINTNEXTLINE(modernize-avoid-c-arrays)
 extern char const kSimulatorPanelDefaultWiring[];
-// about 30 pictures a second; neither a terminal nor a page keeps up with every
+// About 30 pictures a second; neither a terminal nor a page keeps up with every
 // frame
 constexpr uint32_t kSimulatorPanelRedrawInterval{33u};
 

@@ -238,12 +238,12 @@ class Text {
           MAXMATRIX_SPACE_BETWEEN_CHARS_INIT_VALUE,
       "MAXMATRIX_SPACE_BETWEEN_CHARS_INIT_VALUE is 0 to 255");
   uint8_t space_between_chars_{MAXMATRIX_SPACE_BETWEEN_CHARS_INIT_VALUE};
-  // the text that shifts in, the position of its next char, and whether it
+  // The text that shifts in, the position of its next char, and whether it
   // starts over after its last char
   span<char const> text_;
   size_t position_{0};
   bool repeat_{false};
-  // whether text_ lies in flash, where a byte is read by pgm_read_byte()
+  // Whether text_ lies in flash, where a byte is read by pgm_read_byte()
   bool text_in_flash_{false};
 };
 

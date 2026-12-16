@@ -47,10 +47,10 @@ class __FlashStringHelper;  // NOLINT(bugprone-reserved-identifier): the core's
 #define OUTPUT 1
 #define LSBFIRST 0
 #define MSBFIRST 1
-// the Uno's, of the pins_arduino.h the core includes
+// The Uno's, of the pins_arduino.h the core includes
 #define NUM_DIGITAL_PINS 20
 #define LED_BUILTIN 13
-// the Uno's hardware SPI pins, as its pins_arduino.h declares them
+// The Uno's hardware SPI pins, as its pins_arduino.h declares them
 static uint8_t const SS = 10;    // NOLINT(readability-identifier-naming)
 static uint8_t const MOSI = 11;  // NOLINT(readability-identifier-naming)
 static uint8_t const SCK = 13;   // NOLINT(readability-identifier-naming)
@@ -153,25 +153,25 @@ extern uint8_t clock_pin;
 extern bool transaction_open;
 extern int32_t errors;
 extern int32_t frames;
-// the writes through a port register, which only the AVR's fast path makes
+// The writes through a port register, which only the AVR's fast path makes
 extern int32_t port_register_writes;
 extern std::vector<uint8_t> frame;
 extern std::vector<uint8_t> last_frame;
 extern Max7219Chain chain;
-// the bytes Serial has yet to read, and what the sketch has printed
+// The bytes Serial has yet to read, and what the sketch has printed
 extern std::string serial_input;
 extern std::string serial_output;
-// called after every latched frame and every millisecond delay() waits, so that
+// Called after every latched frame and every millisecond delay() waits, so that
 // the simulator can draw while a sketch blocks in delay(); none in the tests
 extern void (*tick)();
 
-// every pin an input and low, the chain at its pins with number_of_chips chips,
+// Every pin an input and low, the chain at its pins with number_of_chips chips,
 // every count at 0
 void Reset(uint8_t data_in, uint8_t chip_select, uint8_t clock,
            uint8_t number_of_chips);
-// a pin goes to level, by digitalWrite() or a port register
+// A pin goes to level, by digitalWrite() or a port register
 void SetPin(uint8_t pin, uint8_t level);
-// holds millis() at Milliseconds until the next Reset(); delay() then moves it
+// Holds millis() at Milliseconds until the next Reset(); delay() then moves it
 // on without waiting
 void SetMillis(uint32_t milliseconds);
 void Transfer(uint8_t value);

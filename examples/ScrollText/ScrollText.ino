@@ -21,7 +21,7 @@ max_matrix::ChipSelectPin const kChipSelectPin{SS};
 max_matrix::ClockPin const kClockPin{SCK};
 
 max_matrix::MatrixOf<4> matrix{kDataInPin, kChipSelectPin, kClockPin};
-// the pace of the text: a column every 50 ms
+// The pace of the text: a column every 50 ms
 max_matrix::Interval shift_interval{50};
 
 void setup() {
@@ -34,22 +34,22 @@ void setup() {
 #endif
     return;
   }
-  // the common 4-in-1 FC-16 boards; the README lists the other modules
+  // The common 4-in-1 FC-16 boards; the README lists the other modules
   matrix.SetModuleType(max_matrix::ModuleType::kFc16);
   matrix.SetIntensity(2);
   // F() keeps the text in flash, where it takes no RAM; the spaces at its end
   // keep the end apart from the start
-  matrix.SetTextWithShift(F("Hello World!   "), true);  // over and over
+  matrix.SetTextWithShift(F("Hello World!   "), true);  // Over and over
 }
 
 void loop() {
   if (matrix.GetState() == max_matrix::State::kNone) {
     return;
   }
-  // a step each time the interval has passed, so loop() never waits
+  // A step each time the interval has passed, so loop() never waits
   if (shift_interval.IsDue(millis())) {
     matrix.ShiftStep();
   }
 
-  // other work can be done here
+  // Other work can be done here
 }

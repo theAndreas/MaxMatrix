@@ -59,7 +59,7 @@ class ControlDotPanel : public wxPanel {
   void Clear();
 
  private:
-  // the LED under a point, as GetDotAt() finds it, if there is one: named
+  // The LED under a point, as GetDotAt() finds it, if there is one: named
   // members, which a call cannot swap (FN-16)
   struct Dot {
     bool found;
@@ -76,10 +76,10 @@ class ControlDotPanel : public wxPanel {
   MAXMATRIX_NODISCARD bool IsLit(uint8_t column, uint8_t row) const;
   MAXMATRIX_NODISCARD Dot GetDotAt(wxPoint point) const;
 
-  // one byte per column, bit 0 the top row, as SerialControl answers picture
+  // One byte per column, bit 0 the top row, as SerialControl answers picture
   std::vector<uint8_t> columns_;
   std::function<void(uint8_t, uint8_t, bool)> on_switch_;
-  // while the button is held: the state every LED passed takes, and the LED the
+  // While the button is held: the state every LED passed takes, and the LED the
   // mouse was on last, if it was on one
   bool painting_{false};
   bool paint_lit_{false};

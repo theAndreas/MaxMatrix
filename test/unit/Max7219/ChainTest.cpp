@@ -87,7 +87,7 @@ TEST_F(ChainTest, TransfersGoThroughSpiWhenItIsConfigured) {
   EXPECT_EQ(mock::UsesSpi(), MAXMATRIX_USE_SPI == 1);
 }
 
-// with SPI, the bus drives data in and clock at pins of its own, so that only
+// With SPI, the bus drives data in and clock at pins of its own, so that only
 // chip select is the sketch's
 INSTANTIATE_TEST_SUITE_P(
     EachPin, PinBeyondTheBoardTest,
@@ -173,7 +173,7 @@ TEST_P(LastPinTest, CarriesTheTransfers) {
             (std::vector<uint8_t>{5, 5, 5, 5}));
 }
 
-// a failed Init() keeps the pins the chain was set up with
+// A failed Init() keeps the pins the chain was set up with
 
 /*!
  * Test that Init() of a matrix set up already refuses a chip select pin beyond
@@ -227,7 +227,7 @@ TEST_F(ChainTest, NothingIsSentBeforeInitSucceeded) {
   ASSERT_EQ(matrix.Init().GetError(), Error::kOutOfRange);
 
   matrix.SetDot(Point{X{0}, Y{0}}, true);
-  // a frame for every module at once, as SetIntensity() sent one before it
+  // A frame for every module at once, as SetIntensity() sent one before it
   // refused a matrix not set up itself
   matrix.RegisterWrite(max7219::Register::kIntensity, 1);
   matrix.Update();

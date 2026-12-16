@@ -14,14 +14,14 @@ namespace {
 
 using Bits = max_matrix::Bit<uint8_t>;
 
-// the fields of the registers, as the datasheet gives them
+// The fields of the registers, as the datasheet gives them
 constexpr uint8_t kAddressBits{0x0Fu};
 constexpr uint8_t kIntensityBits{0x0Fu};
 constexpr uint8_t kScanLimitBits{0x07u};
 constexpr uint8_t kSwitchBit{0x01u};
 constexpr uint8_t kDecimalPoint{0x80u};
 constexpr uint8_t kCodeBDigit{0x0Fu};
-// the first bit on the wire, and the one that falls out of a register
+// The first bit on the wire, and the one that falls out of a register
 constexpr uint8_t kTopBit{0x80u};
 constexpr uint8_t kTopPosition{7u};
 
@@ -43,7 +43,7 @@ Max7219Wiring const kMax7219WiringFc16{kMax7219Wirings[4]};
 Max7219Wiring const kMax7219WiringParola{kMax7219Wirings[6]};
 Max7219Wiring const kMax7219WiringIcstation{kMax7219Wirings[7]};
 
-/* the datasheet's power-up state: control registers reset, which means shut
+/* The datasheet's power-up state: control registers reset, which means shut
  * down, one digit scanned, no decode and minimum intensity; the digit registers
  * are undefined there and zero here */
 void Max7219::Reset() {
@@ -73,11 +73,11 @@ void Max7219::Latch(uint8_t address, uint8_t data) {
   } else if (address == 0x0F) {
     display_test = Bits::ReadBitGroup(data, kSwitchBit);
   } else {
-    // the no-op, 0x00, and the addresses the chip has no register at
+    // The no-op, 0x00, and the addresses the chip has no register at
   }
 }
 
-/* lit segments of a digit, laid out as in no-decode mode: bit 7 is DP, bit 6
+/* Lit segments of a digit, laid out as in no-decode mode: bit 7 is DP, bit 6
  * segment A down to bit 0 segment G. On a matrix module a digit is one column
  * (or row) and a segment one LED. Display test lights everything, even in
  * shutdown. */
@@ -107,7 +107,7 @@ void Max7219Chain::Reset(uint8_t number_of_chips) {
   shift_register_.assign(size_t{2} * number_of_chips, 0);
 }
 
-// a byte as the wire carries it, most significant bit first
+// A byte as the wire carries it, most significant bit first
 void Max7219Chain::Shift(uint8_t value) {
   uint8_t mask{kTopBit};
   while (mask != 0u) {
@@ -135,7 +135,7 @@ void Max7219Chain::ShiftBit(bool bit) {
   shift_register_[0] = Bits::WriteBit(shifted, 0, bit);
 }
 
-// every chip latches whatever its register holds on the rising edge of chip
+// Every chip latches whatever its register holds on the rising edge of chip
 // select - after a frame that was too short, that is part of the frame before
 void Max7219Chain::Latch() {
   for (size_t chip{0}; chip < chips.size(); chip++) {
@@ -144,7 +144,7 @@ void Max7219Chain::Latch() {
   }
 }
 
-/* whether the LED at X, Y of the panel is lit, X from the left across all
+/* Whether the LED at X, Y of the panel is lit, X from the left across all
  * modules and Y from the top. The modules are chained from right to left, as
  * MD_MAX72XX has them, so Chips[0] at DIN is the rightmost. A board mounted
  * upside down shows every LED at the opposite place: its chain starts on the
@@ -175,7 +175,7 @@ bool Max7219Chain::IsLit(Max7219Wiring const& wiring, uint16_t x, uint8_t y,
   return Bits::ReadBit(chip.Segments(digit), segment);
 }
 
-// the chip that drives the LEDs in column X of the panel, by the same placement
+// The chip that drives the LEDs in column X of the panel, by the same placement
 // as IsLit()
 Max7219 const& Max7219Chain::ChipAt(uint16_t x, bool upside_down) const {
   if (upside_down) {

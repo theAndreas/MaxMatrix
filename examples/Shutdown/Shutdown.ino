@@ -29,7 +29,7 @@ void setup() {
     return;
   }
   matrix.SetModuleType(
-      max_matrix::ModuleType::kFc16);  // see the README for other modules
+      max_matrix::ModuleType::kFc16);  // See the README for other modules
 }
 
 void loop() {
@@ -41,18 +41,18 @@ void loop() {
   delay(2000);  // "Hi"
 
   matrix.SetShutdown(true);
-  delay(1000);  // every LED off
+  delay(1000);  // Every LED off
 
-  // drawing goes on while the LEDs are off; it shows when they come on again
+  // Drawing goes on while the LEDs are off; it shows when they come on again
   matrix.Clear();
   matrix.SetText("Zz");
-  delay(1000);  // still off
+  delay(1000);  // Still off
 
   matrix.SetShutdown(false);
   delay(2000);  // "Zz", not "Hi"
 
   matrix.SetDisplayTest(true);
-  delay(1000);  // every LED at full brightness
+  delay(1000);  // Every LED at full brightness
 
   matrix.SetDisplayTest(false);
   delay(2000);  // "Zz" again, at the intensity it had

@@ -42,7 +42,7 @@
 #include "SimulatorPanel.h"
 #include "SimulatorRun.h"
 
-// the sketch's, compiled into the same program
+// The sketch's, compiled into the same program
 void setup();  // NOLINT(readability-identifier-naming): Arduino's name
 void loop();   // NOLINT(readability-identifier-naming): Arduino's name
 
@@ -100,7 +100,7 @@ void Tick() {
  *       Finish(), and one without runs until Ctrl+C.
  */
 int main(int argc, char** argv) {
-  // the sketch is built in; an .elf is for SimulatorAvr
+  // The sketch is built in; an .elf is for SimulatorAvr
   if (!simulator_run::SetUp(argc, argv, options, panel) ||
       (options.GetElfFile() != nullptr)) {
     SimulatorOptions::PrintUsage(*argv);
@@ -115,7 +115,7 @@ int main(int argc, char** argv) {
   for (;;) {
     loop();
     Tick();
-    // a sketch polling millis() would otherwise keep a core busy
+    // A sketch polling millis() would otherwise keep a core busy
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
   }
 }

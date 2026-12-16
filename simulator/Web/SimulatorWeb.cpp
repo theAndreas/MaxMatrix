@@ -28,7 +28,7 @@
 
 namespace {
 
-// commands of the page
+// Commands of the page
 constexpr char kCommandWiring[] = "wiring ";
 constexpr char kCommandUpright[] = "upside-down 0";
 constexpr char kCommandUpsideDown[] = "upside-down 1";
@@ -139,7 +139,7 @@ void SimulatorWeb::Command(SimulatorPanel& panel, std::string const& message) {
   } else if (message == kCommandUpright) {
     panel.SetUpsideDown(false);
   } else {
-    // a message the page does not send is ignored; the panel is sent again
+    // A message the page does not send is ignored; the panel is sent again
   }
   panel.RequestDraw();
 }

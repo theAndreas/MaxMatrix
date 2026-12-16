@@ -111,7 +111,7 @@ class SimulatorAvr {
   void ReceiveSerial();
   void TakeByte(uint8_t value);
   /*
-   * simavr reports a pin or a byte through a C function and a pointer it was
+   * `simavr` reports a pin or a byte through a C function and a pointer it was
    * given, so each of those is a static function that is handed the object. The
    * pins are followed rather than the port registers: digitalWrite() and
    * shiftOut() write the port bit by bit, and only a change is a step on the
@@ -131,13 +131,13 @@ class SimulatorAvr {
   elf_firmware_t firmware_{};
   bool data_in_{false};
   bool clock_{false};
-  // high, as the pull-up of a real module keeps it until Init() drives the pin
+  // High, as the pull-up of a real module keeps it until Init() drives the pin
   bool chip_select_{true};
   // The bits of the byte on the wire so far, for the frame the page shows; the
   // model has them one by one already.
   uint8_t bits_{0};
   uint8_t bit_count_{0};
-  // simavr's receive buffer has room.
+  // `simavr`'s receive buffer has room.
   bool receive_ready_{false};
 };
 

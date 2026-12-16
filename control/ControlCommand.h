@@ -22,7 +22,7 @@
 
 // ControlCommand Parameter
 
-// the chain SerialControl drives, max_matrix::MatrixOf<4>, and so the panel of
+// The chain SerialControl drives, max_matrix::MatrixOf<4>, and so the panel of
 // the window and the length of a picture
 constexpr uint8_t kControlNumberOfModules{4};
 constexpr uint8_t kControlNumberOfColumns{kControlNumberOfModules *

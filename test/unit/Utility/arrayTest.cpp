@@ -1,8 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// array: a C array that knows its size, and make_array(), which takes the size
-// from the values.
+// `array`: a C array that knows its size, and make_array(), which takes the
+// size from the values.
 
 #include "Utility/array.h"
 

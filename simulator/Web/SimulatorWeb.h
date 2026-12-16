@@ -22,7 +22,7 @@
 
 // SimulatorWeb Parameter
 
-// the most frames the page is sent at once; more would scroll past before
+// The most frames the page is sent at once; more would scroll past before
 // anyone read them
 constexpr size_t kSimulatorWebFrameLogLength{16u};
 
@@ -89,11 +89,11 @@ class SimulatorWeb {
    * the panel belongs to the simulator, and the terminal is handed it too. */
 
   SimulatorWebHost host_;
-  // the frames since the page was last sent the panel, as hex pairs, one string
+  // The frames since the page was last sent the panel, as hex pairs, one string
   // per frame
   std::vector<std::string> frame_log_;
   int32_t logged_frames_{0};
-  // what the sketch printed since the page was last sent the panel
+  // What the sketch printed since the page was last sent the panel
   std::string serial_output_;
 };
 

@@ -40,7 +40,7 @@ namespace {
 // ControlSerialPort Parameter
 constexpr int kWriteTimeoutMs{1000};
 
-// the rates of the Arduino IDE's serial monitor that termios names on every
+// The rates of the Arduino IDE's serial monitor that termios names on every
 // system, up to the 115200 of SerialControl
 constexpr std::array<uint32_t, 5> kBaudRates{
     {9600, 19200, 38400, 57600, 115200}};
@@ -185,7 +185,7 @@ bool ControlSerialPort::Open(std::string const& name, uint32_t baud_rate) {
   if (!IsBaudRate(baud_rate)) {
     return false;
   }
-  // read and write, not as the terminal that controls this process, and
+  // Read and write, not as the terminal that controls this process, and
   // without waiting for the modem lines
   constexpr int kOpenFlags{O_RDWR | O_NOCTTY | O_NONBLOCK};
 
@@ -282,9 +282,9 @@ void ControlSerialPort::Close() {
  * changes the port this object stands for, through its descriptor. */
 // NOLINTNEXTLINE(readability-make-member-function-const)
 bool ControlSerialPort::Configure(uint32_t baud_rate) {
-  // the modem lines ignored, and receiving on
+  // The modem lines ignored, and receiving on
   constexpr tcflag_t kLocalReceive{CLOCAL | CREAD};
-  // two stop bits and the hardware handshake, both off for SerialControl
+  // Two stop bits and the hardware handshake, both off for SerialControl
   constexpr tcflag_t kTwoStopsHandshake{CSTOPB | CRTSCTS};
   termios settings{};
 
@@ -296,8 +296,8 @@ bool ControlSerialPort::Configure(uint32_t baud_rate) {
   max_matrix::Bit<tcflag_t>::ClearBits(settings.c_cflag, kTwoStopsHandshake);
   settings.c_cc[VMIN] = 1;
   settings.c_cc[VTIME] = 0;
-  // glibc's cfsetspeed() takes a rate as its number as well as its B constant,
-  // so no table maps one to the other.
+  // `glibc`'s cfsetspeed() takes a rate as its number as well as its B
+  // constant, so no table maps one to the other.
   bool const rate_set{read && (cfsetspeed(&settings, baud_rate) == 0)};
   return rate_set && (tcsetattr(descriptor_, TCSANOW, &settings) == 0);
 }

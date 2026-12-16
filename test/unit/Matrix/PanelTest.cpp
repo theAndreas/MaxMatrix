@@ -70,7 +70,7 @@ TEST_P(PanelMappingTest, DisplayFollowsTheShift) {
   EXPECT_EQ(Display(), Bytes(buffer_));
 }
 
-// a call that draws, for the frames it sends
+// A call that draws, for the frames it sends
 struct DrawCall {
   char const* name;
   void (*draw)(Matrix&);
@@ -287,7 +287,7 @@ struct ShiftCase {
   std::array<Point, 3> dots;
 };
 
-// where a shift leaves two dots, the third lies off the panel, where no picture
+// Where a shift leaves two dots, the third lies off the panel, where no picture
 // shows it
 constexpr Point kNoDot{X{-1}, Y{-1}};
 
@@ -521,7 +521,7 @@ INSTANTIATE_TEST_SUITE_P(Modules, PanelModuleTest,
                                             ::testing::Bool()),
                          ModuleName);
 
-// the LEDs as the viewer sees them on `wiring`, mounted upside down or not
+// The LEDs as the viewer sees them on `wiring`, mounted upside down or not
 std::vector<std::string> LitPicture(Max7219Wiring const& wiring,
                                     bool upside_down) {
   return Picture([&wiring, upside_down](int16_t x, int16_t y) {
@@ -628,12 +628,12 @@ TEST_P(PanelMappingTest, CharOffTheBottomRightCornerShowsItsUpperLeft) {
   EXPECT_EQ(RightEdge(matrix_, 3), (std::vector<uint8_t>{0x00, 0xC0, 0x20}));
 }
 
-// a line from (x0, y0) to (x1, y1)
+// A line from (x0, y0) to (x1, y1)
 struct Line {
   int16_t x0, y0, x1, y1;
 };
 
-// a line as seen along its longer axis: from along_0 to along_1, at across_0
+// A line as seen along its longer axis: from along_0 to along_1, at across_0
 // and across_1 on the other axis; steep if the longer axis is the rows
 struct Axes {
   bool steep;
@@ -693,7 +693,7 @@ void ExpectLine(Matrix const& matrix, Line const& line) {
   }
 }
 
-// a line, its name and its ends
+// A line, its name and its ends
 struct LineCase {
   char const* name;
   Line line;
@@ -720,7 +720,7 @@ constexpr std::array<LineCase, 13> kLines{{
     {"SteepAsFarAsInt16Reaches", {16, -32768, 17, 32767}},
 }};
 
-// a line, and whether it is drawn from its second end to its first
+// A line, and whether it is drawn from its second end to its first
 using LineParameter = std::tuple<LineCase, bool>;
 
 class LineTest : public PanelTest,
@@ -1021,7 +1021,7 @@ TEST_F(PanelTest, BitmapOfThreeRowsLeavesTheRowsBelowIt) {
                                    }));
 }
 
-// a bitmap far off the panel, where the sum of its place and its size does not
+// A bitmap far off the panel, where the sum of its place and its size does not
 // fit in an int, which has 16 bits on the Uno
 struct FarBitmap {
   char const* name;
@@ -1085,7 +1085,7 @@ TEST_F(PanelTest, BitmapAtTheTopLeavesTheRowsBelowIt) {
                                    }));
 }
 
-/* a bitmap higher than a module read bits beyond its byte, which turned the
+/* A bitmap higher than a module read bits beyond its byte, which turned the
  * dots below its eighth row off or, from bit 32 on, shifted further than C++
  * defines; it is drawn eight rows high, and the rows below stay as they are */
 class BitmapHeightTest : public PanelTest,

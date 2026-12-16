@@ -96,7 +96,7 @@ TEST_F(ControlSerialPortTest, ClosesItselfWhenTheBoardIsGone) {
   close(board_);
   board_ = -1;
 
-  max_matrix::Discard(port.Read(received));  // the port is asked afterwards
+  max_matrix::Discard(port.Read(received));  // The port is asked afterwards
 
   EXPECT_FALSE(port.IsOpen());
 }

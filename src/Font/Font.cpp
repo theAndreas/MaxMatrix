@@ -25,14 +25,14 @@ namespace max_matrix {
 
 namespace {
 
-// the bytes of a font's header
+// The bytes of a font's header
 constexpr uint8_t kFileIndicator{'F'};
 constexpr uint8_t kVersion1{1};
 constexpr uint8_t kVersion2{2};
 constexpr uint8_t kHeaderLength1{5};
 constexpr uint8_t kHeaderLength2{7};
 
-// where the header holds what: version 1 gives each code in a byte, version 2
+// Where the header holds what: version 1 gives each code in a byte, version 2
 // in two
 constexpr size_t kVersionPosition{1};
 constexpr size_t kFirstPosition{2};
@@ -41,7 +41,7 @@ constexpr size_t kHeightPosition1{4};
 constexpr size_t kLastPosition2{4};
 constexpr size_t kHeightPosition2{6};
 
-// the bits of a two byte UTF-8 sequence: the lead byte carries the two high
+// The bits of a two byte UTF-8 sequence: the lead byte carries the two high
 // bits of the char, the continuation byte, 10xxxxxx, the six low ones
 constexpr uint8_t kUtf8ContinuationMask{0xC0u};
 constexpr uint8_t kUtf8ContinuationTag{0x80u};
@@ -61,7 +61,7 @@ uint8_t ReadByte(span<uint8_t const> font, size_t position) {
   return pgm_read_byte(&font[position]);
 }
 
-// what the header of a font says: its first and last code, the height of its
+// What the header of a font says: its first and last code, the height of its
 // chars, and where the width of its first char lies
 struct FontHeader {
   uint16_t first;
@@ -97,7 +97,7 @@ array<uint8_t, kDefaultFontSize> const kDefaultFont PROGMEM{make_array<uint8_t>(
     // A glyph a line, with its char beside it: laid out by hand, not by
     // clang-format.
     // clang-format off
-    'F', 1, 32, 252, 8,  // version 1, chars 32 to 252, 8 rows high
+    'F', 1, 32, 252, 8,  // Version 1, chars 32 to 252, 8 rows high
     3, 0b00000000, 0b00000000, 0b00000000,  // 32 space
     1, 0b01011111,  // 33 !
     3, 0b00000011, 0b00000000, 0b00000011,  // 34 "
@@ -239,7 +239,7 @@ Status font::CheckFont(span<uint8_t const> font) {
     return Error::kNotAFont;
   }
   size_t offset{header.offset};
-  // the loop ends at the last char rather than past it, as a last char of
+  // The loop ends at the last char rather than past it, as a last char of
   // 0xFFFF has no next; a count would wrap there
   uint_fast16_t code{header.first};
   bool walked{false};
@@ -285,7 +285,7 @@ DecodedChar font::DecodeChar(span<char const> text) {
                               ? uint8_t{0}
                               : static_cast<uint8_t>(text[1])};
 
-  // two byte UTF-8 sequence of a char from U+0080 to U+00FF
+  // Two byte UTF-8 sequence of a char from U+0080 to U+00FF
   bool const is_latin_1_lead{(0xC2 == lead_byte) || (0xC3 == lead_byte)};
   bool const is_continuation{
       kUtf8ContinuationTag ==

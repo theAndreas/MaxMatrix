@@ -1,7 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// span: elements that lie elsewhere, reached by index within their size.
+// `span`: elements that lie elsewhere, reached by index within their size.
 
 #include "Utility/span.h"
 

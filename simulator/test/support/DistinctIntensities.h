@@ -10,10 +10,10 @@
 
 #include "Arduino.h"
 
-// the chain the examples have
+// The chain the examples have
 constexpr uint8_t kNumberOfModules{4};
 
-// a chain whose chips each have their own intensity, Chips[i] the intensity i,
+// A chain whose chips each have their own intensity, Chips[i] the intensity i,
 // so that an order shows
 inline void ResetChainWithDistinctIntensities() {
   mock::Reset(11, 10, 13, kNumberOfModules);

@@ -23,7 +23,7 @@
 
 char const kSimulatorPanelDefaultWiring[] = "FC16";
 
-// the four wirings MD_MAX72XX has names for, beside DR0CR0RR0 ... DR1CR1RR1
+// The four wirings MD_MAX72XX has names for, beside DR0CR0RR0 ... DR1CR1RR1
 // from kMax7219Wirings
 namespace {
 
@@ -43,7 +43,7 @@ constexpr std::array<NamedWiring, 4> kNamedWirings{{
 
 SimulatorPanel::SimulatorPanel()
     : wiring_name_(kSimulatorPanelDefaultWiring),
-      // the default is one of the table's, so it is always found
+      // The default is one of the table's, so it is always found
       wiring_{*FindWiring(wiring_name_)} {}
 
 // FN-16: the texts of a lit and a dark LED and of the end of a row; the tests
