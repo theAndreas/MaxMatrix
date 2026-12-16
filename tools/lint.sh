@@ -6,7 +6,7 @@
 # Checks the style of the C++ sources (clang-format, cpplint, the indent of the
 # lines that continue a Doxygen command, tools/lib/lint/doc_indent.py, and the
 # capital that starts each comment, tools/lib/lint/comment_case.py, and the form
-# of each Doxygen comment, tools/lib/lint/doc_form.py), of the
+# of each Doxygen comment and block, tools/lib/lint/doc_form.py), of the
 # scripts (shellcheck, with the checks .shellcheckrc turns on) and of the CI
 # workflow (actionlint), that every C++ source, script and Python file of the
 # repository is ASCII, that the documents at the root and in docs/ are named as
@@ -55,8 +55,8 @@ main() {
   # The lines that continue a command of a Doxygen block start under its text,
   # docs/documentation.md. clang-format keeps them so, but a line it breaks
   # starts at the margin again, so the indent comes after it. Each comment
-  # starts with a capital letter, and each Doxygen comment has the form of
-  # docs/documentation.md, which no tool rewrites.
+  # starts with a capital letter, and each Doxygen comment and each block has
+  # the form of docs/documentation.md, which no tool rewrites.
   if ((fix)); then
     "${UV_RUN[@]}" clang-format -i "${sources[@]}"
     tools/lib/lint/doc_indent.py --fix "${sources[@]}"

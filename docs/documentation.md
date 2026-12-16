@@ -13,8 +13,10 @@ holds for every header in `src/`.
 - **A comment on the implementation** explains it to the next person who changes it: why it is
   written this way, which alternative was rejected and why. It is not in the reference.
   - One or two lines, it is a `//` comment.
-  - Three lines or more, or more than one paragraph, it is a block `/* ... */`, each line
-    starting with ` * `, without the `!` that would make it Doxygen's.
+  - Three lines or more, or more than one paragraph, it is a block in the form of a Doxygen
+    block (see [The block](#the-block)) but the `!` that would make it Doxygen's: `/*` on a
+    line of its own, each further line starting with ` * `, and ` */` on a line of its own, so
+    that a file has one form of block. A banner of stars, `/****`, keeps its own form.
 
 A comment says what the code cannot say for itself. It does not repeat the code.
 
@@ -172,8 +174,9 @@ block for the file:
 - **`tools/lib/lint/comment_case.py`**, in `tools/lint.sh`, finds a comment that starts in lower
   case with a word of prose; `tools/lint.sh --fix` makes it a capital.
 - **`tools/lib/lint/doc_form.py`**, in `tools/lint.sh`, finds a Doxygen comment in another form
-  than the two of [The block](#the-block); it changes nothing, as `///` lines become a block by
-  hand.
+  than the two of [The block](#the-block), and a block on the implementation of more than one
+  line whose `/*` or `*/` is not on a line of its own, or with a line without its `*`, but a
+  banner of stars; it changes nothing, as `///` lines become a block by hand.
 
 CI runs `tools/docs.sh` on every pull request and publishes the reference from `main`.
 

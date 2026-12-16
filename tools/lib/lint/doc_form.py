@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Checks that every Doxygen comment of a C++ source has the form of documentation.md.
+"""Checks that each Doxygen comment and block of a C++ source is in documentation.md's form.
 
-documentation.md knows two forms: a block `/*! ... */` above what it documents, and
-`/*!< ... */` behind a member on its line. Reported is every other form Doxygen reads, which
-the other checks would pass unread, as comment_case.py reads only these two:
+documentation.md knows two forms of a Doxygen comment: a block `/*! ... */` above what it
+documents, and `/*!< ... */` behind a member on its line. Reported is every other form Doxygen
+reads, which the other checks would pass unread, as comment_case.py reads only these two:
 
 - a `///` or a `//!` comment, and Javadoc's block `/**`; not a line of slashes, `////`, nor a
   banner of stars, `/****`, which Doxygen does not read;
@@ -14,6 +14,9 @@ the other checks would pass unread, as comment_case.py reads only these two:
 - a block whose text starts on the line of its `/*!`, or whose end stands behind its text,
   where the block takes more than one line; a one-line block, `/*! \\brief ... */`, is fine;
 - a line inside a block that does not start with its `*`;
+- the same three in a plain block of more than one line, `/* ... */`, which Doxygen does not
+  read: documentation.md writes it as a Doxygen block, but its `!`; a banner of stars keeps
+  its own form;
 - a `/*!<` comment over more than one line, which documentation.md writes as a one-line block
   above;
 - a command written with `@`, `@brief`, where documentation.md writes `\\brief`, but in an
@@ -39,6 +42,49 @@ AT_COMMAND = re.compile(r'(?<![\w.%+-])@[a-z]+\b', re.ASCII)
 EXAMPLE = re.compile(r'[\\@](code|verbatim)\b.*?[\\@]end\1\b', re.ASCII | re.DOTALL)
 
 
+def form_problems(offset, body):
+    """The problems of a block of more than one line, a Doxygen one or not: its opening and its
+    end each on a line of their own, and a '*' at the start of each line between."""
+    opening = '/*!' if body.startswith('!') else '/*'
+    lines = body.split('\n')
+    found = []
+    if lines[0][len(opening) - 2:].strip():
+        found.append((offset - 2, f'the text of a block on the line of its {opening}: put '
+                                  f'{opening} on a line of its own'))
+    if lines[-1].strip() == '*':
+        found.append((offset + len(body), "a '*' before the end of a block: put */ alone on its "
+                                          'line'))
+    elif lines[-1].strip():
+        found.append((offset + len(body), 'the end of a block behind its text: put */ on a line '
+                                          'of its own'))
+    line_offset = offset + len(lines[0]) + 1
+    for line in lines[1:-1]:
+        if not line.lstrip().startswith('*'):
+            found.append((line_offset, "a line of a block without its '*'"))
+        line_offset += len(line) + 1
+    return found
+
+
+def doxygen_problems(offset, body, own_line):
+    """The problems of a Doxygen block, /*! or /*!<, beyond the form of every block."""
+    start = offset - 2
+    found = []
+    member = body.startswith('!<')
+    if member and own_line:
+        found.append((start, 'a /*!< comment on a line of its own, which documents what '
+                             'stands before it: put it behind the member'))
+    if not member and not own_line:
+        found.append((start, 'a block /*! behind code, which documents what follows it: '
+                             'put it above, or write /*!< for the member before it'))
+    prose = EXAMPLE.sub(lambda match: ' ' * len(match[0]), body)
+    found += [(offset + match.start(), f"the command '{match[0]}': write it with a "
+               'backslash, as \\' + match[0][1:]) for match in AT_COMMAND.finditer(prose)]
+    if member and '\n' in body:
+        found.append((start, 'a /*!< comment over more than one line: write a one-line '
+                             'block /*! \\brief ... */ above'))
+    return found
+
+
 def problems(text):
     """The offset in text and the message of each comment not in the form."""
     found = []
@@ -51,44 +97,16 @@ def problems(text):
                 found.append((start, f"a Doxygen comment '{form}': write /*! ... */ above, or "
                                      '/*!< ... */ behind a member'))
             continue
-        # Doxygen reads /**, not a banner of stars, /****, nor /**/.
-        if body[:1] == '*' and body[1:2] not in ('*', ''):
-            form = '/**<' if body[1:2] == '<' else '/**'
-            found.append((start, f"Javadoc's block '{form}': write /*! ... */"))
+        # Doxygen reads /**, not a banner of stars, /****, nor /**/, which keep their form.
+        if body[:1] == '*':
+            if body[1:2] not in ('*', ''):
+                form = '/**<' if body[1:2] == '<' else '/**'
+                found.append((start, f"Javadoc's block '{form}': write /*! ... */"))
             continue
-        if not body.startswith('!'):
-            continue
-        member = body.startswith('!<')
-        if member and own_line:
-            found.append((start, 'a /*!< comment on a line of its own, which documents what '
-                                 'stands before it: put it behind the member'))
-        if not member and not own_line:
-            found.append((start, 'a block /*! behind code, which documents what follows it: '
-                                 'put it above, or write /*!< for the member before it'))
-        prose = EXAMPLE.sub(lambda match: ' ' * len(match[0]), body)
-        found += [(offset + match.start(), f"the command '{match[0]}': write it with a "
-                   'backslash, as \\' + match[0][1:]) for match in AT_COMMAND.finditer(prose)]
-        if '\n' not in body:
-            continue
-        lines = body.split('\n')
-        if body.startswith('!<'):
-            found.append((start, 'a /*!< comment over more than one line: write a one-line '
-                                 'block /*! \\brief ... */ above'))
-            continue
-        if lines[0][1:].strip():
-            found.append((start, 'the text of a block on the line of its /*!: put /*! on a '
-                                 'line of its own'))
-        if lines[-1].strip() == '*':
-            found.append((offset + len(body), "a '*' before the end of a block: put */ alone "
-                                              'on its line'))
-        elif lines[-1].strip():
-            found.append((offset + len(body), 'the end of a block behind its text: put */ on a '
-                                              'line of its own'))
-        line_offset = offset + len(lines[0]) + 1
-        for line in lines[1:-1]:
-            if not line.lstrip().startswith('*'):
-                found.append((line_offset, "a line of a block without its '*'"))
-            line_offset += len(line) + 1
+        if body.startswith('!'):
+            found += doxygen_problems(offset, body, own_line)
+        if '\n' in body and not body.startswith('!<'):
+            found += form_problems(offset, body)
     return sorted(found)
 
 
