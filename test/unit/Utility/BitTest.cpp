@@ -10,11 +10,10 @@
 
 #include <cstdint>
 
+#include "test/support/fixtures/unit/Utility/BitFixture.h"
+
 namespace max_matrix {
 namespace {
-
-using Bits = Bit<uint8_t>;
-using WordBits = Bit<uint32_t>;
 
 /*!
  * Test that the mask of a position is made for the lowest and the highest bit,

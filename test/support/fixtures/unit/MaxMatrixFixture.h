@@ -124,6 +124,39 @@ array<Byte, 6> const kRowValues{
 // Chains of more than one module, for what a row of one byte does there
 class LongChainTest : public ChainLengthTest {};
 
+/*
+ * A buffer that is no chain of 1 to kMaxNumberOfModules modules: more than 255
+ * bytes wrapped the count of the columns, a length that is no multiple of eight
+ * left columns no module has, and none was a chain of no module
+ */
+struct BufferCase {
+  char const* name;
+  size_t length;
+};
+
+class MatrixBufferTest : public ::testing::TestWithParam<BufferCase> {};
+
+inline std::string BufferCaseName(
+    ::testing::TestParamInfo<BufferCase> const& info) {
+  return info.param.name;
+}
+
+class OneModuleChainTest : public ChainLengthTest {};
+
+// The mapping changes a pair of modules at a time, m and n - 1 - m; the picture
+// has to stay for every pair, from every mapping to every other
+using MappingChange = std::tuple<uint8_t, MatrixOrientation, ModuleType,
+                                 MatrixOrientation, ModuleType>;
+
+using MappingChangeTest = ChainFixture<MappingChange>;
+
+inline std::string MappingChangeName(
+    ::testing::TestParamInfo<MappingChange> const& info) {
+  return std::to_string(std::get<0>(info.param)) + "modules_from_" +
+         MappingName(std::get<1>(info.param), std::get<2>(info.param)) +
+         "_to_" + MappingName(std::get<3>(info.param), std::get<4>(info.param));
+}
+
 }  // namespace max_matrix
 
 #endif  // MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MAXMATRIXFIXTURE_H_
