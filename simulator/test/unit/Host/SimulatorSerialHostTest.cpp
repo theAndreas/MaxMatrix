@@ -19,7 +19,10 @@
 
 namespace {
 
-// A line of the control program, with the newline Command waits for.
+/*!
+ * Test that a line of the control program, with the newline Command waits for,
+ * reaches the sketch.
+ */
 TEST(SimulatorSerialHostTest, CarriesWhatAClientSendsToTheSketch) {
   SimulatorSerialHost host;
   ASSERT_TRUE(host.Begin(kPort));
@@ -33,7 +36,10 @@ TEST(SimulatorSerialHostTest, CarriesWhatAClientSendsToTheSketch) {
   close(client);
 }
 
-// The answer to a line; the host knows the client only once Task() has run.
+/*!
+ * Test that the answer to a line reaches the client; the host knows the client
+ * only once Task() has run.
+ */
 TEST(SimulatorSerialHostTest, CarriesWhatTheSketchPrintsToTheClient) {
   SimulatorSerialHost host;
   ASSERT_TRUE(host.Begin(kPort));
@@ -47,9 +53,11 @@ TEST(SimulatorSerialHostTest, CarriesWhatTheSketchPrintsToTheClient) {
   close(client);
 }
 
-/* a serial port has one program at its other end; a second client is told at
- * once that the port is taken, rather than being left waiting for answers that
- * go to the first */
+/*!
+ * Test that a second client is told at once that the port is taken, rather than
+ * being left waiting for answers that go to the first, as a serial port has one
+ * program at its other end.
+ */
 TEST(SimulatorSerialHostTest, ClosesASecondClient) {
   SimulatorSerialHost host;
   ASSERT_TRUE(host.Begin(kPort));
@@ -66,7 +74,10 @@ TEST(SimulatorSerialHostTest, ClosesASecondClient) {
   close(second);
 }
 
-// Still connected, the first gets the answers as before.
+/*!
+ * Test that the first client, still connected beside a second, gets the answers
+ * as before.
+ */
 TEST(SimulatorSerialHostTest, KeepsTheFirstClientBesideASecond) {
   SimulatorSerialHost host;
   ASSERT_TRUE(host.Begin(kPort));
@@ -84,8 +95,13 @@ TEST(SimulatorSerialHostTest, KeepsTheFirstClientBesideASecond) {
   close(second);
 }
 
-// a control program that is closed and opened again finds the port free: the
-// host lets go of a client that has gone
+/*!
+ * Test that the host lets go of a client that has gone, so that a control
+ * program that is closed and opened again finds the port free.
+ *
+ * - Connect a first client and close it, the host taking a turn after each.
+ * - Connect the next client, send a line, and expect it at the sketch.
+ */
 TEST(SimulatorSerialHostTest, TakesTheNextClientOnceTheFirstHasGone) {
   SimulatorSerialHost host;
   ASSERT_TRUE(host.Begin(kPort));
@@ -102,8 +118,10 @@ TEST(SimulatorSerialHostTest, TakesTheNextClientOnceTheFirstHasGone) {
   close(next);
 }
 
-// the port is free again once the host is gone, so that a simulator in the same
-// process, or the next test, can open it
+/*!
+ * Test that the port is free again once the host is gone, so that a simulator
+ * in the same process, or the next test, can open it.
+ */
 TEST(SimulatorSerialHostTest, LetsGoOfThePortWhenDestroyed) {
   {
     SimulatorSerialHost host;

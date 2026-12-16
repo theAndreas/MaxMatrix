@@ -16,7 +16,10 @@ namespace {
 using Bits = Bit<uint8_t>;
 using WordBits = Bit<uint32_t>;
 
-// The lowest and the highest bit, of the widest type as well.
+/*!
+ * Test that the mask of a position is made for the lowest and the highest bit,
+ * of the widest type as well.
+ */
 TEST(BitTest, MakesTheMaskOfAPosition) {
   static_assert(Bits::ToMask(0) == 0x01u, "made when compiling");
 
@@ -25,14 +28,20 @@ TEST(BitTest, MakesTheMaskOfAPosition) {
   EXPECT_EQ(WordBits::ToMask(31), 0x80000000u);
 }
 
-// Values apart, and one combined with itself.
+/*!
+ * Test that two values combine into the bits of both, for values apart and for
+ * one combined with itself.
+ */
 TEST(BitTest, CombinesTwoValues) {
   static_assert(Bits::Combine(0x0Fu, 0x30u) == 0x3Fu, "made when compiling");
 
   EXPECT_EQ(Bits::Combine(0x81u, 0x81u), 0x81u);
 }
 
-// A bit dark among lit ones, and the highest of each type.
+/*!
+ * Test that a bit is read as it is, a bit dark among lit ones as well, and the
+ * highest of each type.
+ */
 TEST(BitTest, ReadsABit) {
   static_assert(Bits::ReadBit(0x08u, 3), "made when compiling");
 
@@ -41,7 +50,10 @@ TEST(BitTest, ReadsABit) {
   EXPECT_TRUE(WordBits::ReadBit(0x80000000u, 31));
 }
 
-// Each value over each, so that writing a bit as it is changes nothing.
+/*!
+ * Test that a bit is written either way, each value over each, so that writing
+ * a bit as it is changes nothing.
+ */
 TEST(BitTest, WritesABitEitherWay) {
   static_assert(Bits::WriteBit(0x00u, 2, true) == 0x04u, "made when compiling");
 
@@ -50,7 +62,10 @@ TEST(BitTest, WritesABitEitherWay) {
   EXPECT_EQ(Bits::WriteBit(0x00u, 2, false), 0x00u);
 }
 
-// The lower and the upper half, which stays in the upper half.
+/*!
+ * Test that a group is read in place, of the lower and of the upper half,
+ * which stays in the upper half.
+ */
 TEST(BitTest, ReadsAGroupInPlace) {
   static_assert(Bits::ReadBitGroup(0xA5u, 0x0Fu) == 0x05u,
                 "made when compiling");
@@ -58,7 +73,10 @@ TEST(BitTest, ReadsAGroupInPlace) {
   EXPECT_EQ(Bits::ReadBitGroup(0xA5u, 0xF0u), 0xA0u);
 }
 
-// The mask is that of the field at bit 0.
+/*!
+ * Test that a group is read shifted down from its position, with a mask that
+ * is that of the field at bit 0.
+ */
 TEST(BitTest, ReadsAGroupShiftedDownFromItsPosition) {
   static_assert(Bits::ReadBitGroup(0xD5u, 0x07u, 4) == 0x05u,
                 "made when compiling");
@@ -68,7 +86,10 @@ TEST(BitTest, ReadsAGroupShiftedDownFromItsPosition) {
   EXPECT_EQ(WordBits::ReadBitGroup(0x12345678u, 0xFFu, 24), 0x12u);
 }
 
-// Every bit, none, and each bit that is set.
+/*!
+ * Test that the bits of a mask are toggled, for a mask of every bit, of none,
+ * and of each bit that is set.
+ */
 TEST(BitTest, TogglesTheBitsOfAMask) {
   static_assert(Bits::ToggleBits(0xF0u, 0xFFu) == 0x0Fu, "made when compiling");
 
@@ -76,7 +97,10 @@ TEST(BitTest, TogglesTheBitsOfAMask) {
   EXPECT_EQ(Bits::ToggleBits(0xA5u, 0xA5u), 0x00u);
 }
 
-// ~ of a uint8_t is a negative int; the result is cut back to the byte
+/*!
+ * Test that every bit is inverted within the type: ~ of a uint8_t is a
+ * negative int; the result is cut back to the byte.
+ */
 TEST(BitTest, InvertsEveryBit) {
   static_assert(Bits::Invert(0x0Fu) == 0xF0u, "made when compiling");
 
@@ -84,8 +108,10 @@ TEST(BitTest, InvertsEveryBit) {
   EXPECT_EQ(WordBits::Invert(0u), 0xFFFFFFFFu);
 }
 
-// a uint8_t shifted as an int would have a sign; the bits beyond the byte fall
-// out
+/*!
+ * Test that a shift up stays within the type: a uint8_t shifted as an int
+ * would have a sign; the bits beyond the byte fall out.
+ */
 TEST(BitTest, ShiftsUp) {
   static_assert(Bits::ShiftUp(0x81u, 1) == 0x02u, "made when compiling");
 
@@ -93,14 +119,19 @@ TEST(BitTest, ShiftsUp) {
   EXPECT_EQ(WordBits::ShiftUp(0xFFu, 24), 0xFF000000u);
 }
 
-// A zero comes in at the top, with the highest bit set before.
+/*!
+ * Test that a shift down brings a zero in at the top, with the highest bit set
+ * before.
+ */
 TEST(BitTest, ShiftsDown) {
   static_assert(Bits::ShiftDown(0x81u, 1) == 0x40u, "made when compiling");
 
   EXPECT_EQ(Bits::ShiftDown(0xFFu, 7), 0x01u);
 }
 
-// What falls out at the top comes in at the bottom.
+/*!
+ * Test that a rotation left brings in at the bottom what falls out at the top.
+ */
 TEST(BitTest, RotatesLeft) {
   static_assert(WordBits::RotateLeft(0x80000001u, 1) == 0x00000003u,
                 "made when compiling");
@@ -110,8 +141,11 @@ TEST(BitTest, RotatesLeft) {
   EXPECT_EQ(Bits::RotateLeft(0x81u, 4), 0x18u);
 }
 
-// A register is volatile, a variable is not: both take the same functions, and
-// the bits outside the mask stay as they were.
+/*!
+ * Test that the bits of a mask are set in a volatile target, and the bits
+ * outside the mask stay as they were: a register is volatile, a variable is
+ * not, and both take the same functions.
+ */
 TEST(BitTest, SetsTheBitsOfAVolatileTarget) {
   uint8_t volatile port{0x81u};
 
@@ -120,7 +154,10 @@ TEST(BitTest, SetsTheBitsOfAVolatileTarget) {
   EXPECT_EQ(port, 0x99u);
 }
 
-// The mask takes a bit of each half, and the others stay.
+/*!
+ * Test that the bits of a mask are cleared in a volatile target, with a mask
+ * that takes a bit of each half, and the others stay.
+ */
 TEST(BitTest, ClearsTheBitsOfAVolatileTarget) {
   uint8_t volatile port{0x99u};
 
@@ -129,7 +166,10 @@ TEST(BitTest, ClearsTheBitsOfAVolatileTarget) {
   EXPECT_EQ(port, 0x18u);
 }
 
-// The widest type, with a bit in its upper half.
+/*!
+ * Test that the bits of a mask are set in a target of the widest type, with a
+ * bit in its upper half.
+ */
 TEST(BitTest, SetsTheBitsOfATarget) {
   uint32_t flags{0x0000FF00u};
 
@@ -138,7 +178,10 @@ TEST(BitTest, SetsTheBitsOfATarget) {
   EXPECT_EQ(flags, 0x0001FF01u);
 }
 
-// The widest type, with only a part of the bits that are set.
+/*!
+ * Test that the bits of a mask are cleared in a target of the widest type, for
+ * only a part of the bits that are set.
+ */
 TEST(BitTest, ClearsTheBitsOfATarget) {
   uint32_t flags{0x0001FF01u};
 

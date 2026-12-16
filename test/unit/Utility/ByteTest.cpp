@@ -11,7 +11,10 @@
 namespace max_matrix {
 namespace {
 
-// The least and the greatest value, and one between.
+/*!
+ * Test that a byte holds the value it is made of: the least and the greatest
+ * value, and one between.
+ */
 TEST(ByteTest, HoldsTheValueItIsMadeOf) {
   static_assert(Byte{0xA5}.ToInteger() == 0xA5, "made when compiling");
 
@@ -19,7 +22,10 @@ TEST(ByteTest, HoldsTheValueItIsMadeOf) {
   EXPECT_EQ(Byte{0xFF}.ToInteger(), 0xFF);
 }
 
-// With empty braces; without them it is left as it is, as std::byte.
+/*!
+ * Test that a byte made with empty braces is zero; without them it is left as
+ * it is, as std::byte.
+ */
 TEST(ByteTest, IsZeroWhenMadeWithoutAValue) {
   static_assert(Byte{}.ToInteger() == 0, "made when compiling");
 
@@ -28,7 +34,10 @@ TEST(ByteTest, IsZeroWhenMadeWithoutAValue) {
   EXPECT_EQ(value.ToInteger(), 0);
 }
 
-// The same bits, and bits that differ in one.
+/*!
+ * Test that a byte is equal to one of the same bits, and not to one whose bits
+ * differ in one.
+ */
 TEST(ByteTest, IsEqualToAByteOfTheSameBits) {
   static_assert(Byte{0x3C} == Byte{0x3C}, "made when compiling");
 
@@ -36,7 +45,10 @@ TEST(ByteTest, IsEqualToAByteOfTheSameBits) {
   EXPECT_FALSE(Byte{0x3C} == Byte{0x3D});
 }
 
-// The same two pairs the other way round.
+/*!
+ * Test that a byte is unequal to one of other bits, with the same two pairs as
+ * for equality, the other way round.
+ */
 TEST(ByteTest, IsUnequalToAByteOfOtherBits) {
   static_assert(Byte{0x3C} != Byte{0x3D}, "made when compiling");
 
@@ -44,21 +56,28 @@ TEST(ByteTest, IsUnequalToAByteOfOtherBits) {
   EXPECT_FALSE(Byte{0x3C} != Byte{0x3C});
 }
 
-// Two values that share two bits.
+/*!
+ * Test that and keeps the bits both have, of two values that share two bits.
+ */
 TEST(ByteTest, AndKeepsTheBitsBothHave) {
   static_assert((Byte{0xF0} & Byte{0x3C}) == Byte{0x30}, "made when compiling");
 
   EXPECT_EQ(Byte{0xF0} & Byte{0x3C}, Byte{0x30});
 }
 
-// Two values that share none.
+/*!
+ * Test that or keeps the bits either has, of two values that share none.
+ */
 TEST(ByteTest, OrKeepsTheBitsEitherHas) {
   static_assert((Byte{0xF0} | Byte{0x0C}) == Byte{0xFC}, "made when compiling");
 
   EXPECT_EQ(Byte{0xF0} | Byte{0x0C}, Byte{0xFC});
 }
 
-// ~ works on an int, whose bits above the byte have to go.
+/*!
+ * Test that not turns every bit of the byte and no more: ~ works on an int,
+ * whose bits above the byte have to go.
+ */
 TEST(ByteTest, NotTurnsEveryBit) {
   static_assert(~Byte{0xF0} == Byte{0x0F}, "made when compiling");
 
@@ -66,7 +85,10 @@ TEST(ByteTest, NotTurnsEveryBit) {
   EXPECT_EQ(~Byte{0x00}, Byte{0xFF});
 }
 
-// By one, by as far as a byte goes, and not at all.
+/*!
+ * Test that a shift left drops the top bit, by one, by as far as a byte goes,
+ * and not at all.
+ */
 TEST(ByteTest, ShiftsLeftWithTheTopBitOut) {
   static_assert((Byte{0x81} << 1u) == Byte{0x02}, "made when compiling");
 
@@ -75,7 +97,10 @@ TEST(ByteTest, ShiftsLeftWithTheTopBitOut) {
   EXPECT_EQ(Byte{0xFF} << 0u, Byte{0xFF});
 }
 
-// By one, and by as far as a byte goes.
+/*!
+ * Test that a shift right drops the bottom bit, by one, and by as far as a
+ * byte goes.
+ */
 TEST(ByteTest, ShiftsRightWithTheBottomBitOut) {
   static_assert((Byte{0x81} >> 1u) == Byte{0x40}, "made when compiling");
 
@@ -83,7 +108,10 @@ TEST(ByteTest, ShiftsRightWithTheBottomBitOut) {
   EXPECT_EQ(Byte{0x80} >> 7u, Byte{0x01});
 }
 
-// The lowest and the highest bit, set alone and dark alone.
+/*!
+ * Test that each bit is read as it is: the lowest and the highest bit, set
+ * alone and dark alone.
+ */
 TEST(ByteTest, ReadsEachBit) {
   static_assert(ReadBit(Byte{0x80}, 7), "made when compiling");
 
@@ -93,7 +121,10 @@ TEST(ByteTest, ReadsEachBit) {
   EXPECT_FALSE(ReadBit(Byte{0x7F}, 7));
 }
 
-// The lowest and the highest bit of an empty byte.
+/*!
+ * Test that WriteBit() sets one bit, the lowest and the highest of an empty
+ * byte.
+ */
 TEST(ByteTest, WriteBitSetsOneBit) {
   static_assert(WriteBit(Byte{0x00}, 7, true) == Byte{0x80},
                 "made when compiling");
@@ -102,7 +133,10 @@ TEST(ByteTest, WriteBitSetsOneBit) {
   EXPECT_EQ(WriteBit(Byte{0x00}, 7, true), Byte{0x80});
 }
 
-// The lowest and the highest bit of a full byte.
+/*!
+ * Test that WriteBit() clears one bit, the lowest and the highest of a full
+ * byte.
+ */
 TEST(ByteTest, WriteBitClearsOneBit) {
   static_assert(WriteBit(Byte{0xFF}, 0, false) == Byte{0xFE},
                 "made when compiling");
@@ -111,7 +145,10 @@ TEST(ByteTest, WriteBitClearsOneBit) {
   EXPECT_EQ(WriteBit(Byte{0xFF}, 7, false), Byte{0x7F});
 }
 
-// A bit that is set and one that is not.
+/*!
+ * Test that WriteBit() of the value a bit has changes nothing, for a bit that
+ * is set and one that is not.
+ */
 TEST(ByteTest, WriteBitOfTheValueItHasChangesNothing) {
   EXPECT_EQ(WriteBit(Byte{0x5A}, 1, true), Byte{0x5A});
   EXPECT_EQ(WriteBit(Byte{0x5A}, 0, false), Byte{0x5A});

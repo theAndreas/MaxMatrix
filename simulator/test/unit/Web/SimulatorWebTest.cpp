@@ -39,7 +39,10 @@ class SerialOutputTest : public ::testing::TestWithParam<JsonCase> {};
 INSTANTIATE_TEST_SUITE_P(Json, SerialOutputTest,
                          ::testing::ValuesIn(kJsonCases), CaseName<JsonCase>);
 
-// A char of each kind beside the printable ASCII, and the two a string escapes.
+/*!
+ * Test that a char of each kind beside the printable ASCII, and the two a
+ * string escapes, is escaped for a string of JSON.
+ */
 TEST_P(SerialOutputTest, IsEscapedForJson) {
   std::string const text{GetParam().text, GetParam().length};
 

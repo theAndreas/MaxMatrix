@@ -24,11 +24,16 @@
 
 namespace {
 
-/* a connection that is opened and sends nothing is what a browser does when it
- * opens a socket ahead of a request it may never make; Task() used to wait for
- * it in recv() until the other end closed it, and the sketch waited with it.
- * The socket is shut down from a second thread after three seconds, so that a
- * host that waits ends the test late and failed rather than never. */
+/*!
+ * Test that Task() returns within a second while a connection is open that
+ * sends nothing, as a browser opens one ahead of a request it may never make;
+ * Task() used to wait for it in recv() until the other end closed it, and the
+ * sketch waited with it.
+ *
+ * - Connect a socket that sends nothing.
+ * - Run Task(), a second thread shutting the socket down after 3 s.
+ * - Expect Task() back in a second; a host that waits fails late, not never.
+ */
 TEST(SimulatorWebHostTest, TaskDoesNotWaitForAConnectionThatSaysNothing) {
   SimulatorWebHost host;
   std::vector<std::string> messages;
@@ -62,8 +67,13 @@ TEST(SimulatorWebHostTest, TaskDoesNotWaitForAConnectionThatSaysNothing) {
   EXPECT_LT(elapsed.count(), 1000) << "milliseconds in Task()";
 }
 
-// Bug: the host closed none of its sockets when it was destroyed, so that its
-// port stayed taken until the program ended, and a second host on it failed
+/*!
+ * Test that a host frees its port when destroyed, so that a second host can
+ * take it.
+ *
+ * Bug: the host closed none of its sockets when it was destroyed, so that its
+ * port stayed taken until the program ended, and a second host on it failed.
+ */
 TEST(SimulatorWebHostTest, FreesItsPortWhenDestroyed) {
   {
     SimulatorWebHost first;

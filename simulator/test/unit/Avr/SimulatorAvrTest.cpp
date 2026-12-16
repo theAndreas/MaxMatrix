@@ -10,10 +10,15 @@
 
 namespace {
 
-/* Bug: the end of a stretch was taken from simavr's microseconds as a uint32_t,
+/*!
+ * Test that the cycles of a millisecond past 4294967 ms, where a uint32_t of
+ * microseconds wraps, are right and more than those of the millisecond before.
+ *
+ * Bug: the end of a stretch was taken from simavr's microseconds as a uint32_t,
  * which wrapped after 4294967 ms, 71.6 minutes; a run of the page or the
  * control program, which lasts until Ctrl+C, then ran no cycle any more, and
- * the AVR stood still */
+ * the AVR stood still.
+ */
 TEST(SimulatorAvrTest, CyclesGoOnPastSeventyOneMinutes) {
   static_assert(SimulatorAvr::ConvertToCycles(1) == 16000u,
                 "made when compiling");

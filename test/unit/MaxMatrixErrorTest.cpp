@@ -17,7 +17,10 @@
 namespace max_matrix {
 namespace {
 
-// One above the greatest intensity; the buffer and the chain stay as they were.
+/*!
+ * Test that an intensity one above the greatest fails as out of range and
+ * leaves the buffer and the chain as they were.
+ */
 TEST_F(MaxMatrixErrorTest, OutOfRangeChangesNothing) {
   int32_t const frames_before{mock::frames};
 
@@ -29,16 +32,18 @@ TEST_F(MaxMatrixErrorTest, OutOfRangeChangesNothing) {
   EXPECT_EQ(mock::frames, frames_before);
 }
 
-/* every way a call can fail, with the reason it gives: with stdReturnType a
- * test stayed green when another check than the one meant failed. A failing
- * call changes nothing, draws nothing and starts no shift. "999x" is no number
- * rather than too large, although the digits run past the maximum before the
- * letter comes. With MAXMATRIX_DEV_ERROR_DETECT, the function of MaxMatrix that
- * failed reports it once, under its own name. The command reports nothing of
- * its own, as a wrong line is no mistake of the sketch and its answer says what
- * was wrong; only a line that fails in a function of Matrix, text= with a
- * char the font lacks or intensity= before Init(), is reported by that
- * function. */
+/*!
+ * Test that every way a call can fail gives the reason meant for it, and that a
+ * failing call changes nothing, draws nothing and starts no shift: with
+ * stdReturnType a test stayed green when another check than the one meant
+ * failed. "999x" is no number rather than too large, although the digits run
+ * past the maximum before the letter comes. With MAXMATRIX_DEV_ERROR_DETECT,
+ * the function of MaxMatrix that failed reports it once, under its own name.
+ * The command reports nothing of its own, as a wrong line is no mistake of the
+ * sketch and its answer says what was wrong; only a line that fails in a
+ * function of Matrix, text= with a char the font lacks or intensity= before
+ * Init(), is reported by that function.
+ */
 TEST_P(ErrorCaseTest, FailsWithItsReasonAndChangesNothing) {
   int32_t const frames_before{mock::frames};
 
@@ -268,8 +273,10 @@ INSTANTIATE_TEST_SUITE_P(
                   Error::kLineTooLong, nullptr}),
     ErrorCaseName);
 
-// every error has its text; the texts lie in a table of their own, so one moved
-// by a place would give every error after it the text of the next
+/*!
+ * Test that every error has its text: the texts lie in a table of their own, so
+ * one moved by a place would give every error after it the text of the next.
+ */
 TEST_P(ErrorTextTest, ErrorHasItsText) {
   Status const status{GetParam().error};
 
@@ -281,7 +288,10 @@ TEST_P(ErrorTextTest, ErrorHasItsText) {
 INSTANTIATE_TEST_SUITE_P(EveryError, ErrorTextTest,
                          ::testing::ValuesIn(kTextCases), TextCaseName);
 
-// A Result has the function beside that of Status.
+/*!
+ * Test that a Result gives the text of its error, as it has the function beside
+ * that of Status.
+ */
 TEST_F(MaxMatrixErrorTest, ResultHasTheTextOfItsError) {
   Result<uint8_t> const result{Error::kUnknownChar};
 
@@ -290,8 +300,10 @@ TEST_F(MaxMatrixErrorTest, ResultHasTheTextOfItsError) {
   EXPECT_EQ(text, "unknown char");
 }
 
-// a byte off the enum, as a new error without its text in the table, gets a
-// text of its own
+/*!
+ * Test that a byte off the enum, as a new error without its text in the table,
+ * gets a text of its own, "unknown error".
+ */
 TEST_F(MaxMatrixErrorTest, ErrorOffTheEnumHasATextToo) {
   // TS-25: the byte off the enum is the argument outside the contract this test
   // is of.
@@ -303,8 +315,10 @@ TEST_F(MaxMatrixErrorTest, ErrorOffTheEnumHasATextToo) {
   EXPECT_EQ(text, "unknown error");
 }
 
-// a status and a result known when compiling are constants, as FN-9 asks of
-// whatever can be constexpr; neither was
+/*!
+ * Test that a status and a result known when compiling are constants, as FN-9
+ * asks of whatever can be constexpr; neither was.
+ */
 TEST_F(MaxMatrixErrorTest, StatusAndResultAreConstexpr) {
   constexpr Status kFailed{Error::kOutOfRange};
   constexpr Result<uint8_t> kValue{uint8_t{7}};
@@ -324,8 +338,11 @@ TEST_F(MaxMatrixErrorTest, StatusAndResultAreConstexpr) {
 }
 
 #if MAXMATRIX_DEV_ERROR_DETECT
-// the default report prints what the tests record instead, so the printing is a
-// function of its own and tested here
+/*!
+ * Test that the printed report names the function and the error: the default
+ * report prints what the tests record instead, so the printing is a function of
+ * its own and tested here.
+ */
 TEST_F(MaxMatrixErrorTest, PrintedReportNamesFunctionAndError) {
   mock::serial_output.clear();
 

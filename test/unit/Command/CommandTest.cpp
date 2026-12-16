@@ -17,8 +17,13 @@
 namespace max_matrix {
 namespace {
 
-// "Hi!" is 7F 08 08 7F, the space, 44 7D 40, the space, 5F; the "xx" before it
-// reached to the eleventh column
+/*!
+ * Test that a text line replaces the text before it on the panel.
+ *
+ * - Set "xx", which reaches to the eleventh column, and send "text=Hi!".
+ * - Expect "Hi!", 7F 08 08 7F, the space, 44 7D 40, the space, 5F, and the
+ *   eleventh column dark.
+ */
 TEST_F(CommandTest, TextReplacesThePanelWithItsText) {
   matrix_.SetText("xx");
 
@@ -29,9 +34,16 @@ TEST_F(CommandTest, TextReplacesThePanelWithItsText) {
                                   0x40, 0x00, 0x5F, 0x00}));
 }
 
-/* SetTextWithShift() keeps only a pointer: a shift that read its text out of
- * the line buffer would shift whatever line came next; "AB" is 7E 11 11 7E,
- * the space, 7F 49 49 36, the space */
+/*!
+ * Test that a shifted text keeps its text while further lines follow, as
+ * SetTextWithShift() keeps only a pointer: a shift that read its text out of
+ * the line buffer would shift whatever line came next.
+ *
+ * - Send "textShift=AB", then "intensity=3" into the same line buffer.
+ * - Shift until the text is through.
+ * - Expect "AB" at the right edge: 7E 11 11 7E, the space, 7F 49 49 36, the
+ *   space.
+ */
 TEST_F(CommandTest, TextShiftKeepsItsTextWhileLinesFollow) {
   ASSERT_EQ(Send("textShift=AB\n"), CommandState::kDone);
   ASSERT_EQ(Send("intensity=3\n"), CommandState::kDone);
@@ -43,7 +55,10 @@ TEST_F(CommandTest, TextShiftKeepsItsTextWhileLinesFollow) {
                                   0x49, 0x36, 0x00}));
 }
 
-// A value between the edges, which no chip has after Init().
+/*!
+ * Test that an intensity line sets every chip to its value, one between the
+ * edges, which no chip has after Init().
+ */
 TEST_F(CommandTest, IntensityReachesEveryChip) {
   ASSERT_EQ(Send("intensity=8\n"), CommandState::kDone);
 
@@ -51,28 +66,40 @@ TEST_F(CommandTest, IntensityReachesEveryChip) {
             (std::vector<uint8_t>{8, 8, 8, 8}));
 }
 
-// The interval is the sketch's, handed to Feed() beside the matrix.
+/*!
+ * Test that a speed line sets the shift interval, which is the sketch's,
+ * handed to Feed() beside the matrix.
+ */
 TEST_F(CommandTest, SpeedSetsTheShiftInterval) {
   ASSERT_EQ(Send("speed=120\n"), CommandState::kDone);
 
   EXPECT_EQ(shift_interval_.GetMs(), 120);
 }
 
-// A space other than the one column a matrix starts with.
+/*!
+ * Test that a space line sets the space between chars to one other than the
+ * one column a matrix starts with.
+ */
 TEST_F(CommandTest, SpaceSetsTheSpaceBetweenChars) {
   ASSERT_EQ(Send("space=3\n"), CommandState::kDone);
 
   EXPECT_EQ(matrix_.GetSpaceBetweenChars(), 3);
 }
 
-// A column and a row that differ, so that the two swapped would show.
+/*!
+ * Test that a setDot line lights the dot at its column and row, which differ,
+ * so that the two swapped would show.
+ */
 TEST_F(CommandTest, SetDotLightsTheDot) {
   ASSERT_EQ(Send("setDot=5,3,1\n"), CommandState::kDone);
 
   EXPECT_TRUE(matrix_.GetDot(Point{X{5}, Y{3}}).GetValue());
 }
 
-// The dot is lit before, so that a line that did nothing would show.
+/*!
+ * Test that a setDot line of value 0 darkens a dot lit before, so that a line
+ * that did nothing would show.
+ */
 TEST_F(CommandTest, SetDotOfZeroDarkensTheDot) {
   matrix_.SetDot(Point{X{5}, Y{3}}, true);
 
@@ -81,7 +108,10 @@ TEST_F(CommandTest, SetDotOfZeroDarkensTheDot) {
   EXPECT_FALSE(matrix_.GetDot(Point{X{5}, Y{3}}).GetValue());
 }
 
-// A command without a value.
+/*!
+ * Test that clear, a command without a value, darkens a panel that shows a
+ * text.
+ */
 TEST_F(CommandTest, ClearDarkensThePanel) {
   matrix_.SetText("Hi");
 
@@ -125,21 +155,30 @@ INSTANTIATE_TEST_SUITE_P(Lines, RefusedLineTest,
                          ::testing::ValuesIn(kRefusedLines),
                          CaseName<RefusedLine>);
 
-// Each line fails for one reason, which a program reads in the answer.
+/*!
+ * Test that each refused line fails with the error of its one reason, which a
+ * program reads in the answer.
+ */
 TEST_P(RefusedLineTest, IsRefusedWithItsError) {
   Result<CommandState> const result{Send(GetParam().line)};
 
   EXPECT_EQ(result, GetParam().error);
 }
 
-// One above the greatest speed, which 16 bits would wrap round to 0.
+/*!
+ * Test that a speed one above the greatest, which 16 bits would wrap round to
+ * 0, leaves the shift interval at the 50 ms it had.
+ */
 TEST_F(CommandTest, SpeedOutOfRangeLeavesTheShiftInterval) {
   Send("speed=65536\n");
 
   EXPECT_EQ(shift_interval_.GetMs(), 50);
 }
 
-// The line end a terminal on Windows sends.
+/*!
+ * Test that a line that ends in a carriage return and a newline, the line end
+ * a terminal on Windows sends, is carried out.
+ */
 TEST_F(CommandTest, LineEndsInCarriageReturnNewline) {
   ASSERT_EQ(Send("intensity=4\r\n"), CommandState::kDone);
 
@@ -147,15 +186,20 @@ TEST_F(CommandTest, LineEndsInCarriageReturnNewline) {
             (std::vector<uint8_t>{4, 4, 4, 4}));
 }
 
-// An empty line is no command, so it is neither done nor an error.
+/*!
+ * Test that an empty line leaves the state pending: it is no command, so it is
+ * neither done nor an error.
+ */
 TEST_F(CommandTest, EmptyLineLeavesItPending) {
   Result<CommandState> const result{Send("\n")};
 
   EXPECT_EQ(result, CommandState::kPending);
 }
 
-// a line is carried out at its end, and not before: the chips keep the 5 Init()
-// gave them
+/*!
+ * Test that a line is carried out at its end, and not before: without its end
+ * it is pending, and the chips keep the 5 Init() gave them.
+ */
 TEST_F(CommandTest, LineWithoutItsEndIsPending) {
   Result<CommandState> const result{Send("intensity=8")};
 
@@ -164,22 +208,31 @@ TEST_F(CommandTest, LineWithoutItsEndIsPending) {
             (std::vector<uint8_t>{5, 5, 5, 5}));
 }
 
-// A program pairs each answer with a line it has ended.
+/*!
+ * Test that a line without its end is not answered, as a program pairs each
+ * answer with a line it has ended.
+ */
 TEST_F(CommandTest, LineWithoutItsEndIsNotAnswered) {
   Send("intensity=8");
 
   EXPECT_EQ(answer_.text, "");
 }
 
-// a line cut short would carry out a different command, so a line too long is
-// dropped whole; the next one is read
+/*!
+ * Test that a line too long draws nothing: a line cut short would carry out a
+ * different command, so a line too long is dropped whole; the next one is
+ * read.
+ */
 TEST_F(CommandTest, LineTooLongDrawsNothing) {
   Send("text=" + std::string(MAXMATRIX_COMMAND_LINE_LENGTH, 'x') + "\n");
 
   EXPECT_EQ(Display(), Dark());
 }
 
-// The rest of the long line must not run into the next one.
+/*!
+ * Test that the line after a line too long is carried out, as the rest of the
+ * long line must not run into the next one.
+ */
 TEST_F(CommandTest, LineAfterALineTooLongIsCarriedOut) {
   Send("text=" + std::string(MAXMATRIX_COMMAND_LINE_LENGTH, 'x') + "\n");
 
@@ -213,22 +266,30 @@ INSTANTIATE_TEST_SUITE_P(Lines, AnsweredLineTest,
                          ::testing::ValuesIn(kAnsweredLines),
                          CaseName<AnsweredLine>);
 
-// A second answer would be taken for that of the next line.
+/*!
+ * Test that each line is answered once, and an empty line not at all, as a
+ * second answer would be taken for that of the next line.
+ */
 TEST_P(AnsweredLineTest, IsAnsweredOnce) {
   Send(GetParam().line);
 
   EXPECT_EQ(answer_.text, GetParam().answer);
 }
 
-// The line is dropped, but the program that sent it waits for an answer.
+/*!
+ * Test that a line too long is answered with its error: the line is dropped,
+ * but the program that sent it waits for an answer.
+ */
 TEST_F(CommandTest, LineTooLongIsAnsweredWithItsError) {
   Send("text=" + std::string(MAXMATRIX_COMMAND_LINE_LENGTH, 'x') + "\n");
 
   EXPECT_EQ(answer_.text, "error: line too long\r\n");
 }
 
-// picture answers in place of ok, with two hex digits for every column: "Hi" is
-// 7F 08 08 7F, the space, 44 7D 40
+/*!
+ * Test that picture answers in place of ok, with two hex digits for every
+ * column: "Hi" is 7F 08 08 7F, the space, 44 7D 40.
+ */
 TEST_F(CommandTest, PictureIsAnsweredWithTheColumns) {
   matrix_.SetText("Hi");
 
@@ -239,14 +300,20 @@ TEST_F(CommandTest, PictureIsAnsweredWithTheColumns) {
             "000000000000000000000000000000000000000000000000\r\n");
 }
 
-// The state tells a sketch that the line brought an answer of its own.
+/*!
+ * Test that picture returns the state answered, which tells a sketch that the
+ * line brought an answer of its own.
+ */
 TEST_F(CommandTest, PictureIsAnswered) {
   Result<CommandState> const result{Send("picture\n")};
 
   EXPECT_EQ(result, CommandState::kAnswered);
 }
 
-// A program asks for the picture many times a second while a text stands.
+/*!
+ * Test that picture leaves the panel as it was, as a program asks for the
+ * picture many times a second while a text stands.
+ */
 TEST_F(CommandTest, PictureChangesNothing) {
   matrix_.SetText("Hi");
 
@@ -259,7 +326,10 @@ TEST_F(CommandTest, PictureChangesNothing) {
                            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-// As clear, picture takes no value, and one is a mistake of the sender.
+/*!
+ * Test that picture with a value is an unknown command: as clear, picture
+ * takes no value, and one is a mistake of the sender.
+ */
 TEST_F(CommandTest, PictureWithAValueIsUnknown) {
   Result<CommandState> const result{Send("picture=1\n")};
 
@@ -275,9 +345,13 @@ INSTANTIATE_TEST_SUITE_P(
                        ::testing::ValuesIn(kModuleTypes)),
     MappingPairName);
 
-/* picture answers with the panel as the viewer sees it, so that a program draws
- * it without knowing the orientations; one dot in a column of every module,
- * each in another row: columns 0, 9, 16 and 31 are 01, 02, 10 and 80 */
+/*!
+ * Test that picture answers with the panel as the viewer sees it, in every
+ * mapping, so that a program draws it without knowing the orientations.
+ *
+ * - Light one dot in a column of every module, each in another row.
+ * - Expect columns 0, 9, 16 and 31 to be 01, 02, 10 and 80, the others 00.
+ */
 TEST_P(CommandMappingTest, PictureAnswerIsWhatTheViewerSees) {
   Command command;
   TextPrint answer;
@@ -296,7 +370,10 @@ TEST_P(CommandMappingTest, PictureAnswerIsWhatTheViewerSees) {
             "0000000000000080\r\n");
 }
 
-// The longest line the buffer holds, its five chars of "text=" counted.
+/*!
+ * Test that the longest line the buffer holds, its five chars of "text="
+ * counted, is carried out.
+ */
 TEST_F(CommandTest, LineOfFullLengthIsTaken) {
   std::string const line{
       "text=" + std::string(MAXMATRIX_COMMAND_LINE_LENGTH - 5, 'x') + "\n"};
@@ -306,7 +383,9 @@ TEST_F(CommandTest, LineOfFullLengthIsTaken) {
   EXPECT_EQ(result, CommandState::kDone);
 }
 
-// One char more than the longest line.
+/*!
+ * Test that a line of one char more than the longest is refused as too long.
+ */
 TEST_F(CommandTest, LineOneCharTooLongIsRefused) {
   std::string const line{
       "text=" + std::string(MAXMATRIX_COMMAND_LINE_LENGTH - 4, 'x') + "\n"};
@@ -316,28 +395,37 @@ TEST_F(CommandTest, LineOneCharTooLongIsRefused) {
   EXPECT_EQ(result, Error::kLineTooLong);
 }
 
-// 15, the last the register of the MAX7219 has.
+/*!
+ * Test that intensity takes 15, the last the register of the MAX7219 has.
+ */
 TEST_F(CommandTest, IntensityTakesItsGreatestValue) {
   ASSERT_EQ(Send("intensity=15\n"), CommandState::kDone);
 
   EXPECT_EQ(ChipOfModule(0).intensity, 15);
 }
 
-// 255, the last a byte holds.
+/*!
+ * Test that space takes 255, the last a byte holds.
+ */
 TEST_F(CommandTest, SpaceTakesItsGreatestValue) {
   ASSERT_EQ(Send("space=255\n"), CommandState::kDone);
 
   EXPECT_EQ(matrix_.GetSpaceBetweenChars(), 255);
 }
 
-// 65535, the last before the line is out of range.
+/*!
+ * Test that speed takes 65535, the last before the line is out of range.
+ */
 TEST_F(CommandTest, SpeedTakesItsGreatestValue) {
   ASSERT_EQ(Send("speed=65535\n"), CommandState::kDone);
 
   EXPECT_EQ(shift_interval_.GetMs(), 65535);
 }
 
-// The dot at the bottom right, the last in both directions.
+/*!
+ * Test that setDot lights the dot at the bottom right, the last in both
+ * directions.
+ */
 TEST_F(CommandTest, SetDotTakesTheLastDot) {
   ASSERT_EQ(Send("setDot=31,7,1\n"), CommandState::kDone);
 

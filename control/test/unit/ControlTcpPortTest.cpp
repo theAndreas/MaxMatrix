@@ -17,7 +17,10 @@
 
 namespace {
 
-// The control program and the simulator's serial host, each from its own end.
+/*!
+ * Test that a line the port writes reaches the simulator's serial host, each
+ * opened from its own end.
+ */
 TEST(ControlTcpPortTest, WritesALineToTheSimulator) {
   SimulatorSerialHost host;
   ControlTcpPort port;
@@ -29,7 +32,10 @@ TEST(ControlTcpPortTest, WritesALineToTheSimulator) {
   EXPECT_EQ(TaskUntilReceived(host), "clear\n");
 }
 
-// The line end of println() arrives as it is.
+/*!
+ * Test that what the simulator sends arrives as it is, the line end of
+ * println() too.
+ */
 TEST(ControlTcpPortTest, ReadsWhatTheSimulatorSays) {
   SimulatorSerialHost host;
   ControlTcpPort port;
@@ -44,8 +50,13 @@ TEST(ControlTcpPortTest, ReadsWhatTheSimulatorSays) {
   EXPECT_EQ(received, "ok\r\n");
 }
 
-// A simulator that stops, or one that has a control program already and closes
-// the second: the port says it is gone.
+/*!
+ * Test that the port says it is gone once the simulator stops, as it also does
+ * when a simulator that serves a control program already closes a second one.
+ *
+ * - Open the port to a host that is destroyed at the end of its scope.
+ * - Read once, and expect the port closed.
+ */
 TEST(ControlTcpPortTest, ClosesItselfWhenTheSimulatorIsGone) {
   ControlTcpPort port;
   {
@@ -61,8 +72,10 @@ TEST(ControlTcpPortTest, ClosesItselfWhenTheSimulatorIsGone) {
   EXPECT_FALSE(port.IsOpen());
 }
 
-// No simulator on the port: Open() fails at once, so that the window can say
-// how to start one.
+/*!
+ * Test that Open() fails at once with no simulator on the port, so that the
+ * window can say how to start one.
+ */
 TEST(ControlTcpPortTest, OpenFailsWithoutASimulator) {
   ControlTcpPort port;
 

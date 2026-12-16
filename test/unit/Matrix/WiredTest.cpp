@@ -18,7 +18,10 @@
 namespace max_matrix {
 namespace {
 
-// One column of one module changed, in a module within the chain.
+/*!
+ * Test that one column of one module changed, in a module within the chain,
+ * goes out in a single frame.
+ */
 TEST_F(WiredTest, ChangedColumnGoesOutInOneFrame) {
   int32_t const frames_before{mock::frames};
   wired_.StoreBit(kColumn, 1, true);
@@ -28,8 +31,10 @@ TEST_F(WiredTest, ChangedColumnGoesOutInOneFrame) {
   EXPECT_EQ(mock::frames - frames_before, 1);
 }
 
-// a changed column of a module goes out with the same column of every other
-// module: digit 3, register 04, for each, 02 for module 2
+/*!
+ * Test that a changed column of a module goes out with the same column of every
+ * other module: digit 3, register 04, for each, 02 for module 2.
+ */
 TEST_F(WiredTest, ChangedColumnIsSentForEveryModule) {
   wired_.StoreBit(kColumn, 1, true);
 
@@ -39,9 +44,12 @@ TEST_F(WiredTest, ChangedColumnIsSentForEveryModule) {
                                                     0x04, 0x02, 0x04, 0x00}));
 }
 
-/* Clear() has to reach LEDs the buffer knows nothing of: after power-up the
- * registers hold anything while the buffer is empty, so a clear that sent only
- * what changed in the buffer would send nothing */
+/*!
+ * Test that Init() turns off LEDs the buffer knows nothing of, as Clear() has
+ * to reach them: after power-up the registers hold anything while the buffer is
+ * empty, so a clear that sent only what changed in the buffer would send
+ * nothing.
+ */
 TEST_F(WiredMatrixTest, InitClearsWhatThePowerUpLeft) {
   mock::Reset(kDataInPin, kChipSelectPin, kClockPin, kNumberOfModules);
   mock::chain.chips[0].digit[0] = 0xA5;
@@ -52,7 +60,10 @@ TEST_F(WiredMatrixTest, InitClearsWhatThePowerUpLeft) {
   EXPECT_EQ(Display(), std::vector<uint8_t>(kNumberOfColumns));
 }
 
-// SetText() draws every column again, but none of them changes.
+/*!
+ * Test that SetText() of the text shown already sends no frame: it draws every
+ * column again, but none of them changes.
+ */
 TEST_F(WiredMatrixTest, DrawingTheSameTextAgainSendsNothing) {
   matrix_.SetText("Hi!");
   int32_t const frames_before{mock::frames};
@@ -62,7 +73,9 @@ TEST_F(WiredMatrixTest, DrawingTheSameTextAgainSendsNothing) {
   EXPECT_EQ(mock::frames, frames_before);
 }
 
-// A dot that is lit already.
+/*!
+ * Test that setting a dot that is lit already sends no frame.
+ */
 TEST_F(WiredMatrixTest, SettingADotAsItIsSendsNothing) {
   matrix_.SetDot(Point{X{0}, Y{0}}, true);
   int32_t const frames_before{mock::frames};

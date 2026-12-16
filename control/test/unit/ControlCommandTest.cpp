@@ -49,36 +49,49 @@ INSTANTIATE_TEST_SUITE_P(SerialControl, CommandLineTest,
                          ::testing::ValuesIn(kCommandLines),
                          CaseName<CommandLine>);
 
-// The words are written down here, as Command of the library compares them.
+/*!
+ * Test that each command SerialControl knows is made as the line Command of the
+ * library reads; the words are written down here, as Command compares them.
+ */
 TEST_P(CommandLineTest, IsSpelledAsCommandReadsIt) {
   std::string const line{GetParam().make()};
 
   EXPECT_EQ(line, GetParam().line);
 }
 
-// The longest line the board takes.
+/*!
+ * Test that the longest line the board takes fits.
+ */
 TEST(ControlCommandTest, FitsALineAsLongAsTheBuffer) {
   bool const fits{control_command::Fits(Longest())};
 
   EXPECT_TRUE(fits);
 }
 
-// One byte more than the longest line.
+/*!
+ * Test that a line one byte longer than the longest the board takes does not
+ * fit.
+ */
 TEST(ControlCommandTest, RefusesALineOneByteLongerThanTheBuffer) {
   bool const fits{control_command::Fits(Longest() + "x")};
 
   EXPECT_FALSE(fits);
 }
 
-// As many chars as the buffer has bytes, but one byte more.
+/*!
+ * Test that a line of as many chars as the buffer has bytes does not fit when
+ * one of them is an umlaut, which makes it one byte more.
+ */
 TEST(ControlCommandTest, CountsAnUmlautAsTwoBytes) {
   bool const fits{control_command::Fits(Longest().substr(1) + "\xC3\xA4")};
 
   EXPECT_FALSE(fits);
 }
 
-// A line break in a text would end the line early and send the rest as a
-// command of its own.
+/*!
+ * Test that a text with a line break does not fit, as the break would end the
+ * line early and send the rest as a command of its own.
+ */
 TEST(ControlCommandTest, RefusesANewlineInAText) {
   bool const fits{
       control_command::Fits(control_command::MakeText("one\nclear", false))};
@@ -86,7 +99,10 @@ TEST(ControlCommandTest, RefusesANewlineInAText) {
   EXPECT_FALSE(fits);
 }
 
-// A carriage return at the end, which the board would leave out of the text.
+/*!
+ * Test that a text with a carriage return at the end does not fit, as the board
+ * would leave it out of the text.
+ */
 TEST(ControlCommandTest, RefusesACarriageReturnInAText) {
   bool const fits{
       control_command::Fits(control_command::MakeText("one\r", false))};
@@ -94,29 +110,40 @@ TEST(ControlCommandTest, RefusesACarriageReturnInAText) {
   EXPECT_FALSE(fits);
 }
 
-// What the field next to the text shows: the bytes the text may still take,
-// counted as Fits() counts them.
+/*!
+ * Test that an empty line leaves the whole buffer: the field next to the text
+ * shows the bytes the text may still take, counted as Fits() counts them.
+ */
 TEST(ControlCommandTest, BytesLeftOfAnEmptyLineAreTheBuffer) {
   int32_t const left{control_command::GetBytesLeft("")};
 
   EXPECT_EQ(left, MAXMATRIX_COMMAND_LINE_LENGTH);
 }
 
-// The last count at which the line is still sent.
+/*!
+ * Test that the longest line leaves no bytes, the last count at which the line
+ * is still sent.
+ */
 TEST(ControlCommandTest, BytesLeftOfAFullLineAreNone) {
   int32_t const left{control_command::GetBytesLeft(Longest())};
 
   EXPECT_EQ(left, 0);
 }
 
-// Two bytes too many, which the field shows as what has to go.
+/*!
+ * Test that a line two bytes too long leaves minus two, which the field shows
+ * as what has to go.
+ */
 TEST(ControlCommandTest, BytesLeftOfALineTooLongAreNegative) {
   int32_t const left{control_command::GetBytesLeft(Longest() + "xy")};
 
   EXPECT_EQ(left, -2);
 }
 
-// "text=" and an umlaut of two bytes
+/*!
+ * Test that a text of an umlaut leaves the buffer less seven bytes, five of
+ * "text=" and two of the umlaut.
+ */
 TEST(ControlCommandTest, BytesLeftCountAnUmlautAsTwo) {
   int32_t const left{control_command::GetBytesLeft(
       control_command::MakeText("\xC3\xA4", false))};
@@ -124,8 +151,11 @@ TEST(ControlCommandTest, BytesLeftCountAnUmlautAsTwo) {
   EXPECT_EQ(left, MAXMATRIX_COMMAND_LINE_LENGTH - 7);
 }
 
-// the answer to picture, as max_matrix::Command prints it: "Hi" from the left
-// edge, 7F 08 08 7F, the space, 44 7D 40, and the empty columns after it
+/*!
+ * Test that the answer to picture, as max_matrix::Command prints it, is decoded
+ * into its columns: "Hi" from the left edge, 7F 08 08 7F, the space, 44 7D 40,
+ * and the empty columns after it.
+ */
 TEST(ControlCommandTest, DecodesThePicture) {
   ControlPicture const hi{control_command::DecodePicture(
       "picture=7F08087F00447D40"
@@ -139,7 +169,10 @@ TEST(ControlCommandTest, DecodesThePicture) {
                             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
-// The board prints capitals; both digits of the first column are letters.
+/*!
+ * Test that a first column of two small letters is decoded, though the board
+ * prints capitals.
+ */
 TEST(ControlCommandTest, DecodesHexDigitsInLowerCase) {
   ControlPicture const lower_case{control_command::DecodePicture(
       "picture=ff"
@@ -149,8 +182,10 @@ TEST(ControlCommandTest, DecodesHexDigitsInLowerCase) {
   EXPECT_EQ(lower_case.columns[0], 0xFF);
 }
 
-// A picture of another chain, or one cut short, is still an answer to picture,
-// but has no columns to draw.
+/*!
+ * Test that a picture too long, as one of another chain, still answers
+ * `picture` but has no columns to draw.
+ */
 TEST(ControlCommandTest, DecodesAPictureTooLongAsEmpty) {
   ControlPicture const too_long{control_command::DecodePicture(
       "picture="
@@ -183,7 +218,11 @@ INSTANTIATE_TEST_SUITE_P(Chars, NoHexDigitTest,
                          ::testing::ValuesIn(kNoHexDigits),
                          CaseName<NoHexDigit>);
 
-// The length is right, so that the digit alone is what is wrong.
+/*!
+ * Test that a picture with a char that is no hex digit is still an answer to
+ * picture but has no columns; its length is right, so that the digit alone is
+ * what is wrong.
+ */
 TEST_P(NoHexDigitTest, DecodesThePictureAsEmpty) {
   std::string line{
       "picture=" +
@@ -212,7 +251,10 @@ class OtherLineTest : public ::testing::TestWithParam<OtherLine> {};
 INSTANTIATE_TEST_SUITE_P(Answers, OtherLineTest,
                          ::testing::ValuesIn(kOtherLines), CaseName<OtherLine>);
 
-// The link shows such a line in the log rather than drawing it.
+/*!
+ * Test that a line other than a picture is no answer to picture, so that the
+ * link shows it in the log rather than drawing it.
+ */
 TEST_P(OtherLineTest, IsNoAnswerToPicture) {
   ControlPicture const picture{control_command::DecodePicture(GetParam().line)};
 
