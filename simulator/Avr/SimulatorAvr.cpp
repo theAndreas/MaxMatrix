@@ -60,9 +60,11 @@ __attribute__((format(printf, 3, 0))) void LogSimavr(
   // `simavr` also reports every section of the .elf it loads, which would stand
   // between the panel and the command line.
   if (level <= LOG_ERROR) {
-    /* A log that cannot be written has nobody to tell. MISRA 30.0.1: simavr
+    /*
+     * A log that cannot be written has nobody to tell. MISRA 30.0.1: simavr
      * hands its message as a format of printf() and its arguments as a
-     * va_list, which only the C library's vfprintf() takes. */
+     * va_list, which only the C library's vfprintf() takes.
+     */
     // NOLINTNEXTLINE(bugprone-unsafe-functions)
     max_matrix::Discard(vfprintf(stderr, format, arguments));
   }
@@ -120,9 +122,11 @@ void SimulatorAvr::ReceiveSerial() {
   }
 }
 
-/* Adds `value`, the byte on the wire, to the frame as the page shows it; a byte
+/*
+ * Adds `value`, the byte on the wire, to the frame as the page shows it; a byte
  * outside a frame is an error, as in the Arduino stand-in. FN-11: not const, as
- * it writes the frame the chain receives, which this object follows. */
+ * it writes the frame the chain receives, which this object follows.
+ */
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void SimulatorAvr::TakeByte(uint8_t value) {
   if (chip_select_) {
@@ -148,9 +152,11 @@ void SimulatorAvr::ConnectPins() {
       this);
 }
 
-/* The UART is Serial: what the sketch sends goes to the mock, and simavr says
+/*
+ * The UART is Serial: what the sketch sends goes to the mock, and simavr says
  * when its receive buffer has room. It would print every line on the console
- * itself, between the panel and the command line. */
+ * itself, between the panel and the command line.
+ */
 void SimulatorAvr::ConnectUart() {
   uint32_t flags{0};
   // Without the flags, simavr also prints the sketch's Serial on the console,

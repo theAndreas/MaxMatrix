@@ -165,9 +165,11 @@ std::string SimulatorWeb::GetMessage(SimulatorPanel const& panel) const {
   return json.str();
 }
 
-/* Returns the logged frames for the message, as JSON strings separated by
+/*
+ * Returns the logged frames for the message, as JSON strings separated by
  * commas. Every frame is quoted as it is: the frames hold nothing a JSON string
- * would have to escape. */
+ * would have to escape.
+ */
 std::string SimulatorWeb::GetLog() const {
   std::string frames;
 
@@ -177,9 +179,11 @@ std::string SimulatorWeb::GetLog() const {
   return frames;
 }
 
-/* Returns the brightness of every module of `panel` for the message, separated
+/*
+ * Returns the brightness of every module of `panel` for the message, separated
  * by commas. The modules count as the viewer sees them, from the left, whatever
- * the mounting. */
+ * the mounting.
+ */
 std::string SimulatorWeb::GetIntensities(SimulatorPanel const& panel) {
   std::string intensities;
 

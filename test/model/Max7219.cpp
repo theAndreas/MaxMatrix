@@ -43,9 +43,11 @@ Max7219Wiring const kMax7219WiringFc16{kMax7219Wirings[4]};
 Max7219Wiring const kMax7219WiringParola{kMax7219Wirings[6]};
 Max7219Wiring const kMax7219WiringIcstation{kMax7219Wirings[7]};
 
-/* The datasheet's power-up state: control registers reset, which means shut
+/*
+ * The datasheet's power-up state: control registers reset, which means shut
  * down, one digit scanned, no decode and minimum intensity; the digit registers
- * are undefined there and zero here */
+ * are undefined there and zero here
+ */
 void Max7219::Reset() {
   digit.fill(0);
   decode_mode = 0;
@@ -55,9 +57,11 @@ void Max7219::Reset() {
   display_test = 0;
 }
 
-/* D15 to D12 are don't care, so only the low nibble of the address byte selects
+/*
+ * D15 to D12 are don't care, so only the low nibble of the address byte selects
  * the register; 0x0D and 0x0E are no register at all and change nothing, like
- * the no-op */
+ * the no-op
+ */
 void Max7219::Latch(uint8_t address, uint8_t data) {
   address = Bits::ReadBitGroup(address, kAddressBits);
   if ((address >= 0x01) && (address <= 0x08)) {
@@ -77,10 +81,12 @@ void Max7219::Latch(uint8_t address, uint8_t data) {
   }
 }
 
-/* Lit segments of a digit, laid out as in no-decode mode: bit 7 is DP, bit 6
+/*
+ * Lit segments of a digit, laid out as in no-decode mode: bit 7 is DP, bit 6
  * segment A down to bit 0 segment G. On a matrix module a digit is one column
  * (or row) and a segment one LED. Display test lights everything, even in
- * shutdown. */
+ * shutdown.
+ */
 uint8_t Max7219::Segments(uint8_t digit_index) const {
   // Code B font, segments A to G in bits 6 to 0: 0-9, '-', 'E', 'H', 'L', 'P',
   // blank
@@ -116,12 +122,14 @@ void Max7219Chain::Shift(uint8_t value) {
   }
 }
 
-/* The MAX7219 shifts one bit on every rising clock edge, whatever chip select
+/*
+ * The MAX7219 shifts one bit on every rising clock edge, whatever chip select
  * does - unlike the MAX7221, which needs it low. The bit that falls out of one
  * chip's register goes into the next, so a frame of one pair per chip leaves
  * the first pair sent in the chip at the far end. Bit by bit rather than byte
  * by byte, so that a frame that is not a whole number of bytes, which bit
- * banging can send, latches what the hardware would. */
+ * banging can send, latches what the hardware would.
+ */
 void Max7219Chain::ShiftBit(bool bit) {
   if (shift_register_.empty()) {
     return;
@@ -144,11 +152,13 @@ void Max7219Chain::Latch() {
   }
 }
 
-/* Whether the LED at X, Y of the panel is lit, X from the left across all
+/*
+ * Whether the LED at X, Y of the panel is lit, X from the left across all
  * modules and Y from the top. The modules are chained from right to left, as
  * MD_MAX72XX has them, so Chips[0] at DIN is the rightmost. A board mounted
  * upside down shows every LED at the opposite place: its chain starts on the
- * left, each module turned around. */
+ * left, each module turned around.
+ */
 // FN-16: x before y, as everywhere; a swap reads another LED, which
 // PanelModuleTest reports for every wiring
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)

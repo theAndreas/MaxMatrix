@@ -17,9 +17,11 @@
 namespace max_matrix {
 namespace {
 
-/* A text in flash, as F() and FromFlash() give one, draws and shifts as the
+/*
+ * A text in flash, as F() and FromFlash() give one, draws and shifts as the
  * same text in RAM (roadmap.md item 44): the tests compare the two, as the
- * picture of each is pinned by the tests of the text in RAM. */
+ * picture of each is pinned by the tests of the text in RAM.
+ */
 
 /*!
  * Test that a text in flash draws as the same text in RAM, over twelve columns,

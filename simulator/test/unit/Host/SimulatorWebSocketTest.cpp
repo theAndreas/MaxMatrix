@@ -1,13 +1,15 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Tests of the simulator's WebSocket protocol, against the RFCs rather than
+/*
+ * Tests of the simulator's WebSocket protocol, against the RFCs rather than
  * against a browser.
  *
  * simulator/test/WebTest.sh talks to a running simulator over a real socket,
  * but only with short commands and one key. What a browser could send beyond
  * that - another key, a long message, a frame split across reads - is checked
- * here. */
+ * here.
+ */
 #include "Host/SimulatorWebSocket.h"
 
 #include <gtest/gtest.h>

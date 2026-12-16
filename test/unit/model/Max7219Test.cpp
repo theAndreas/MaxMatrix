@@ -1,11 +1,13 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Tests of the MAX7219 model in test/model/, against the datasheet rather than
+/*
+ * Tests of the MAX7219 model in test/model/, against the datasheet rather than
  * against the library.
  *
  * The library tests take the model's word for what is lit, so a mistake here
- * would hide one there. */
+ * would hide one there.
+ */
 #include "Max7219.h"
 
 #include <gtest/gtest.h>

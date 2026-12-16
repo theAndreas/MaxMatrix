@@ -84,9 +84,11 @@ class SimulatorWeb {
   MAXMATRIX_NODISCARD static std::string GetIntensities(
       SimulatorPanel const& panel);
 
-  /* Every function that needs the panel is handed it, as
+  /*
+   * Every function that needs the panel is handed it, as
    * max_matrix::internal::Text is, rather than the class keeping a reference:
-   * the panel belongs to the simulator, and the terminal is handed it too. */
+   * the panel belongs to the simulator, and the terminal is handed it too.
+   */
 
   SimulatorWebHost host_;
   // The frames since the page was last sent the panel, as hex pairs, one string

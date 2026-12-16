@@ -43,9 +43,11 @@ struct StrokeStep {
   int16_t steps;
 };
 
-/* Returns how far a stroke has come by `at` on its way by `delta`, in LEDs,
+/*
+ * Returns how far a stroke has come by `at` on its way by `delta`, in LEDs,
  * rounded to the nearest, a half away from its start, as lround() rounded it
- * before the double went (H-7). */
+ * before the double went (H-7).
+ */
 int16_t GetStrokeOffset(int16_t delta, StrokeStep at) {
   int32_t const travelled{static_cast<int32_t>(delta) * at.step};
   int32_t const half{at.steps / 2};

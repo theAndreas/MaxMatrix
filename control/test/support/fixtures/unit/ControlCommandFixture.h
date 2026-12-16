@@ -9,9 +9,11 @@
 
 #include "MaxMatrixConfig.h"
 
-/* The longest line the board takes. A line longer than its buffer is dropped
+/*
+ * The longest line the board takes. A line longer than its buffer is dropped
  * there whole, so the program does not send it; the buffer counts bytes, and an
- * umlaut takes two of them in UTF-8. */
+ * umlaut takes two of them in UTF-8.
+ */
 inline std::string Longest() {
   return std::string(MAXMATRIX_COMMAND_LINE_LENGTH, 'x');
 }

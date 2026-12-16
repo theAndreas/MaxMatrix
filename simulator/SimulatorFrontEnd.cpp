@@ -56,9 +56,11 @@ bool SimulatorFrontEnd::Begin(SimulatorOptions const& options) {
 }
 
 void SimulatorFrontEnd::Follow(SimulatorPanel& panel, uint32_t now) {
-  /* Taken from the mock once, here, for both: the page sends it with the panel,
+  /*
+   * Taken from the mock once, here, for both: the page sends it with the panel,
    * when that is due, and the control program at once, so neither could clear
-   * it for the other. */
+   * it for the other.
+   */
   std::string const printed = mock::serial_output;
   mock::serial_output.clear();
 

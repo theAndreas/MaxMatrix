@@ -1,7 +1,8 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* What the host-side tests of MaxMatrix share, against the Arduino stand-in in
+/*
+ * What the host-side tests of MaxMatrix share, against the Arduino stand-in in
  * mock/: the fixtures, the chain as the tests see it, and how GoogleTest prints
  * a type of the library.
  *
@@ -10,7 +11,8 @@
  * digitalWrite(), MAXMATRIX_USE_PORT_REGISTERS=0, because the
  * transfer paths are separate code. What this cannot show is anything about
  * timing or the electrical side - whether a real MAX7219 accepts the frames is
- * only known on hardware. */
+ * only known on hardware.
+ */
 #ifndef MAXMATRIX_TEST_SUPPORT_MAXMATRIXTESTSUPPORT_H_
 #define MAXMATRIX_TEST_SUPPORT_MAXMATRIXTESTSUPPORT_H_
 
@@ -47,9 +49,11 @@ constexpr std::array<char const*, 9> kErrorNames{
      "Error::kLineTooLong", "Error::kNotAFont", "Error::kNotSetUp"}};
 constexpr uint8_t kNumberOfErrors{kErrorNames.size()};
 
-/* GoogleTest finds what prints and compares a type of the library by ADL, so
+/*
+ * GoogleTest finds what prints and compares a type of the library by ADL, so
  * these lie in its namespace; every test file sees them, as GoogleTest would
- * print a type differently in a file that did not */
+ * print a type differently in a file that did not
+ */
 namespace max_matrix {
 
 // GoogleTest would print an error as its number
@@ -77,10 +81,12 @@ class TextPrint final : public Print {
 // The text of F() and GetErrorText(), which lies in RAM on the host
 std::string Text(__FlashStringHelper const* text);
 
-/* What the library reported, with MAXMATRIX_DEV_ERROR_DETECT on: the definition
+/*
+ * What the library reported, with MAXMATRIX_DEV_ERROR_DETECT on: the definition
  * of ReportError() in MaxMatrixTestSupport.cpp wins over the weak one of the
  * library, which prints. With it off the list stays empty, so that a test can
- * expect a report in every variant. */
+ * expect a report in every variant.
+ */
 using Report = std::pair<std::string, max_matrix::Error>;
 constexpr bool kDevErrorDetect{MAXMATRIX_DEV_ERROR_DETECT == 1};
 extern std::vector<Report> reports;
@@ -107,9 +113,11 @@ std::vector<uint8_t> Display();
 
 class MaxMatrixTest : public ::testing::Test {
  protected:
-  /* The buffer is the fixture's, handed to the matrix as a sketch may hand
+  /*
+   * The buffer is the fixture's, handed to the matrix as a sketch may hand
    * its own, so that a test sees what the matrix holds through the API alone
-   * (TS-8) */
+   * (TS-8)
+   */
   max_matrix::array<max_matrix::Byte, max_matrix::BufferSize(kNumberOfModules)>
       buffer_{};
   max_matrix::Matrix matrix_{max_matrix::DataInPin{kDataInPin},
@@ -122,10 +130,12 @@ class MaxMatrixTest : public ::testing::Test {
     matrix_.Init();
   }
 
-  /* Whatever a test did, the LEDs have to show what the buffer says - the get
+  /*
+   * Whatever a test did, the LEDs have to show what the buffer says - the get
    * functions read the buffer, because the MAX7219 cannot be read back, so a
    * buffer that drifts from the display makes them lie; and every bit went out
-   * within a frame, with the interrupts off, which are on again afterwards */
+   * within a frame, with the interrupts off, which are on again afterwards
+   */
   void TearDown() override {
     EXPECT_EQ(Display(), Bytes(buffer_)) << "display differs from the buffer";
     EXPECT_EQ(mock::errors, 0) << "a transfer outside a frame, or a port "
@@ -160,9 +170,11 @@ using MappingPair =
 // The name of a case of MaxMatrixMappingTest, as 180_FC16
 std::string MappingPairName(::testing::TestParamInfo<MappingPair> const& info);
 
-/* Every test of this fixture runs in all sixteen combinations of matrix
+/*
+ * Every test of this fixture runs in all sixteen combinations of matrix
  * orientation and module type; a test file derives a suite of its own from it,
- * so that no two files add tests to the same suite */
+ * so that no two files add tests to the same suite
+ */
 class MaxMatrixMappingTest : public MaxMatrixTest,
                              public ::testing::WithParamInterface<MappingPair> {
  protected:
@@ -200,9 +212,11 @@ std::vector<std::string> ShownPicture(max_matrix::Matrix& matrix);
 std::vector<uint8_t> RightEdge(max_matrix::Matrix const& matrix,
                                uint8_t width = 3);
 
-/* Feeds a line to a command char by char, as Serial would, and returns what
+/*
+ * Feeds a line to a command char by char, as Serial would, and returns what
  * the last char brought; the interval speed= would set is the call's own, for
- * a line that sets none */
+ * a line that sets none
+ */
 max_matrix::Result<max_matrix::CommandState> FeedLine(
     max_matrix::Command& command, max_matrix::Matrix& matrix,
     std::string const& line, Print& answer);

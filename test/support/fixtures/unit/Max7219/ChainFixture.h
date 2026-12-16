@@ -47,10 +47,12 @@ class PinTest : public ChainTest,
                                      ClockPin{GetParam().clock}};
 };
 
-/* Init() took a pin beyond the board's: the core looks a pin up in tables of
+/*
+ * Init() took a pin beyond the board's: the core looks a pin up in tables of
  * NUM_DIGITAL_PINS entries without a check, so that the bit banging wrote to
  * whatever address the bytes past them made, on the Uno pin 20 to address 0,
- * the register r0, and pin 21 to PORTB */
+ * the register r0, and pin 21 to PORTB
+ */
 class PinBeyondTheBoardTest : public PinTest {
  protected:
   void SetUp() override {

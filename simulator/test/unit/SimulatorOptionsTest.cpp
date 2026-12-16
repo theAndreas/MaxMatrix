@@ -1,10 +1,12 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The simulator's command line.
+/*
+ * The simulator's command line.
  *
  * simulator/Basics and simulator/web run a whole sketch; what they cannot see
- * is a value on the command line that is quietly wrong. */
+ * is a value on the command line that is quietly wrong.
+ */
 
 #include "SimulatorOptions.h"
 
@@ -73,9 +75,11 @@ TEST_P(RefusedPortTest, IsRefused) {
   EXPECT_FALSE(taken);
 }
 
-/* --for takes the seconds as far as a millisecond, a fraction past it dropped,
+/*
+ * --for takes the seconds as far as a millisecond, a fraction past it dropped,
  * up to the most milliseconds a uint32_t holds; as atof() read them, which went
- * for the double the coding style forbids (H-7) */
+ * for the double the coding style forbids (H-7)
+ */
 constexpr std::array<TakenValue, 6> kTakenDurations{{
     {"Fraction", "1.5", 1500},
     {"OneMillisecond", "0.001", 1},

@@ -25,11 +25,13 @@ using max_matrix::Y;
 uint16_t const kStepDelayMs{100};
 Y const kSpriteY{2};
 
-/*   .###.      .###.
+/*
+ * .###.      .###.
  *   #.#.#      #.#.#
  *   #####      #####
  *   .#.#.      .#.#.
- *   #...#      .#.#.  */
+ *   #...#      .#.#.
+ */
 max_matrix::Sprite const kInvaderLegsOut{
     5, 5, {{0x16, 0x0D, 0x07, 0x0D, 0x16}}};
 max_matrix::Sprite const kInvaderLegsIn{5, 5, {{0x06, 0x1D, 0x07, 0x1D, 0x06}}};

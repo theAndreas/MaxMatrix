@@ -16,9 +16,11 @@
 #include "ControlPort.h"
 #include "MaxMatrixAttributes.h"
 
-/* A port whose other end is the test: what the link writes collects in
+/*
+ * A port whose other end is the test: what the link writes collects in
  * `written`, what the test puts into `incoming` arrives at the next Read(), and
- * `gone` ends the connection as a pulled cable would. */
+ * `gone` ends the connection as a pulled cable would.
+ */
 class FakePort : public ControlPort {
  public:
   bool open{true};

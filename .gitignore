@@ -20,6 +20,7 @@ build/
 /.claude/rules/no-ai-attribution.md
 /.codex/agents/fresh-reviewer.toml
 /.opencode/agents/fresh-reviewer.md
+/.opencode/skills/implementation-loop/
 /.opencode/rules/no-ai-attribution.md
 # Where grim arms a hook for Claude Code, and what Claude Code grants for this clone alone.
 /.claude/settings.local.json

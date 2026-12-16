@@ -19,10 +19,12 @@
 
 namespace max_matrix {
 
-/* Fonts in the format of MD_MAX72XX for the tests of SetFont(): the digits 0
+/*
+ * Fonts in the format of MD_MAX72XX for the tests of SetFont(): the digits 0
  * and 1, 7 rows high, with a 2 of width 0 that the font lacks, in version 1 and
  * in version 2; and a char of 8 columns. kNoFont, which the tests of errors
- * use as well, lies in MaxMatrixTestSupport.h */
+ * use as well, lies in MaxMatrixTestSupport.h
+ */
 constexpr auto kDigitFont PROGMEM{make_array<uint8_t>(
     'F', 1, '0', '2', 7, 3, 0b00111110, 0b01000001, 0b00111110,  // 0
     2, 0b01000010, 0b01111111,                                   // 1
@@ -80,10 +82,12 @@ constexpr auto kNoHeight PROGMEM{make_array<uint8_t>('F', 1, 32, 32, 0, 1, 0)};
 constexpr auto kTooHigh PROGMEM{make_array<uint8_t>('F', 1, 32, 32, 9, 1, 0)};
 constexpr auto kLastBeforeFirst PROGMEM{
     make_array<uint8_t>('F', 1, 33, 32, 8, 1, 0)};
-/* Bug: only the header of a font was checked, as the format holds no length, so
+/*
+ * Bug: only the header of a font was checked, as the format holds no length, so
  * a font whose header promised more chars than its array held was taken, and a
  * char beyond its end was read from whatever lay behind it in flash. Now the
- * chars have to fill the array exactly, from a header that fits into it. */
+ * chars have to fill the array exactly, from a header that fits into it.
+ */
 constexpr auto kLastBeyondTheEnd PROGMEM{
     make_array<uint8_t>('F', 1, '0', '1', 7, 1, 0x7F)};
 constexpr auto kByteAfterTheLast PROGMEM{

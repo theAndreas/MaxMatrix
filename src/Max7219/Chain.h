@@ -337,10 +337,12 @@ class Chain {
   // Whether each of the three pins is one of the board's, which Init() checks
   // before it takes them.
   MAXMATRIX_NODISCARD bool HasBoardPins() const;
-  /* Whether an Init() has succeeded: until then chip select has no bit, and a
+  /*
+   * Whether an Init() has succeeded: until then chip select has no bit, and a
    * frame would write the core's NOT_A_PORT, address 0, or with SPI wait for
    * ever for a byte before SPI.begin(). A bit of its own would cost a byte of
-   * RAM. */
+   * RAM.
+   */
 #if MAXMATRIX_USE_PORT_REGISTERS
   MAXMATRIX_NODISCARD bool IsSetUp() const { return chip_select_.mask != 0u; }
 #else

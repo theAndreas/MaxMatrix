@@ -1,13 +1,15 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* The fuzzer of Command, the one parser of the library that reads from outside:
+/*
+ * The fuzzer of Command, the one parser of the library that reads from outside:
  * what a control page or program sends a board over its serial port. Every
  * input is fed char by char to a matrix of its own, as Serial delivers it, and
  * a shift it started is stepped on, so that a text kept past its line is read.
  * ASan and UBSan find a read out of bounds and undefined behaviour without a
  * word of this file's; what it states on top is what a program at the other end
- * relies on. */
+ * relies on.
+ */
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>

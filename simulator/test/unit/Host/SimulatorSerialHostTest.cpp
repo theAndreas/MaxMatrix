@@ -1,12 +1,14 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/* Tests of the simulator's serial host, the sketch's Serial on a TCP port, over
+/*
+ * Tests of the simulator's serial host, the sketch's Serial on a TCP port, over
  * a real socket on loopback.
  *
  * simulator/tcp checks it with SerialControl behind it; these check what a
  * client may do that the sketch never sees: connect a second time, go away and
- * come back. On a port of its own, so that it needs no lock with the others. */
+ * come back. On a port of its own, so that it needs no lock with the others.
+ */
 #include "Host/SimulatorSerialHost.h"
 
 #include <gtest/gtest.h>
