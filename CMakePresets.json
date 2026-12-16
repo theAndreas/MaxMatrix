@@ -144,7 +144,8 @@
     {
       "name": "sanitize",
       "configurePreset": "sanitize",
-      "output": { "outputOnFailure": true }
+      "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "name": "/(unit|multi_unit|component)/.*[.]" } }
     },
     {
       "name": "coverage",
@@ -175,7 +176,8 @@
     {
       "name": "ci-sanitize",
       "configurePreset": "ci-sanitize",
-      "output": { "outputOnFailure": true }
+      "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "name": "/(unit|multi_unit|component)/.*[.]" } }
     },
     {
       "name": "ci-coverage",

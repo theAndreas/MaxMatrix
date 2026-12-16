@@ -132,7 +132,10 @@ it, so that the note is given its id and reason or is taken out.
 ## The project's own notes
 
 <!-- What an agent has to know of this project beyond the template: its design, its terms, what
-     not to touch. The template wrote this section once; an update keeps what is added here. -->
+     not to touch. The template wrote this section once; an update keeps what is added here.
+     Every session and every review loads this file whole, so it keeps what most tasks need, the
+     exceptions to a rule by its id, and a table of which document to read when; a longer note
+     lies in a document of its own in docs/. -->
 
 These four files hold the notes in full. Read the one a task touches before you write; a reviewer
 reads those the change touches. They bind as this file does, the exceptions in them too.

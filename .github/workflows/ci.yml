@@ -68,11 +68,21 @@ jobs:
         run: make lint
 
   tests:
-    name: Host tests
+    name: ${{ matrix.name }}
     runs-on: ubuntu-26.04
-    # three builds and three runs of every test, by GCC, under the sanitizers and with
-    # coverage, which grow with the tests a project has
-    timeout-minutes: 30
+    # A build and a run of the tests each, which grow with the tests a project has; side by side,
+    # as none needs another and one after the other they took the sum of their times.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Host tests
+            check: tests
+          - name: Host tests under ASan and UBSan
+            check: sanitize
+          - name: Coverage
+            check: coverage
     steps:
       - uses: actions/checkout@v7
         with:
@@ -86,16 +96,11 @@ jobs:
           file: .devcontainer/apt-packages.txt
 
       # gcovr, for the coverage.
-      - uses: ./.github/actions/uv-sync
+      - if: matrix.check == 'coverage'
+        uses: ./.github/actions/uv-sync
 
-      - name: Tests
-        run: make tests
-
-      - name: Tests under ASan and UBSan
-        run: make sanitize
-
-      - name: Coverage
-        run: make coverage
+      - name: make ${{ matrix.check }}
+        run: make ${{ matrix.check }}
 
   clang:
     name: Host tests by clang
