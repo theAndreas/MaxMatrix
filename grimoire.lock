@@ -2,8 +2,8 @@
 lock_version = 1
 declaration_hash_version = 1
 declaration_hash = "sha256:4ba6d082c376168fd8a683001dd1fb80f7cc19591aa7c8464370361379a94604"
-generated_by = "grim 0.17.1"
-generated_at = "2026-12-15T17:29:37Z"
+generated_by = "grim 0.17.2"
+generated_at = "2026-12-15T21:39:49Z"
 
 [[skill]]
 name = "implementation-loop"
@@ -20,7 +20,7 @@ pinned = "ghcr.io/theandreas/agent-skills/no-ai-attribution:1@sha256:1fde0b460ad
 
 [[agent]]
 name = "fresh-reviewer"
-pinned = "ghcr.io/theandreas/agent-skills/fresh-reviewer:1@sha256:c14cf987a8213aa6a359cdc5712f1992ae5b8f5527f515bf05824e5588dfe131"
+pinned = "ghcr.io/theandreas/agent-skills/fresh-reviewer:1@sha256:1ada1c772a7b6fd8a877e7b6f8334a9e3aae71807723b3870b37d06d726ebfdc"
 
 [[hook]]
 name = "no-ai-attribution-guard"

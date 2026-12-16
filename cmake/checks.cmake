@@ -104,7 +104,12 @@ endif()
 # more as a whole, <VARIANT>/<level>/shuffled, labelled shuffled as well, its tests in a random
 # order and twice: CTest runs each test in a process of its own, which never shows one that
 # passes only after another or leaves behind what trips the next (TS-17); the order it took is
-# the seed in its output. PROPERTIES go to each test, the single ones and the run as a whole,
+# the seed in its output. The presets sanitize run the programs as a whole alone and leave out the
+# single tests by their names, a / and the level before a name with a dot, so a program registered
+# otherwise, which has no run as a whole, takes no such prefix: each process registers every test
+# of its program before it runs its one, which under the sanitizers took most of the run. By the
+# name, not by a second label, as CMake's versions differ in how gtest_discover_tests() hands on a
+# list. PROPERTIES go to each test, the single ones and the run as a whole,
 # as a RESOURCE_LOCK where tests share what only one may hold. NO_PRETTY_VALUES, the option of
 # gtest_discover_tests(), names a case of a parameterized test in CTest as the test names it
 # (TS-14), .../Suite.Test/Umlaut; without it CMake puts the value as GoogleTest prints it in place
