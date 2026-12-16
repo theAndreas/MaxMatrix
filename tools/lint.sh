@@ -3,8 +3,10 @@
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Checks the style of the C++ sources (clang-format, cpplint, and the indent
-# of the lines that continue a Doxygen command, tools/lib/lint/doc_indent.py), of the
+# Checks the style of the C++ sources (clang-format, cpplint, the indent of the
+# lines that continue a Doxygen command, tools/lib/lint/doc_indent.py, and the
+# capital that starts each comment, tools/lib/lint/comment_case.py, and the form
+# of each Doxygen comment, tools/lib/lint/doc_form.py), of the
 # scripts (shellcheck, with the checks .shellcheckrc turns on) and of the CI
 # workflow (actionlint), that every C++ source, script and Python file of the
 # repository is ASCII, that the documents at the root and in docs/ are named as
@@ -12,7 +14,8 @@
 # tools/changelog.py reads it. With --fix, formats the C++ sources instead of only
 # checking them. The Python scripts are read by ruff. The tools run from the
 # environment uv.lock pins, through `uv run --frozen`, so that every machine
-# checks the same; doc_indent.py needs only Python's standard library.
+# checks the same; the scripts of tools/lib/lint/ need only Python's standard
+# library.
 
 set -euo pipefail
 
@@ -51,14 +54,19 @@ main() {
   local failed=0
   # The lines that continue a command of a Doxygen block start under its text,
   # docs/documentation.md. clang-format keeps them so, but a line it breaks
-  # starts at the margin again, so the indent comes after it.
+  # starts at the margin again, so the indent comes after it. Each comment
+  # starts with a capital letter, and each Doxygen comment has the form of
+  # docs/documentation.md, which no tool rewrites.
   if ((fix)); then
     "${UV_RUN[@]}" clang-format -i "${sources[@]}"
     tools/lib/lint/doc_indent.py --fix "${sources[@]}"
+    tools/lib/lint/comment_case.py --fix "${sources[@]}"
   else
     "${UV_RUN[@]}" clang-format --dry-run --Werror \
       "${sources[@]}" || failed=1
     tools/lib/lint/doc_indent.py --check "${sources[@]}" || failed=1
+    tools/lib/lint/comment_case.py --check "${sources[@]}" || failed=1
+    tools/lib/lint/doc_form.py "${sources[@]}" || failed=1
   fi
   # Through tools/lib/lint/cpplint_house.py, which lets a NOLINT of a check of our own, house-*,
   # pass.

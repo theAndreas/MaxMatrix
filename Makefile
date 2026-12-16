@@ -62,7 +62,7 @@ check: lint arduino-lint tests clang cxx20 tidy cppcheck headers docs sanitize c
 lint: ## The checks of seconds: clang-format, cpplint, shellcheck, actionlint, ruff, changelog.d/
 	tools/lint.sh
 
-fmt: ## Format the C++ sources and the Doxygen blocks in place
+fmt: ## Format the C++ sources and their comments in place
 	tools/lint.sh --fix
 
 setup: ## The pinned Arduino core of each target, and what tools/project.sh prepares

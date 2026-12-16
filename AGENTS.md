@@ -48,7 +48,7 @@ make unit      # the unit tests on the host, in seconds
 make tests     # all tests on the host
 ```
 
-`make fmt` formats the code and the Doxygen blocks in place.
+`make fmt` formats the code, the Doxygen blocks and the capital of each comment in place.
 
 ## Never
 

@@ -36,6 +36,10 @@ namespace house {
  * - a test, `TEST` and its kin, whose line above, past a `NOLINTNEXTLINE` or a
  *   `clang-format` switch, is no comment of its own: a line that starts with
  *   `//`, or with a star or the opening of a block, as a block's lines do.
+ * - a test whose comment is not the block of TS-38: a Doxygen block whose
+ *   opening and end stand each on a line of its own, a first line between
+ *   them that starts with "Test that", and a line of the star alone before the
+ *   first step. What the block says is left to review.
  * - a test whose suite does not end in `Test`, or whose name has an underscore,
  *   which GoogleTest reserves, but for its prefix `DISABLED_`, or one of the
  *   words Test, Tests, Works, Correct and Correctly, which say nothing of what
@@ -68,7 +72,8 @@ class TestFileCheck : public clang::tidy::ClangTidyCheck {
  private:
   // Whether the main file is a test file, by its name.
   bool IsTestFile() const;
-  // Reports a test whose line above is no comment.
+  // Reports a test whose line above is no comment, or one not in the form of
+  // TS-38.
   void CheckComment(clang::SourceLocation test);
   // Reports a suite or a name of a test against TS-7.
   void CheckName(clang::SourceLocation test, llvm::StringRef suite,

@@ -8,7 +8,8 @@ holds for every header in `src/`.
 
 - **A Doxygen block `/*! ... */`** documents an entity for its user: what it is, how to use it,
   what it costs. It stands right above the declaration, in the header, and ends up in the
-  reference.
+  reference. A test's comment is such a block too, in the one form of testing.md TS-38, though
+  the reference leaves it out.
 - **A comment on the implementation** explains it to the next person who changes it: why it is
   written this way, which alternative was rejected and why. It is not in the reference.
   - One or two lines, it is a `//` comment.
@@ -16,6 +17,25 @@ holds for every header in `src/`.
     starting with ` * `, without the `!` that would make it Doxygen's.
 
 A comment says what the code cannot say for itself. It does not repeat the code.
+
+Every comment starts with a capital letter, a `//` line as a block, one behind code as one above
+it, and so does the text after each command of a block, `\brief`, `\param` and the others, so
+that a file reads alike: `// The chain is empty until Init().`, not `// the chain is empty`. A
+comment that goes on over several `//` lines, each in the column of the first, starts once. It
+starts in lower case only with what is no word of prose:
+
+- a name of the code as it is written, `count_`, `digitalWrite()`, `kMask`, and a letter alone
+  but `a`, as `x` names a variable;
+- a word in backticks, as a name of the code or of a tool that reads as a word is written,
+  `` `index` ``, `` `cpplint` ``;
+- a word of C++ such as `true`, `constexpr` or `bool`;
+- a directive to a tool as the tool reads it, `// clang-format off`, `// cppcheck-suppress`;
+- the name of a parameter left unused, `int /* count */)`;
+- `// namespace demo` or `// extern "C"` behind the brace that closes it, as cpplint asks.
+
+`tools/lint.sh` checks it with `tools/lib/lint/comment_case.py`, and `--fix` makes the first letter
+a capital. The script takes every word with more in it than letters for a name, so a word with a
+hyphen, `non-zero`, passes it as well.
 
 ### Where a comment on the implementation stands
 
@@ -57,6 +77,10 @@ Result<value_type> at(size_type index) const;
   `/*! \brief ... */` stands above it, as a comment wrapped behind code is what cpplint calls a
   "complex multi-line comment".
 - Commands start with a backslash, `\brief`, never with `@`.
+- No other form: Doxygen reads `///`, `//!` and `/**` as well, but `tools/lint.sh` reports them,
+  with `tools/lib/lint/doc_form.py`, as it does a block of more than one line whose `/*!` or `*/`
+  is not on a line of its own, a line of a block without its `*`, a `/*!` behind code, a `/*!<`
+  on a line of its own, and a command written with `@`.
 - A line that continues a command starts where the text after the command starts:
 
   ```cpp
@@ -113,7 +137,8 @@ A function that returns nothing has no `\return`. Every parameter has its `\para
 - **Helpers a sketch never sees**, in a file that is otherwise documented as the API, are put
   between `/*! \cond */` and `/*! \endcond */`: Doxygen leaves them out, and they keep their
   `//` comments.
-- **Source files, tests and examples** keep `//` comments.
+- **Source files, test files and examples** keep `//` comments; only a test itself has its
+  block of testing.md TS-38.
 
 ### A file
 
@@ -144,6 +169,11 @@ block for the file:
   function that returns nothing, an unknown command. clangd shows these in the editor as you
   type.
 - **clang-format** aligns the blocks; `tools/lint.sh --fix` applies it.
+- **`tools/lib/lint/comment_case.py`**, in `tools/lint.sh`, finds a comment that starts in lower
+  case with a word of prose; `tools/lint.sh --fix` makes it a capital.
+- **`tools/lib/lint/doc_form.py`**, in `tools/lint.sh`, finds a Doxygen comment in another form
+  than the two of [The block](#the-block); it changes nothing, as `///` lines become a block by
+  hand.
 
 CI runs `tools/docs.sh` on every pull request and publishes the reference from `main`.
 

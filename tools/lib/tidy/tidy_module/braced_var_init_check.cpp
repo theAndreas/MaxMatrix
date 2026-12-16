@@ -32,13 +32,13 @@ using clang::SourceLocation;
 
 // What the check does with an initializer.
 enum class Verdict {
-  kFix,        // reported with a fix-it
-  kText,       // reported with a fix-it: a text in a C array, braced
-  kNarrowing,  // reported without one: an argument narrows
-  kDependent,  // reported without one: depends on the instantiation
-  kExplicit,   // reported without one: braces would consider an explicit
+  kFix,        // Reported with a fix-it
+  kText,       // Reported with a fix-it: a text in a C array, braced
+  kNarrowing,  // Reported without one: an argument narrows
+  kDependent,  // Reported without one: depends on the instantiation
+  kExplicit,   // Reported without one: braces would consider an explicit
                // constructor
-  kNone,       // not reported
+  kNone,       // Not reported
 };
 
 Verdict FromBraces(Braces braces) {
@@ -59,7 +59,7 @@ Verdict FromBraces(Braces braces) {
 struct Finding {
   Verdict verdict{Verdict::kNone};
   SourceLocation where;
-  char const* written{""};  // how the initializer is written, for the message
+  char const* written{""};  // How the initializer is written, for the message
   llvm::SmallVector<FixItHint, 2> fixes;
 };
 
