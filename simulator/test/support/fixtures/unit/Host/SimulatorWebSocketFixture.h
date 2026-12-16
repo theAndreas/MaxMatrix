@@ -22,7 +22,7 @@
 using ByteBits = max_matrix::Bit<uint8_t>;
 using SizeBits = max_matrix::Bit<size_t>;
 
-// the bit of the second byte that says the frame is masked
+// The bit of the second byte that says the frame is masked
 constexpr uint8_t kMasked{0x80u};
 constexpr uint8_t kByte{0xFFu};
 constexpr uint8_t kBitsPerByte{8u};
@@ -41,7 +41,7 @@ inline std::string Base64(std::string const& text) {
   return SimulatorWebSocket::ConvertToBase64(text);
 }
 
-// a text frame as a browser sends it: final, masked, and with a mask that is
+// A text frame as a browser sends it: final, masked, and with a mask that is
 // not zeros, which would leave a decoder that unmasks wrongly undetected
 inline std::string ClientFrame(std::string const& payload) {
   std::array<uint8_t, 4> const mask{{0x12, 0x34, 0x56, 0x78}};
@@ -64,7 +64,7 @@ inline std::string ClientFrame(std::string const& payload) {
   return frame;
 }
 
-// an example of a standard: what goes in, and what has to come out
+// An example of a standard: what goes in, and what has to come out
 struct Example {
   char const* name;
   char const* input;

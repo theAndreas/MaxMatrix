@@ -15,10 +15,10 @@ namespace house {
 
 // What braces in place of the initializer would do.
 enum class Braces {
-  kSame,         // the same: reported with a fix-it
-  kNarrowing,    // an argument narrows, an error in braces: reported without one
-  kDependent,    // depends on the instantiation: reported without one
-  kInitializer,  // chooses a std::initializer_list constructor: not reported
+  kSame,         // The same: reported with a fix-it
+  kNarrowing,    // An argument narrows, an error in braces: reported without one
+  kDependent,    // Depends on the instantiation: reported without one
+  kInitializer,  // Chooses a std::initializer_list constructor: not reported
 };
 
 // Whether the class has a constructor, or a constructor template, whose first

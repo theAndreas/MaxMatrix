@@ -44,8 +44,10 @@ namespace max_matrix {
 #define MAXMATRIX_REPORT_ERROR(Api, Call) (Call)
 #endif
 
-/*! \brief Why a call did not do what it was asked; one byte, so that it returns
- * in a register. */
+/*!
+ * \brief Why a call did not do what it was asked; one byte, so that it returns
+ *        in a register.
+ */
 enum class Error : uint8_t {
   kOk = 0, /*!< No error. */
   /*! A coordinate, module, intensity or number beyond its range. */
@@ -57,8 +59,10 @@ enum class Error : uint8_t {
   kUnknownCommand, /*!< No command has this name. */
   /*! A command line did not fit into `MAXMATRIX_COMMAND_LINE_LENGTH`. */
   kLineTooLong,
-  /*! The font is null, does not start as max_matrix::font says, or its chars do
-     not fill its array. */
+  /*!
+   * The font is null, does not start as max_matrix::font says, or its chars do
+   * not fill its array.
+   */
   kNotAFont,
   kNotSetUp /*!< Matrix::Init() has not succeeded yet. */
 };

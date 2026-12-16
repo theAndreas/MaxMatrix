@@ -35,7 +35,7 @@ void PrintTo(Error error, std::ostream* out) {
   }
 }
 
-// what Feed() returns, compared with a state as with an error: a line is done
+// What Feed() returns, compared with a state as with an error: a line is done
 // only if it did not fail as well
 bool operator==(Result<CommandState> const& result, CommandState state) {
   return result.IsOk() && (result.GetValue() == state);

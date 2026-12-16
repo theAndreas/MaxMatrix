@@ -21,7 +21,7 @@
 
 namespace {
 
-// the examples of FIPS 180-2, appendix A, the last one two blocks long
+// The examples of FIPS 180-2, appendix A, the last one two blocks long
 constexpr std::array<Example, 3> kSha1Examples{{
     {"Empty", "", "da39a3ee5e6b4b0d3255bfef95601890afd80709"},
     {"OneBlock", "abc", "a9993e364706816aba3e25717850c26c9cd0d89d"},
@@ -34,14 +34,17 @@ class Sha1Test : public ::testing::TestWithParam<Example> {};
 INSTANTIATE_TEST_SUITE_P(Fips180, Sha1Test, ::testing::ValuesIn(kSha1Examples),
                          CaseName<Example>);
 
-// The hash is written as the standard prints it, in hex digits.
+/*!
+ * Test that the hash of each example of the standard is the one it prints, in
+ * hex digits.
+ */
 TEST_P(Sha1Test, MatchesTheStandardsExample) {
   std::string const hash{Sha1Hex(GetParam().input)};
 
   EXPECT_EQ(hash, GetParam().output);
 }
 
-// the examples of RFC 4648, section 10: every length of the last group
+// The examples of RFC 4648, section 10: every length of the last group
 constexpr std::array<Example, 7> kBase64Examples{{
     {"Empty", "", ""},
     {"OneByte", "f", "Zg=="},
@@ -58,14 +61,20 @@ INSTANTIATE_TEST_SUITE_P(Rfc4648, Base64Test,
                          ::testing::ValuesIn(kBase64Examples),
                          CaseName<Example>);
 
-// The padding says how many bytes the last group has.
+/*!
+ * Test that each example of the RFC is encoded as the RFC gives it, the padding
+ * saying how many bytes the last group has.
+ */
 TEST_P(Base64Test, MatchesTheRfcExample) {
   std::string const text{Base64(GetParam().input)};
 
   EXPECT_EQ(text, GetParam().output);
 }
 
-// the example of RFC 6455, section 1.3, which names its answer
+/*!
+ * Test that the key of the example of RFC 6455, section 1.3, gives the accept
+ * key the RFC names as its answer.
+ */
 TEST(SimulatorWebSocketTest, AcceptKeyMatchesTheRfcExample) {
   std::string const accept_key{
       SimulatorWebSocket::ConvertKeyToAcceptKey("dGhlIHNhbXBsZSBub25jZQ==")};
@@ -73,8 +82,12 @@ TEST(SimulatorWebSocketTest, AcceptKeyMatchesTheRfcExample) {
   EXPECT_EQ(accept_key, "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=");
 }
 
-// header names are case-insensitive, and a browser may put more than one space
-// after the colon
+/*!
+ * Test that the handshake finds the key under a name in capitals and behind
+ * three spaces, and answers 101 with the accept key and an empty line at the
+ * end: header names are case-insensitive, and a browser may put more than one
+ * space after the colon.
+ */
 TEST(SimulatorWebSocketTest, HandshakeFindsTheKeyInAnyCase) {
   SimulatorFoundText const found{SimulatorWebSocket::GetHandshakeAnswer(
       "GET /ws HTTP/1.1\r\nSEC-WEBSOCKET-KEY:   "
@@ -89,8 +102,10 @@ TEST(SimulatorWebSocketTest, HandshakeFindsTheKeyInAnyCase) {
   EXPECT_EQ(answer.substr(answer.size() - 4), "\r\n\r\n");
 }
 
-// A plain request to the path of the WebSocket, without the header that asks
-// for one.
+/*!
+ * Test that the handshake fails for a plain request to the path of the
+ * WebSocket, without the header that asks for one.
+ */
 TEST(SimulatorWebSocketTest, HandshakeWithoutKeyFails) {
   SimulatorFoundText const found{SimulatorWebSocket::GetHandshakeAnswer(
       "GET /ws HTTP/1.1\r\nHost: localhost\r\n\r\n")};
@@ -98,8 +113,11 @@ TEST(SimulatorWebSocketTest, HandshakeWithoutKeyFails) {
   EXPECT_FALSE(found.found);
 }
 
-// 125 bytes is the longest payload whose length fits in the second byte; a
-// panel update is about 400
+/*!
+ * Test that a payload of 125 bytes, the longest whose length fits in the second
+ * byte, goes in a text frame with the short length; a panel update is about
+ * 400.
+ */
 TEST(SimulatorWebSocketTest, EncodeUsesTheShortLengthUpTo125Bytes) {
   std::string const frame{
       SimulatorWebSocket::EncodeFrame(std::string(125, 'x'))};
@@ -109,7 +127,11 @@ TEST(SimulatorWebSocketTest, EncodeUsesTheShortLengthUpTo125Bytes) {
   EXPECT_EQ(static_cast<uint8_t>(frame[1]), 125);
 }
 
-// A length whose two bytes differ, so that the two swapped would show.
+/*!
+ * Test that a payload of 300 bytes gets the 16-bit length, the high byte first,
+ * and follows it whole; 300 is a length whose two bytes differ, so that the two
+ * swapped would show.
+ */
 TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthFrom126Bytes) {
   std::string const frame{
       SimulatorWebSocket::EncodeFrame(std::string(300, 'x'))};
@@ -122,7 +144,10 @@ TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthFrom126Bytes) {
   EXPECT_EQ(frame.substr(4), std::string(300, 'x'));
 }
 
-// One beyond the longest short length, the number that marks a long one.
+/*!
+ * Test that a payload of 126 bytes, one beyond the longest short length and the
+ * number that marks a long one, gets the 16-bit length.
+ */
 TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthAt126Bytes) {
   std::string const frame{
       SimulatorWebSocket::EncodeFrame(std::string(126, 'x'))};
@@ -133,7 +158,10 @@ TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthAt126Bytes) {
   EXPECT_EQ(static_cast<uint8_t>(frame[3]), 0x7Eu);
 }
 
-// The longest payload whose length fits in two bytes.
+/*!
+ * Test that a payload of 65535 bytes, the longest whose length fits in two
+ * bytes, still gets the 16-bit length.
+ */
 TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthUpTo65535Bytes) {
   std::string const frame{
       SimulatorWebSocket::EncodeFrame(std::string(65535, 'x'))};
@@ -144,7 +172,10 @@ TEST(SimulatorWebSocketTest, EncodeUsesThe16BitLengthUpTo65535Bytes) {
   EXPECT_EQ(static_cast<uint8_t>(frame[3]), 0xFFu);
 }
 
-// A command of the page; the frame is taken from the buffer.
+/*!
+ * Test that a masked text frame with a command of the page is unmasked, and the
+ * frame taken from the buffer.
+ */
 TEST(SimulatorWebSocketTest, DecodeUnmasksWhatABrowserSends) {
   std::string buffer{ClientFrame("wiring GENERIC")};
 
@@ -156,7 +187,10 @@ TEST(SimulatorWebSocketTest, DecodeUnmasksWhatABrowserSends) {
   EXPECT_TRUE(buffer.empty());
 }
 
-// A line longer than the 125 bytes of the short length.
+/*!
+ * Test that a line of 200 bytes, longer than the 125 of the short length, is
+ * read whole by its 16-bit length.
+ */
 TEST(SimulatorWebSocketTest, DecodeReadsThe16BitLength) {
   std::string const long_text(200, 'x');
   std::string buffer{ClientFrame(long_text)};
@@ -167,9 +201,12 @@ TEST(SimulatorWebSocketTest, DecodeReadsThe16BitLength) {
   EXPECT_EQ(frame.payload, long_text);
 }
 
-/* A frame may arrive over several reads; until it is whole, nothing is taken
- * from the buffer. "hello" is a frame of 11 bytes: two of the header, four of
- * the mask and five of the text. */
+/*!
+ * Test that the header of a frame alone is no frame yet and stays in the
+ * buffer: a frame may arrive over several reads, and until it is whole, nothing
+ * is taken from the buffer. "hello" is a frame of 11 bytes: two of the header,
+ * four of the mask and five of the text.
+ */
 TEST(SimulatorWebSocketTest, DecodeWaitsForTheMaskAfterTheHeader) {
   std::string buffer{ClientFrame("hello").substr(0, 2)};
 
@@ -179,7 +216,10 @@ TEST(SimulatorWebSocketTest, DecodeWaitsForTheMaskAfterTheHeader) {
   EXPECT_EQ(buffer.size(), 2u);
 }
 
-// One byte before the frame is whole.
+/*!
+ * Test that a frame one byte before it is whole is no frame yet and stays in
+ * the buffer.
+ */
 TEST(SimulatorWebSocketTest, DecodeWaitsForTheLastByte) {
   std::string buffer{ClientFrame("hello").substr(0, 10)};
 
@@ -189,7 +229,12 @@ TEST(SimulatorWebSocketTest, DecodeWaitsForTheLastByte) {
   EXPECT_EQ(buffer.size(), 10u);
 }
 
-// The first read brings all but the last byte.
+/*!
+ * Test that a frame a later read completes is decoded whole.
+ *
+ * - Read all but the last byte, and decode once.
+ * - Read the last byte, and expect the frame decoded.
+ */
 TEST(SimulatorWebSocketTest, DecodeTakesAFrameALaterReadCompletes) {
   std::string const sent{ClientFrame("hello")};
   std::string buffer{sent.substr(0, 10)};
@@ -202,8 +247,11 @@ TEST(SimulatorWebSocketTest, DecodeTakesAFrameALaterReadCompletes) {
   EXPECT_EQ(frame.payload, "hello");
 }
 
-// The page sends "hello" and a command at once when it opens; both have to come
-// out, in order, one frame per call.
+/*!
+ * Test that of two frames that arrived together the first comes out first: the
+ * page sends "hello" and a command at once when it opens, and both have to come
+ * out, in order, one frame per call.
+ */
 TEST(SimulatorWebSocketTest, DecodeTakesTheFirstFrameFirst) {
   std::string buffer{ClientFrame("hello") + ClientFrame("upside-down 1")};
 
@@ -213,7 +261,10 @@ TEST(SimulatorWebSocketTest, DecodeTakesTheFirstFrameFirst) {
   EXPECT_EQ(first.payload, "hello");
 }
 
-// Taking the first frame must leave the second whole.
+/*!
+ * Test that the second of two frames that arrived together comes out next, as
+ * taking the first must leave the second whole.
+ */
 TEST(SimulatorWebSocketTest, DecodeTakesTheSecondFrameNext) {
   std::string buffer{ClientFrame("hello") + ClientFrame("upside-down 1")};
   TakeFrame(buffer);
@@ -224,7 +275,10 @@ TEST(SimulatorWebSocketTest, DecodeTakesTheSecondFrameNext) {
   EXPECT_EQ(second.payload, "upside-down 1");
 }
 
-// A third call finds the buffer empty.
+/*!
+ * Test that a third call, once both frames are taken, finds the buffer empty
+ * and gives no frame.
+ */
 TEST(SimulatorWebSocketTest, DecodeOfTheTakenFramesLeavesNothing) {
   std::string buffer{ClientFrame("hello") + ClientFrame("upside-down 1")};
   TakeFrame(buffer);
@@ -235,7 +289,10 @@ TEST(SimulatorWebSocketTest, DecodeOfTheTakenFramesLeavesNothing) {
   EXPECT_FALSE(none.complete);
 }
 
-// No command of the page is that long, so what has arrived is dropped.
+/*!
+ * Test that a frame with the 64-bit length is no frame, and what has arrived is
+ * dropped, as no command of the page is that long.
+ */
 TEST(SimulatorWebSocketTest, DecodeDropsA64BitLength) {
   std::string buffer{std::string("\x81\xFF", 2) + std::string(12, '\0')};
 
@@ -245,7 +302,10 @@ TEST(SimulatorWebSocketTest, DecodeDropsA64BitLength) {
   EXPECT_TRUE(buffer.empty());
 }
 
-// Encoded without a mask, as only a browser masks.
+/*!
+ * Test that what EncodeFrame() writes, without a mask as only a browser masks,
+ * is decoded to its text.
+ */
 TEST(SimulatorWebSocketTest, DecodeReadsWhatEncodeWrites) {
   std::string buffer{SimulatorWebSocket::EncodeFrame(std::string(300, 'y'))};
 

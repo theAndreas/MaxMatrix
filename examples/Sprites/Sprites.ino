@@ -49,7 +49,7 @@ void setup() {
     return;
   }
   matrix.SetModuleType(
-      max_matrix::ModuleType::kFc16);  // see the README for other modules
+      max_matrix::ModuleType::kFc16);  // See the README for other modules
 }
 
 void loop() {
@@ -60,7 +60,7 @@ void loop() {
 
   for (int16_t x{matrix.GetNumberOfColumns()}; x >= -width; x--) {
     {
-      // cleared and drawn again as one picture, so that the column it left goes
+      // Cleared and drawn again as one picture, so that the column it left goes
       // dark without a flicker
       max_matrix::Batch const batch{matrix};
       matrix.Clear();

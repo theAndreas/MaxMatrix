@@ -29,8 +29,10 @@
  */
 class ControlPort {
  public:
-  /*! \brief Closes nothing: each kind of port closes itself when it is
-   * destroyed. */
+  /*!
+   * \brief Closes nothing: each kind of port closes itself when it is
+   *        destroyed.
+   */
   virtual ~ControlPort() = default;
 
   /*! \brief Makes a port that is not open. */

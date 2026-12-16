@@ -208,17 +208,23 @@ class Matrix {
     return panel_.GetNumberOfColumns();
   }
 
-  /*! \brief Returns what the matrix is doing; State::kReady once a
-   * shifted text is complete. */
+  /*!
+   * \brief Returns what the matrix is doing; State::kReady once a shifted text
+   *        is complete.
+   */
   MAXMATRIX_NODISCARD State GetState() const { return state_; }
 
-  /*! \brief Returns whether every function that draws sends its result at once;
-   * see SetAutoUpdate(). */
+  /*!
+   * \brief Returns whether every function that draws sends its result at once;
+   *        see SetAutoUpdate().
+   */
   MAXMATRIX_NODISCARD bool GetAutoUpdate() const { return auto_update_; }
 
 #if !MAXMATRIX_USE_SPI || defined(MAXMATRIX_DOXYGEN)
-  /*! \brief Returns the pin DIN of the chain is connected to; only with bit
-   * banging, as SPI has a pin of its own. */
+  /*!
+   * \brief Returns the pin DIN of the chain is connected to; only with bit
+   *        banging, as SPI has a pin of its own.
+   */
   MAXMATRIX_NODISCARD uint8_t GetDataInPin() const {
     return panel_.GetWired().GetChain().GetDataInPin();
   }
@@ -230,20 +236,24 @@ class Matrix {
   }
 
 #if !MAXMATRIX_USE_SPI || defined(MAXMATRIX_DOXYGEN)
-  /*! \brief Returns the pin CLK of the chain is connected to; only with bit
-   * banging, as SPI has a pin of its own. */
+  /*!
+   * \brief Returns the pin CLK of the chain is connected to; only with bit
+   *        banging, as SPI has a pin of its own.
+   */
   MAXMATRIX_NODISCARD uint8_t GetClockPin() const {
     return panel_.GetWired().GetChain().GetClockPin();
   }
 #endif
 
-  /*! \brief Returns how the LEDs of every module are wired; see
-   * SetModuleType(). */
+  /*!
+   * \brief Returns how the LEDs of every module are wired; see SetModuleType().
+   */
   MAXMATRIX_NODISCARD ModuleType GetModuleType() const {
     return panel_.GetModuleType();
   }
 
-  /*! \brief Returns how the whole matrix is turned; see SetMatrixOrientation().
+  /*!
+   * \brief Returns how the whole matrix is turned; see SetMatrixOrientation().
    */
   MAXMATRIX_NODISCARD MatrixOrientation GetMatrixOrientation() const {
     return panel_.GetMatrixOrientation();
@@ -446,8 +456,10 @@ class Matrix {
     DrawBitmap(top_left, kRowNumberOfModule, bitmap);
   }
 
-  /*! \copydoc internal::Panel::DrawBitmap(Point, uint_fast8_t,
-   * span<uint8_t const>) */
+  /*!
+   * \copydoc internal::Panel::DrawBitmap(Point, uint_fast8_t,
+   * span<uint8_t const>)
+   */
   void DrawBitmap(Point top_left, uint8_t height, span<uint8_t const> bitmap);
 
   /*!
@@ -615,7 +627,8 @@ class Matrix {
   /*! \copydoc internal::Panel::SetModuleType(ModuleType) */
   void SetModuleType(ModuleType module_type);
 
-  /*! \copydoc internal::Panel::SetMatrixOrientation(MatrixOrientation)
+  /*!
+   * \copydoc internal::Panel::SetMatrixOrientation(MatrixOrientation)
    */
   void SetMatrixOrientation(MatrixOrientation matrix_orientation);
 

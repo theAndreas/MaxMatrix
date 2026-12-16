@@ -30,11 +30,11 @@ class WiredTest : public ::testing::Test {
     wired_.Send();
   }
 
-  // every bit went out within a frame
+  // Every bit went out within a frame
   void TearDown() override { EXPECT_EQ(mock::errors, 0); }
 };
 
-// column 3 of module 2
+// Column 3 of module 2
 constexpr uint8_t kColumn{(2 * kColumnNumberOfModule) + 3};
 
 // The tests through the matrix, as a sketch sees what Wired sends.

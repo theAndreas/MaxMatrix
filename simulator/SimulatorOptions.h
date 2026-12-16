@@ -22,7 +22,7 @@
 // SimulatorOptions Parameter
 constexpr uint16_t kSimulatorOptionsDefaultPort{8080u};
 constexpr uint16_t kSimulatorOptionsMaxPort{65535u};
-constexpr uint32_t kSimulatorOptionsMaxRunFor{UINT32_MAX};  // milliseconds
+constexpr uint32_t kSimulatorOptionsMaxRunFor{UINT32_MAX};  // Milliseconds
 
 /*!
  * \brief The command line of the simulator.
@@ -42,8 +42,10 @@ class SimulatorOptions {
    */
   SimulatorOptions();
 
-  /*! \brief Returns the name of `--wiring`, or `kSimulatorPanelDefaultWiring`
-   * without it. */
+  /*!
+   * \brief Returns the name of `--wiring`, or `kSimulatorPanelDefaultWiring`
+   *        without it.
+   */
   MAXMATRIX_NODISCARD std::string const& GetWiringName() const& {
     return wiring_name_;
   }
@@ -57,16 +59,22 @@ class SimulatorOptions {
   /*! \brief Returns whether `--web` was given. */
   MAXMATRIX_NODISCARD bool IsWeb() const { return web_; }
 
-  /*! \brief Returns the port of `--port`, or `kSimulatorOptionsDefaultPort`
-   * without it. */
+  /*!
+   * \brief Returns the port of `--port`, or `kSimulatorOptionsDefaultPort`
+   *        without it.
+   */
   MAXMATRIX_NODISCARD uint16_t GetPort() const { return port_; }
 
-  /*! \brief Returns the port of `--tcp`, or 0 without it, for no serial port on
-   * TCP. */
+  /*!
+   * \brief Returns the port of `--tcp`, or 0 without it, for no serial port on
+   *        TCP.
+   */
   MAXMATRIX_NODISCARD uint16_t GetTcpPort() const { return tcp_port_; }
 
-  /*! \brief Returns the milliseconds of `--for`, or 0 without it, to run until
-   * Ctrl+C. */
+  /*!
+   * \brief Returns the milliseconds of `--for`, or 0 without it, to run until
+   *        Ctrl+C.
+   */
   MAXMATRIX_NODISCARD uint32_t GetRunFor() const { return run_for_; }
 
   /*! \brief Returns the file of `--expect`, or nullptr without it. */
@@ -108,7 +116,7 @@ class SimulatorOptions {
   static void PrintUsage(char const* program);
 
  private:
-  // a number read from the command line, and whether it is one the option
+  // A number read from the command line, and whether it is one the option
   // takes
   template <typename Number>
   struct Converted {

@@ -19,7 +19,7 @@
 
 using Pair = std::pair<uint8_t, uint8_t>;
 
-// one frame: every pair shifted in, address first, then the rising edge of chip
+// One frame: every pair shifted in, address first, then the rising edge of chip
 // select
 inline void SendFrame(Max7219Chain& chain, std::initializer_list<Pair> pairs) {
   for (Pair const& pair : pairs) {
@@ -49,7 +49,7 @@ inline Max7219Chain ChainWithOneSegment(uint8_t number_of_chips, uint8_t chip,
   return chain;
 }
 
-// an LED as the viewer sees it, column X and row Y
+// An LED as the viewer sees it, column X and row Y
 using Led = std::pair<uint16_t, uint16_t>;
 
 inline std::vector<Led> LitLeds(Max7219Chain const& chain,
@@ -68,7 +68,7 @@ inline std::vector<Led> LitLeds(Max7219Chain const& chain,
   return leds;
 }
 
-// how many LEDs each of the 64 segments of a chip lights, one after another, in
+// How many LEDs each of the 64 segments of a chip lights, one after another, in
 // `wiring`
 inline std::vector<size_t> LedsPerSegment(Max7219Wiring const& wiring) {
   std::vector<size_t> counts;
@@ -81,7 +81,7 @@ inline std::vector<size_t> LedsPerSegment(Max7219Wiring const& wiring) {
   return counts;
 }
 
-// the LEDs the 64 segments of a chip light, one after another, in `wiring`,
+// The LEDs the 64 segments of a chip light, one after another, in `wiring`,
 // each that lights exactly one
 inline std::vector<Led> LedOfEverySegment(Max7219Wiring const& wiring) {
   std::vector<Led> seen;
@@ -95,7 +95,7 @@ inline std::vector<Led> LedOfEverySegment(Max7219Wiring const& wiring) {
   return seen;
 }
 
-// every digit and segment drives one LED of its own, in every wiring
+// Every digit and segment drives one LED of its own, in every wiring
 class WiringTest : public ::testing::TestWithParam<Max7219Wiring> {};
 
 #endif  // MAXMATRIX_TEST_SUPPORT_FIXTURES_UNIT_MODEL_MAX7219FIXTURE_H_

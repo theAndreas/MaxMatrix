@@ -16,7 +16,7 @@
 #include <MaxMatrix.h>
 #include <stdint.h>
 
-// one beat, a column per byte, bit 0 the top row: a line in row 5 with a spike
+// One beat, a column per byte, bit 0 the top row: a line in row 5 with a spike
 // up and down
 constexpr auto kBeat PROGMEM{max_matrix::make_array<uint8_t>(
     0x20, 0x20, 0x20, 0x10, 0x08, 0x10, 0x20, 0x20, 0x60, 0x3F, 0xE0, 0x20,
@@ -40,20 +40,20 @@ void setup() {
     return;
   }
   matrix.SetModuleType(
-      max_matrix::ModuleType::kFc16);  // see the README for other modules
+      max_matrix::ModuleType::kFc16);  // See the README for other modules
 }
 
 void loop() {
   if (matrix.GetState() == max_matrix::State::kNone) {
     return;
   }
-  // a step only every 60 ms; the rest of loop() is free for other
+  // A step only every 60 ms; the rest of loop() is free for other
   // work
   if (!step_interval.IsDue(millis())) {
     return;
   }
 
-  // the column that falls out at the left comes back, for a sketch that passes
+  // The column that falls out at the left comes back, for a sketch that passes
   // it on
   matrix.ShiftLeft(max_matrix::Byte{pgm_read_byte(&kBeat[next_column])});
   next_column = static_cast<uint8_t>((next_column + 1u) % kBeat.size());

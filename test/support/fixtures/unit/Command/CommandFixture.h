@@ -18,11 +18,11 @@ namespace max_matrix {
 class CommandTest : public MaxMatrixTest {
  protected:
   Command command_;
-  // the sketch's, which speed= sets
+  // The sketch's, which speed= sets
   Interval shift_interval_{50};
   TextPrint answer_;
 
-  // sends a line as a program does, char by char, and returns what the last
+  // Sends a line as a program does, char by char, and returns what the last
   // char brought; answer_ holds the answer to this line alone
   Result<CommandState> Send(std::string const& line) {
     answer_.text.clear();
@@ -33,7 +33,7 @@ class CommandTest : public MaxMatrixTest {
     return result;
   }
 
-  // the panel dark, laid out as Display() lays it out
+  // The panel dark, laid out as Display() lays it out
   static std::vector<uint8_t> Dark() {
     return std::vector<uint8_t>(kNumberOfColumns);
   }

@@ -31,8 +31,11 @@ INSTANTIATE_TEST_SUITE_P(
                        ::testing::ValuesIn(kModuleTypes)),
     MappingPairName);
 
-// Bug: the bit position used to run on across modules, so only module 0 got its
-// row
+/*!
+ * Test that the top row set across all four modules is read back whole, in
+ * every orientation and module type. Bug: the bit position used to run on
+ * across modules, so only module 0 got its row.
+ */
 TEST_P(PanelMappingTest, TopRowRoundTrips) {
   PanelRow read{};
   matrix_.SetRow(Y{0}, kRow);
@@ -42,7 +45,10 @@ TEST_P(PanelMappingTest, TopRowRoundTrips) {
   EXPECT_EQ(Bytes(read), (std::vector<uint8_t>{0xA5, 0x99, 0xDD, 0x11}));
 }
 
-// The last row, at the other end of the bits from the top row.
+/*!
+ * Test that the last row, at the other end of the bits from the top row, is
+ * read back whole.
+ */
 TEST_P(PanelMappingTest, BottomRowRoundTrips) {
   PanelRow read{};
   matrix_.SetRow(Y{7}, kRow);
@@ -52,8 +58,10 @@ TEST_P(PanelMappingTest, BottomRowRoundTrips) {
   EXPECT_EQ(Bytes(read), (std::vector<uint8_t>{0xA5, 0x99, 0xDD, 0x11}));
 }
 
-// the display has to follow the buffer during the shift too, not only once the
-// text has left it: seven steps are inside the second char of "Hi"
+/*!
+ * Test that the display follows the buffer during the shift too, not only once
+ * the text has left it: seven steps are inside the second char of "Hi".
+ */
 TEST_P(PanelMappingTest, DisplayFollowsTheShift) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hi").GetError(), Error::kOk);
 
@@ -62,7 +70,7 @@ TEST_P(PanelMappingTest, DisplayFollowsTheShift) {
   EXPECT_EQ(Display(), Bytes(buffer_));
 }
 
-// a call that draws, for the frames it sends
+// A call that draws, for the frames it sends
 struct DrawCall {
   char const* name;
   void (*draw)(Matrix&);
@@ -123,7 +131,10 @@ INSTANTIATE_TEST_SUITE_P(
                        ::testing::ValuesIn(kDrawCalls)),
     FrameCaseName);
 
-// Eight frames are one for each column of a module.
+/*!
+ * Test that each call sends at most eight frames, one for each column of a
+ * module.
+ */
 TEST_P(FrameCountTest, CallSendsAtMostEightFrames) {
   int32_t const frames_before{mock::frames};
 
@@ -132,8 +143,10 @@ TEST_P(FrameCountTest, CallSendsAtMostEightFrames) {
   EXPECT_LE(mock::frames - frames_before, 8);
 }
 
-// The step moves the H, which is whole on the panel, and brings in more of the
-// i.
+/*!
+ * Test that the seventh step of "Hi" sends at most eight frames: it moves the
+ * H, which is whole on the panel, and brings in more of the i.
+ */
 TEST_P(PanelMappingTest, ShiftStepSendsAtMostEightFrames) {
   ASSERT_EQ(matrix_.SetTextWithShift("Hi").GetError(), Error::kOk);
   ShiftSteps(matrix_, 6);
@@ -144,9 +157,12 @@ TEST_P(PanelMappingTest, ShiftStepSendsAtMostEightFrames) {
   EXPECT_LE(mock::frames - frames_before, 8);
 }
 
-/* what reads the picture changes nothing, so a function handed the matrix only
- * to look at it takes it as Matrix const& (FN-11); the getters were not const:
- * the dot at 3, 2 is 04 in its column and 10 in its row of module 0 */
+/*!
+ * Test that every getter of the picture can be called through a Matrix const&,
+ * as what reads the picture changes nothing, so a function handed the matrix
+ * only to look at it takes it so (FN-11); the getters were not const. The dot
+ * at 3, 2 is 04 in its column and 10 in its row of module 0.
+ */
 TEST_F(PanelTest, PictureIsReadThroughAConstMatrix) {
   PanelRow row{};
   matrix_.SetDot(Point{X{3}, Y{2}}, true);
@@ -161,8 +177,10 @@ TEST_F(PanelTest, PictureIsReadThroughAConstMatrix) {
   EXPECT_EQ(row[0], Byte{0x10});
 }
 
-// a column of a module is the column of the panel that many modules in: column
-// 2 of module 1 is column 10, A3 its rows 0, 1, 5 and 7
+/*!
+ * Test that a column of a module is drawn as the column of the panel that many
+ * modules in: column 2 of module 1 is column 10, A3 its rows 0, 1, 5 and 7.
+ */
 TEST_F(PanelTest, ColumnOfAModuleIsAColumnOfThePanel) {
   matrix_.SetColumn(Module{1}, 2, Byte{0xA3});
 
@@ -178,7 +196,10 @@ TEST_F(PanelTest, ColumnOfAModuleIsAColumnOfThePanel) {
                                    }));
 }
 
-// Written as column 10 of the panel, read as column 2 of module 1.
+/*!
+ * Test that a column written as column 10 of the panel is read back as column 2
+ * of module 1.
+ */
 TEST_F(PanelTest, ColumnOfAModuleIsReadBack) {
   matrix_.SetColumn(X{10}, Byte{0xA3});
 
@@ -188,10 +209,13 @@ TEST_F(PanelTest, ColumnOfAModuleIsReadBack) {
   EXPECT_EQ(value.GetValue(), Byte{0xA3});
 }
 
-/* Rows and columns are two views of one picture: in orientation 180 SetColumn
- * turned the whole panel while SetRow turned each module. A row of a module has
- * its bit 7 at the left: 81, 97, AD and C3 are #......#, #..#.###, #.#.##.#
- * and ##....## */
+/*!
+ * Test that a row is drawn with bit 7 of the byte of each module at its left,
+ * in every orientation and module type: 81, 97, AD and C3 are #......#,
+ * #..#.###, #.#.##.# and ##....##. Rows and columns are two views of one
+ * picture: in orientation 180 SetColumn turned the whole panel while SetRow
+ * turned each module.
+ */
 TEST_P(PanelMappingTest, RowIsDrawnAsTheViewerSeesIt) {
   PanelRow const row{{Byte{0x81}, Byte{0x97}, Byte{0xAD}, Byte{0xC3}}};
 
@@ -209,7 +233,10 @@ TEST_P(PanelMappingTest, RowIsDrawnAsTheViewerSeesIt) {
                                    }));
 }
 
-// a column has its bit 0 at the top: A3 is rows 0, 1, 5 and 7
+/*!
+ * Test that a column is drawn with its bit 0 at the top: A3 lights rows 0, 1, 5
+ * and 7.
+ */
 TEST_P(PanelMappingTest, ColumnIsDrawnAsTheViewerSeesIt) {
   matrix_.SetColumn(X{5}, Byte{0xA3});
 
@@ -225,7 +252,10 @@ TEST_P(PanelMappingTest, ColumnIsDrawnAsTheViewerSeesIt) {
                                    }));
 }
 
-// column 5 is bit 2 of a row of module 0, as its bit 7 is at the left
+/*!
+ * Test that column 5 is read as bit 2 of a row of module 0, as its bit 7 is at
+ * the left.
+ */
 TEST_P(PanelMappingTest, RowOfAModuleCrossingALitColumnHasItsBit) {
   matrix_.SetColumn(X{5}, Byte{0xA3});
 
@@ -235,7 +265,9 @@ TEST_P(PanelMappingTest, RowOfAModuleCrossingALitColumnHasItsBit) {
   EXPECT_EQ(value.GetValue(), Byte{0x04});
 }
 
-// Row 2 is one the column A3 leaves dark.
+/*!
+ * Test that row 2 of module 0, one the column A3 leaves dark, is read as 00.
+ */
 TEST_P(PanelMappingTest, RowOfAModuleCrossingADarkDotOfAColumnIsDark) {
   matrix_.SetColumn(X{5}, Byte{0xA3});
 
@@ -255,7 +287,7 @@ struct ShiftCase {
   std::array<Point, 3> dots;
 };
 
-// where a shift leaves two dots, the third lies off the panel, where no picture
+// Where a shift leaves two dots, the third lies off the panel, where no picture
 // shows it
 constexpr Point kNoDot{X{-1}, Y{-1}};
 
@@ -327,7 +359,11 @@ INSTANTIATE_TEST_SUITE_P(
                        ::testing::ValuesIn(kShiftCases)),
     ShiftName);
 
-// Two dots in corners and one within, so that each edge has a part in it.
+/*!
+ * Test that a shift moves the dots at 0, 0, at 5, 3 and at 31, 7 to those its
+ * case lists: two dots in corners and one within, so that each edge has a part
+ * in it.
+ */
 TEST_P(ShiftTest, MovesThePicture) {
   matrix_.SetDot(Point{X{0}, Y{0}}, true);
   matrix_.SetDot(Point{X{5}, Y{3}}, true);
@@ -342,6 +378,10 @@ TEST_P(ShiftTest, MovesThePicture) {
  * leaves, and the one that falls out at the other edge comes back, both bit 0
  * at the top; a literal is a column, not a fill. 5A is rows 1, 3, 4 and 6, A5
  * rows 0, 2, 5 and 7. */
+
+/*!
+ * Test that ShiftLeft() returns the left column, 5A, which it pushes out.
+ */
 TEST_P(PanelMappingTest, ShiftLeftGivesTheLeftColumnOut) {
   matrix_.SetColumn(X{0}, Byte{0x5A});
 
@@ -350,7 +390,10 @@ TEST_P(PanelMappingTest, ShiftLeftGivesTheLeftColumnOut) {
   EXPECT_EQ(out, Byte{0x5A});
 }
 
-// The dot at 5, 3 shows that the rest of the picture moves as well.
+/*!
+ * Test that ShiftLeft() draws the column given, A5, at the right edge; the dot
+ * at 5, 3 shows that the rest of the picture moves as well.
+ */
 TEST_P(PanelMappingTest, ShiftLeftTakesTheColumnInAtTheRight) {
   matrix_.SetDot(Point{X{5}, Y{3}}, true);
 
@@ -368,7 +411,10 @@ TEST_P(PanelMappingTest, ShiftLeftTakesTheColumnInAtTheRight) {
                                    }));
 }
 
-// The other direction, whose column falls out of the last module.
+/*!
+ * Test that ShiftRight() returns the right column, 5A, which falls out of the
+ * last module.
+ */
 TEST_P(PanelMappingTest, ShiftRightGivesTheRightColumnOut) {
   matrix_.SetColumn(X{31}, Byte{0x5A});
 
@@ -377,7 +423,10 @@ TEST_P(PanelMappingTest, ShiftRightGivesTheRightColumnOut) {
   EXPECT_EQ(out, Byte{0x5A});
 }
 
-// The dot at 5, 3 moves away from the column that comes in.
+/*!
+ * Test that ShiftRight() draws the column given, A5, at the left edge, while
+ * the dot at 5, 3 moves away from it.
+ */
 TEST_P(PanelMappingTest, ShiftRightTakesTheColumnInAtTheLeft) {
   matrix_.SetDot(Point{X{5}, Y{3}}, true);
 
@@ -395,21 +444,30 @@ TEST_P(PanelMappingTest, ShiftRightTakesTheColumnInAtTheLeft) {
                                    }));
 }
 
-// As many columns as the panel has, so that the first is at its left edge.
+/*!
+ * Test that as many columns as the panel has, shifted in at the right, stand in
+ * their order, so that the first is at its left edge.
+ */
 TEST_F(PanelTest, ColumnsShiftedInStandInTheirOrder) {
   ShiftInAtTheRight(matrix_, kBand);
 
   EXPECT_EQ(LeftEdge(matrix_, 32), kBand);
 }
 
-// The panel is dark before, so 32 dark columns come out first.
+/*!
+ * Test that the columns shifted in push 32 dark columns out first, as the panel
+ * is dark before.
+ */
 TEST_F(PanelTest, ColumnsShiftedInPushTheEmptyPanelOut) {
   std::vector<uint8_t> const out{ShiftInAtTheRight(matrix_, kBand)};
 
   EXPECT_EQ(out, std::vector<uint8_t>(32));
 }
 
-// Three columns more than the panel has push the first three out.
+/*!
+ * Test that three columns more than the panel has push the first three out, 01,
+ * 02 and 03, in their order.
+ */
 TEST_F(PanelTest, ColumnsShiftedOnComeOutInTheirOrder) {
   ShiftInAtTheRight(matrix_, kBand);
 
@@ -419,15 +477,21 @@ TEST_F(PanelTest, ColumnsShiftedOnComeOutInTheirOrder) {
   EXPECT_EQ(out, (std::vector<uint8_t>{0x01, 0x02, 0x03}));
 }
 
-// every dot set is read back as it was set, on a pattern with no symmetry a
-// wrong mapping could hide behind
+/*!
+ * Test that every dot set is read back as it was set, on a pattern with no
+ * symmetry a wrong mapping could hide behind.
+ */
 TEST_P(PanelMappingTest, DotsRoundTrip) {
   DrawPattern(matrix_);
 
   EXPECT_EQ(ShownPicture(matrix_), Picture(Pattern));
 }
 
-// The named types have to be the wirings MD_MAX72XX gives those names.
+/*!
+ * Test that each of the four named module types has the name of the model's
+ * wiring for it, as the named types have to be the wirings MD_MAX72XX gives
+ * those names.
+ */
 TEST_F(PanelTest, NamedModuleTypesAreTheirWirings) {
   EXPECT_EQ(ModuleTypeName(ModuleType::kFc16), kMax7219WiringFc16.name);
   EXPECT_EQ(ModuleTypeName(ModuleType::kGeneric), kMax7219WiringGeneric.name);
@@ -457,7 +521,7 @@ INSTANTIATE_TEST_SUITE_P(Modules, PanelModuleTest,
                                             ::testing::Bool()),
                          ModuleName);
 
-// the LEDs as the viewer sees them on `wiring`, mounted upside down or not
+// The LEDs as the viewer sees them on `wiring`, mounted upside down or not
 std::vector<std::string> LitPicture(Max7219Wiring const& wiring,
                                     bool upside_down) {
   return Picture([&wiring, upside_down](int16_t x, int16_t y) {
@@ -466,8 +530,11 @@ std::vector<std::string> LitPicture(Max7219Wiring const& wiring,
   });
 }
 
-// a dot set at X, Y is lit at X, Y of the panel; the pattern has no symmetry a
-// wrong mapping could hide behind
+/*!
+ * Test that a dot set at X, Y is lit at X, Y of the panel on the wiring its
+ * module type is named after, mounted upside down in orientation 180; the
+ * pattern has no symmetry a wrong mapping could hide behind.
+ */
 TEST_P(PanelModuleTest, DotsAppearWhereTheyAreSet) {
   ModuleType const module_type{std::get<0>(GetParam())};
   bool const upside_down{std::get<1>(GetParam())};
@@ -485,14 +552,20 @@ TEST_P(PanelModuleTest, DotsAppearWhereTheyAreSet) {
 INSTANTIATE_TEST_SUITE_P(Calls, OffPanelTest, ::testing::ValuesIn(kOffPanel),
                          CaseName<OffPanel>);
 
-// The display, so that a dot drawn on another module shows as well.
+/*!
+ * Test that a call that draws off the panel leaves the display dark; the
+ * display, so that a dot drawn on another module shows as well.
+ */
 TEST_P(OffPanelTest, LeavesThePanelDark) {
   GetParam().draw(matrix_);
 
   EXPECT_EQ(Display(), std::vector<uint8_t>(kNumberOfColumns));
 }
 
-// A frame that changes no LED would still cost its time.
+/*!
+ * Test that a call that draws off the panel sends no frame, as a frame that
+ * changes no LED would still cost its time.
+ */
 TEST_P(OffPanelTest, SendsNothing) {
   int32_t const frames_before{mock::frames};
 
@@ -501,7 +574,10 @@ TEST_P(OffPanelTest, SendsNothing) {
   EXPECT_EQ(mock::frames, frames_before);
 }
 
-// A sprite that moves off the panel is no mistake of the sketch.
+/*!
+ * Test that a call that draws off the panel reports no error, as a sprite that
+ * moves off the panel is no mistake of the sketch.
+ */
 TEST_P(OffPanelTest, ReportsNothing) {
   GetParam().draw(matrix_);
 
@@ -511,39 +587,53 @@ TEST_P(OffPanelTest, ReportsNothing) {
 /* A char partly off the panel shows the part on it, through either path of
  * SetSprite(): whole columns for a char at the top, single dots for one moved
  * down. The A is 7E 11 11 7E. */
+
+/*!
+ * Test that an A two columns off the left edge shows its last two columns, 11
+ * 7E, at the left edge.
+ */
 TEST_P(PanelMappingTest, CharOffTheLeftEdgeShowsItsRightColumns) {
   ASSERT_EQ(matrix_.SetChar(Point{X{-2}, Y{0}}, 'A').GetError(), Error::kOk);
 
   EXPECT_EQ(LeftEdge(matrix_, 3), (std::vector<uint8_t>{0x11, 0x7E, 0x00}));
 }
 
-// The first two columns of the A, 7E 11, are on the panel.
+/*!
+ * Test that an A at column 30 shows the first two columns of the A, 7E 11, on
+ * the panel.
+ */
 TEST_P(PanelMappingTest, CharOffTheRightEdgeShowsItsLeftColumns) {
   ASSERT_EQ(matrix_.SetChar(Point{X{30}, Y{0}}, 'A').GetError(), Error::kOk);
 
   EXPECT_EQ(RightEdge(matrix_, 3), (std::vector<uint8_t>{0x00, 0x7E, 0x11}));
 }
 
-// three rows up, 11 7E are 02 0F
+/*!
+ * Test that an A two columns left and three rows up shows its lower right:
+ * three rows up, 11 7E are 02 0F.
+ */
 TEST_P(PanelMappingTest, CharOffTheTopLeftCornerShowsItsLowerRight) {
   ASSERT_EQ(matrix_.SetChar(Point{X{-2}, Y{-3}}, 'A').GetError(), Error::kOk);
 
   EXPECT_EQ(LeftEdge(matrix_, 3), (std::vector<uint8_t>{0x02, 0x0F, 0x00}));
 }
 
-// five rows down, 7E 11 are C0 20
+/*!
+ * Test that an A at column 30 and five rows down shows its upper left: five
+ * rows down, 7E 11 are C0 20.
+ */
 TEST_P(PanelMappingTest, CharOffTheBottomRightCornerShowsItsUpperLeft) {
   ASSERT_EQ(matrix_.SetChar(Point{X{30}, Y{5}}, 'A').GetError(), Error::kOk);
 
   EXPECT_EQ(RightEdge(matrix_, 3), (std::vector<uint8_t>{0x00, 0xC0, 0x20}));
 }
 
-// a line from (x0, y0) to (x1, y1)
+// A line from (x0, y0) to (x1, y1)
 struct Line {
   int16_t x0, y0, x1, y1;
 };
 
-// a line as seen along its longer axis: from along_0 to along_1, at across_0
+// A line as seen along its longer axis: from along_0 to along_1, at across_0
 // and across_1 on the other axis; steep if the longer axis is the rows
 struct Axes {
   bool steep;
@@ -603,7 +693,7 @@ void ExpectLine(Matrix const& matrix, Line const& line) {
   }
 }
 
-// a line, its name and its ends
+// A line, its name and its ends
 struct LineCase {
   char const* name;
   Line line;
@@ -630,7 +720,7 @@ constexpr std::array<LineCase, 13> kLines{{
     {"SteepAsFarAsInt16Reaches", {16, -32768, 17, 32767}},
 }};
 
-// a line, and whether it is drawn from its second end to its first
+// A line, and whether it is drawn from its second end to its first
 using LineParameter = std::tuple<LineCase, bool>;
 
 class LineTest : public PanelTest,
@@ -646,7 +736,10 @@ INSTANTIATE_TEST_SUITE_P(Lines, LineTest,
                                             ::testing::Bool()),
                          LineName);
 
-// Drawn from either end, as the rounding must not depend on the direction.
+/*!
+ * Test that each line, drawn from either end, is the ideal line, as the
+ * rounding must not depend on the direction.
+ */
 TEST_P(LineTest, RunsFromEndToEnd) {
   Line const& line{std::get<0>(GetParam()).line};
   Point const first{X{line.x0}, Y{line.y0}};
@@ -658,7 +751,10 @@ TEST_P(LineTest, RunsFromEndToEnd) {
   ExpectLine(matrix_, line);
 }
 
-// A line drawn over itself in the dark has to meet every dot it lit.
+/*!
+ * Test that a line as long as an int16_t reaches, drawn over itself in the
+ * dark, meets every dot it lit and leaves the panel dark.
+ */
 TEST_F(PanelTest, LineDrawnDarkTurnsItsDotsOff) {
   Point const far_left{X{-32768}, Y{0}};
   Point const far_right{X{32767}, Y{7}};
@@ -674,7 +770,10 @@ INSTANTIATE_TEST_SUITE_P(Rectangles, RectangleTest,
                                             ::testing::ValuesIn(kCorners)),
                          RectangleName);
 
-// From each pair of corners, as the order they are given in is free.
+/*!
+ * Test that FillRect() covers the area of the rectangle from each pair of
+ * corners, as the order they are given in is free.
+ */
 TEST_P(RectangleTest, FillRectCoversItsArea) {
   std::pair<Point, Point> const corners{GetCorners()};
 
@@ -683,7 +782,11 @@ TEST_P(RectangleTest, FillRectCoversItsArea) {
   EXPECT_EQ(ShownPicture(matrix_), Picture(Inside));
 }
 
-// A side off the panel is left out rather than drawn at its edge.
+/*!
+ * Test that DrawRect() lights the sides of the rectangle from each pair of
+ * corners, and leaves a side off the panel out rather than drawing it at its
+ * edge.
+ */
 TEST_P(RectangleTest, DrawRectDrawsItsSides) {
   std::pair<Point, Point> const corners{GetCorners()};
 
@@ -692,7 +795,10 @@ TEST_P(RectangleTest, DrawRectDrawsItsSides) {
   EXPECT_EQ(ShownPicture(matrix_), Picture(OnASide));
 }
 
-// On a lit panel, so that a dot too many or too few shows.
+/*!
+ * Test that FillRect() of false turns the area from 1, 1 to 3, 2 off, on a lit
+ * panel, so that a dot too many or too few shows.
+ */
 TEST_F(PanelTest, FillRectOfFalseTurnsItsAreaOff) {
   matrix_.FillRect(Point{X{0}, Y{0}}, Point{X{31}, Y{7}}, true);
 
@@ -710,7 +816,10 @@ TEST_F(PanelTest, FillRectOfFalseTurnsItsAreaOff) {
                                    }));
 }
 
-// The dot in the middle of the three by three stays lit.
+/*!
+ * Test that DrawRect() of false turns the sides of a three by three off on a
+ * lit panel, while the dot in its middle stays lit.
+ */
 TEST_F(PanelTest, DrawRectOfFalseTurnsItsSidesOff) {
   matrix_.FillRect(Point{X{0}, Y{0}}, Point{X{31}, Y{7}}, true);
 
@@ -728,7 +837,10 @@ TEST_F(PanelTest, DrawRectOfFalseTurnsItsSidesOff) {
                                    }));
 }
 
-// the outline the midpoint circle gives for a radius of 3, round and closed
+/*!
+ * Test that a circle of radius 3 is the outline the midpoint circle gives,
+ * round and closed.
+ */
 TEST_F(PanelTest, DrawCircleDrawsItsOutline) {
   matrix_.DrawCircle(Point{X{10}, Y{3}}, 3, true);
 
@@ -744,7 +856,10 @@ TEST_F(PanelTest, DrawCircleDrawsItsOutline) {
                                    }));
 }
 
-// Three of the quarters lie off the panel and must not wrap round to it.
+/*!
+ * Test that a circle around 0, 0 shows the quarter on the panel; the other
+ * three lie off the panel and must not wrap round to it.
+ */
 TEST_F(PanelTest, CircleAcrossTheCornerShowsTheQuarterOnThePanel) {
   matrix_.DrawCircle(Point{X{0}, Y{0}}, 3, true);
 
@@ -760,7 +875,10 @@ TEST_F(PanelTest, CircleAcrossTheCornerShowsTheQuarterOnThePanel) {
                                    }));
 }
 
-// The least radius, whose eight octants are all the same dot.
+/*!
+ * Test that the least radius, 0, lights its centre alone, as its eight octants
+ * are all the same dot.
+ */
 TEST_F(PanelTest, CircleOfRadius0IsADot) {
   matrix_.DrawCircle(Point{X{20}, Y{4}}, 0, true);
 
@@ -776,7 +894,10 @@ TEST_F(PanelTest, CircleOfRadius0IsADot) {
                                    }));
 }
 
-// The least radius that leaves its centre dark.
+/*!
+ * Test that a radius of 1, the least that leaves its centre dark, lights the
+ * four dots around it.
+ */
 TEST_F(PanelTest, CircleOfRadius1IsACross) {
   matrix_.DrawCircle(Point{X{25}, Y{4}}, 1, true);
 
@@ -792,30 +913,39 @@ TEST_F(PanelTest, CircleOfRadius1IsACross) {
                                    }));
 }
 
-// One below the least radius.
+/*!
+ * Test that a radius of -1, one below the least, draws nothing.
+ */
 TEST_F(PanelTest, CircleOfANegativeRadiusDrawsNothing) {
   matrix_.DrawCircle(Point{X{28}, Y{4}}, -1, true);
 
   EXPECT_EQ(ShownPicture(matrix_), Dots({}));
 }
 
-// the sums of a circle of the largest radius do not fit in an int, which has
-// 16 bits on the Uno
+/*!
+ * Test that a circle of radius 32767 around the panel draws nothing on it,
+ * though its sums do not fit in an int, which has 16 bits on the Uno.
+ */
 TEST_F(PanelTest, CircleOfTheLargestRadiusAroundThePanelDrawsNothing) {
   matrix_.DrawCircle(Point{X{16}, Y{3}}, 32767, true);
 
   EXPECT_EQ(ShownPicture(matrix_), Dots({}));
 }
 
-// The centre as far off as an int16_t allows, at the largest radius.
+/*!
+ * Test that a circle centred as far off as an int16_t allows, at the largest
+ * radius, draws nothing.
+ */
 TEST_F(PanelTest, CircleFarBeyondThePanelDrawsNothing) {
   matrix_.DrawCircle(Point{X{-32768}, Y{-32768}}, 32767, true);
 
   EXPECT_EQ(ShownPicture(matrix_), Dots({}));
 }
 
-// a bitmap is drawn column by column from flash, bit 0 at the top: 01 82 FF 00
-// 3C
+/*!
+ * Test that a bitmap is drawn column by column from flash, bit 0 at the top: 01
+ * 82 FF 00 3C.
+ */
 TEST_F(PanelTest, DrawBitmapDrawsItsColumns) {
   matrix_.DrawBitmap(Point{X{3}, Y{0}}, kBitmap);
 
@@ -831,8 +961,10 @@ TEST_F(PanelTest, DrawBitmapDrawsItsColumns) {
                                    }));
 }
 
-// off the left edge, three rows down: FF 00 3C of its columns, of which the
-// rows on the panel
+/*!
+ * Test that a bitmap off the left edge, three rows down, shows FF 00 3C of its
+ * columns, of which the rows on the panel.
+ */
 TEST_F(PanelTest, BitmapOffTheLeftEdgeShowsThePartOnThePanel) {
   matrix_.DrawBitmap(Point{X{-2}, Y{3}}, kBitmap);
 
@@ -848,7 +980,10 @@ TEST_F(PanelTest, BitmapOffTheLeftEdgeShowsThePartOnThePanel) {
                                    }));
 }
 
-// off the right edge, a row up: 01 82 FF of its columns
+/*!
+ * Test that a bitmap off the right edge, a row up, shows 01 82 FF of its
+ * columns.
+ */
 TEST_F(PanelTest, BitmapOffTheRightEdgeShowsThePartOnThePanel) {
   matrix_.DrawBitmap(Point{X{29}, Y{-1}}, kBitmap);
 
@@ -864,8 +999,11 @@ TEST_F(PanelTest, BitmapOffTheRightEdgeShowsThePartOnThePanel) {
                                    }));
 }
 
-// three rows high over a lit panel: the rows 0 to 2 of its columns, 1 0 0,
-// 0 1 0, 1 1 1, 0 0 0 and 0 0 1, and the rest of the panel as it was
+/*!
+ * Test that a bitmap three rows high over a lit panel shows the rows 0 to 2 of
+ * its columns, 1 0 0, 0 1 0, 1 1 1, 0 0 0 and 0 0 1, and leaves the rest of the
+ * panel as it was.
+ */
 TEST_F(PanelTest, BitmapOfThreeRowsLeavesTheRowsBelowIt) {
   matrix_.FillRect(Point{X{0}, Y{0}}, Point{X{31}, Y{7}}, true);
 
@@ -883,7 +1021,7 @@ TEST_F(PanelTest, BitmapOfThreeRowsLeavesTheRowsBelowIt) {
                                    }));
 }
 
-// a bitmap far off the panel, where the sum of its place and its size does not
+// A bitmap far off the panel, where the sum of its place and its size does not
 // fit in an int, which has 16 bits on the Uno
 struct FarBitmap {
   char const* name;
@@ -905,23 +1043,31 @@ class FarBitmapTest : public PanelTest,
 INSTANTIATE_TEST_SUITE_P(Places, FarBitmapTest,
                          ::testing::ValuesIn(kFarBitmaps), CaseName<FarBitmap>);
 
-// As far off as an int16_t allows, on each side of the panel.
+/*!
+ * Test that a bitmap as far off as an int16_t allows, on each side of the
+ * panel, draws nothing.
+ */
 TEST_P(FarBitmapTest, DrawsNothing) {
   GetParam().draw(matrix_);
 
   EXPECT_EQ(ShownPicture(matrix_), Dots({}));
 }
 
-/* Bug, of the width taken from the bitmap: DrawBitmap(x, y, bitmap, width), as
- * it was called before, compiled with the height last and drew the width as
- * the height; the height goes before the bitmap, so that it does not compile */
+/*!
+ * Test that a call with a width after the bitmap does not compile, as the
+ * height goes before the bitmap. Bug, of the width taken from the bitmap:
+ * DrawBitmap(x, y, bitmap, width), as it was called before, compiled with the
+ * height last and drew the width as the height.
+ */
 TEST_F(PanelTest, DrawBitmapTakesNoWidthAfterTheBitmap) {
   static_assert(!TakesAWidthAfterTheBitmap<Matrix>::value,
                 "a width after the bitmap would be read as its height");
 }
 
-// a bitmap less than a module high at the top row leaves the rows below it,
-// where a whole column at once would have turned them off
+/*!
+ * Test that a bitmap less than a module high at the top row leaves the rows
+ * below it lit, where a whole column at once would have turned them off.
+ */
 TEST_F(PanelTest, BitmapAtTheTopLeavesTheRowsBelowIt) {
   matrix_.FillRect(Point{X{0}, Y{0}}, Point{X{31}, Y{7}}, true);
 
@@ -939,7 +1085,7 @@ TEST_F(PanelTest, BitmapAtTheTopLeavesTheRowsBelowIt) {
                                    }));
 }
 
-/* a bitmap higher than a module read bits beyond its byte, which turned the
+/* A bitmap higher than a module read bits beyond its byte, which turned the
  * dots below its eighth row off or, from bit 32 on, shifted further than C++
  * defines; it is drawn eight rows high, and the rows below stay as they are */
 class BitmapHeightTest : public PanelTest,
@@ -953,7 +1099,10 @@ INSTANTIATE_TEST_SUITE_P(Heights, BitmapHeightTest,
                          ::testing::Values(uint8_t{9}, uint8_t{255}),
                          HeightName);
 
-// A row up, so that the row below the eighth of the bitmap is on the panel.
+/*!
+ * Test that a bitmap of 9 and of 255 rows, drawn a row up, turns off its eight
+ * rows alone, so that the row below them, on the panel, stays lit.
+ */
 TEST_P(BitmapHeightTest, BitmapHigherThanAModuleIsDrawnEightHigh) {
   constexpr auto kTopDot PROGMEM{make_array<uint8_t>(0x01)};
   matrix_.FillRect(Point{X{0}, Y{0}}, Point{X{31}, Y{7}}, true);
@@ -972,7 +1121,10 @@ TEST_P(BitmapHeightTest, BitmapHigherThanAModuleIsDrawnEightHigh) {
                                    }));
 }
 
-// A dark column on a lit panel, so that a row drawn would show.
+/*!
+ * Test that a bitmap of no row leaves a lit panel lit; its column is dark, so
+ * that a row drawn would show.
+ */
 TEST_F(PanelTest, BitmapOfNoRowDrawsNothing) {
   constexpr auto kDarkColumn PROGMEM{make_array<uint8_t>(0x00)};
   matrix_.FillRect(Point{X{0}, Y{0}}, Point{X{31}, Y{7}}, true);
@@ -983,7 +1135,10 @@ TEST_F(PanelTest, BitmapOfNoRowDrawsNothing) {
             Picture([](int16_t, int16_t) { return true; }));
 }
 
-// The row right below the panel; the caller's bytes are not emptied.
+/*!
+ * Test that GetRow() of the row right below the panel reports out of range and
+ * does not empty the caller's bytes.
+ */
 TEST_F(PanelTest, GetRowOffThePanelLeavesTheValues) {
   PanelRow row{{Byte{0xA5}, Byte{0xA5}, Byte{0xA5}, Byte{0xA5}}};
 
@@ -993,7 +1148,10 @@ TEST_F(PanelTest, GetRowOffThePanelLeavesTheValues) {
   EXPECT_EQ(Bytes(row), (std::vector<uint8_t>{0xA5, 0xA5, 0xA5, 0xA5}));
 }
 
-// One byte fewer than the chain has modules.
+/*!
+ * Test that GetRow() into one byte fewer than the chain has modules reports out
+ * of range and leaves the bytes as they were.
+ */
 TEST_F(PanelTest, GetRowIntoTooFewBytesLeavesThem) {
   array<Byte, kNumberOfModules - 1> row{{Byte{0xA5}, Byte{0xA5}, Byte{0xA5}}};
 
@@ -1003,7 +1161,10 @@ TEST_F(PanelTest, GetRowIntoTooFewBytesLeavesThem) {
   EXPECT_EQ(Bytes(row), (std::vector<uint8_t>{0xA5, 0xA5, 0xA5}));
 }
 
-// A sketch keeps its points in constants.
+/*!
+ * Test that columns, rows, dots and modules are made by the compiler, as a
+ * sketch keeps its points in constants.
+ */
 TEST_F(PanelTest, CoordinatesAreMadeWhenCompiling) {
   static_assert(X{3}.number == 3, "a column");
   static_assert(Y{-2}.number == -2, "a row");

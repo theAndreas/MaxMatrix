@@ -46,22 +46,22 @@ namespace {
 
 // ControlWindow Parameter
 
-// what SerialControl opens its Serial with
+// What SerialControl opens its Serial with
 constexpr uint32_t kBaudRate{115200u};
-// the port the README starts the simulator with, beside the page's 8080
+// The port the README starts the simulator with, beside the page's 8080
 constexpr int kTcpPort{8081};
 constexpr int kPollMs{20};
 constexpr int kMaxIntensity{15};
 constexpr int kMinSpeed{10};
-// what SerialControl's interval starts at
+// What SerialControl's interval starts at
 constexpr int kStartSpeed{50};
 constexpr int kMaxSpeed{500};
 constexpr int kMaxSpace{255};
 constexpr int kConnectionsWidth{220};
-// a dozen lines of the log, which makes the window as tall as the old tool's
+// A dozen lines of the log, which makes the window as tall as the old tool's
 constexpr int kLogHeight{200};
 constexpr int kBorder{8};
-// the height of the sliders of intensity and speed
+// The height of the sliders of intensity and speed
 constexpr int kSliderHeight{140};
 
 /* What a sizer does with an item and a control looks like, each combination of
@@ -198,7 +198,7 @@ wxWindow* ControlWindow::MakeText(wxWindow* parent) {
       page, wxID_ANY, wxEmptyString, wxDefaultPosition,
       // NOLINTNEXTLINE(bugprone-signed-bitwise): H-8, wx's flags are int
       wxDefaultSize, kFixedRightLabel);
-  // as wide as the longest it says, so that the field does not change its width
+  // As wide as the longest it says, so that the field does not change its width
   // as one types
   bytes_left_->SetMinSize(bytes_left_->GetTextExtent("000 bytes too long"));
   intensity_ = new wxSlider(intensity_box->GetStaticBox(), wxID_ANY,
@@ -399,7 +399,7 @@ void ControlWindow::OnListPorts(wxCommandEvent& /* event */) {
 
   serial_port_name_->Clear();
   for (std::string const& port : ControlSerialPort::List()) {
-    // the place of the new entry, which the list keeps in order
+    // The place of the new entry, which the list keeps in order
     max_matrix::Discard(serial_port_name_->Append(wxString::FromUTF8(port)));
   }
   if (!typed.empty()) {
@@ -407,7 +407,7 @@ void ControlWindow::OnListPorts(wxCommandEvent& /* event */) {
   } else if (serial_port_name_->GetCount() > 0) {
     serial_port_name_->SetSelection(0);
   } else {
-    // no port to choose: the field stays empty
+    // No port to choose: the field stays empty
   }
 }
 
@@ -473,7 +473,7 @@ void ControlWindow::SendSettings(ControlLink& link, char const* name) {
 
   for (std::string const& line : lines) {
     Log(wxString(name) + ": > " + ConvertToText(line) + "\n");
-    // as in Broadcast()
+    // As in Broadcast()
     max_matrix::Discard(link.Send(line));
   }
 }
@@ -596,7 +596,7 @@ void ControlWindow::ShowBytesLeft() {
     bytes_left_->SetLabel(
         wxString::Format("%" PRId32 " bytes too long", -left));
   }
-  // whether they changed anything, as in ShowState()
+  // Whether they changed anything, as in ShowState()
   max_matrix::Discard(bytes_left_->SetForegroundColour(
       (left >= 0) ? wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT)
                   : CONTROL_WINDOW_TOO_LONG));

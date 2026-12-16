@@ -37,7 +37,7 @@ constexpr int kLed{14};
 constexpr int kModuleGap{8};
 constexpr int kMargin{6};
 
-// where a stroke is between two LEDs: `step` of `steps`
+// Where a stroke is between two LEDs: `step` of `steps`
 struct StrokeStep {
   int16_t step;
   int16_t steps;

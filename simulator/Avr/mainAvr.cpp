@@ -49,7 +49,7 @@ SimulatorAvr avr;
 // Runs the AVR a millisecond at a time, for `--for` or until Ctrl+C, and the
 // front end with it. Returns false if the AVR stopped.
 bool RunAvr() {
-  // a page or the control program, and whoever is in front of it, speaks in
+  // A page or the control program, and whoever is in front of it, speaks in
   // real time
   bool const real_time{options.IsWeb() || (options.GetTcpPort() != 0) ||
                        (options.GetRunFor() == 0)};
@@ -62,8 +62,8 @@ bool RunAvr() {
       return false;
     }
     front_end.Follow(panel, now);
-    // simavr runs faster than the Uno, so in real time it waits for the host's
-    // clock to catch up.
+    // `simavr` runs faster than the Uno, so in real time it waits for the
+    // host's clock to catch up.
     if (real_time) {
       std::this_thread::sleep_until(start + std::chrono::milliseconds(now));
     }

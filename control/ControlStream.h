@@ -15,7 +15,7 @@
 #include <array>
 #include <string>
 
-// the bytes control_stream::ReceiveAvailable() reads at a time
+// The bytes control_stream::ReceiveAvailable() reads at a time
 constexpr size_t kControlStreamChunkLength{256u};
 
 /*!
@@ -52,7 +52,7 @@ bool SendAll(std::string const& data, SendSome send_some,
     } else if (!full || !wait_writable()) {
       return false;
     } else {
-      // the other end was full and can take more now: send the rest
+      // The other end was full and can take more now: send the rest
     }
   }
   return true;

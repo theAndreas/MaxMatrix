@@ -17,7 +17,7 @@ class SPISettings {
   SPISettings(uint32_t, uint8_t, uint8_t) {}
 };
 
-// a bus of its own per object, as on a board with more than one, so that a
+// A bus of its own per object, as on a board with more than one, so that a
 // test sees which one the library sends on
 class SPIClass {
  public:
@@ -32,7 +32,7 @@ class SPIClass {
   bool begun_{false};
 };
 
-// the bus every core has, and a second, as the ESP32, the Pico and the Uno R4
+// The bus every core has, and a second, as the ESP32, the Pico and the Uno R4
 // have
 extern SPIClass SPI;
 extern SPIClass SPI1;
@@ -40,7 +40,7 @@ extern SPIClass SPI1;
 // NOLINTEND(readability-identifier-naming)
 
 namespace mock {
-// the bus the chain is wired to, SPI after Reset(): only a byte on it reaches
+// The bus the chain is wired to, SPI after Reset(): only a byte on it reaches
 // the chain, and a call on another one counts as an error
 extern SPIClass* chain_bus;
 }  // namespace mock

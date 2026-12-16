@@ -16,7 +16,7 @@
 #include <MaxMatrix.h>
 #include <stdint.h>
 
-// the texts lie in flash with PROGMEM, where they take no RAM; the blanks at
+// The texts lie in flash with PROGMEM, where they take no RAM; the blanks at
 // the end let one leave the matrix before the next one comes in
 char const kHello[] PROGMEM = "Hello!    ";
 // "Gruene Aepfel, schoene Oefen" with umlauts; an escape takes every hex digit
@@ -46,7 +46,7 @@ uint8_t const kNumberOfMessages{kMessages.size()};
 max_matrix::MatrixOf<4> matrix{max_matrix::DataInPin{MOSI},
                                max_matrix::ChipSelectPin{SS},
                                max_matrix::ClockPin{SCK}};
-// the pace of the text shown, which each message sets
+// The pace of the text shown, which each message sets
 max_matrix::Interval shift_interval{50};
 uint8_t current{0};
 
@@ -66,7 +66,7 @@ void setup() {
     return;
   }
   matrix.SetModuleType(
-      max_matrix::ModuleType::kFc16);  // see the README for other modules
+      max_matrix::ModuleType::kFc16);  // See the README for other modules
   matrix.SetIntensity(2);
   Show(kMessages[current]);
 }
@@ -75,11 +75,11 @@ void loop() {
   if (matrix.GetState() == max_matrix::State::kNone) {
     return;
   }
-  // a step each time the interval of the current text has passed
+  // A step each time the interval of the current text has passed
   if (shift_interval.IsDue(millis())) {
     matrix.ShiftStep();
   }
-  // the text has been shifted in completely: on to the next one
+  // The text has been shifted in completely: on to the next one
   if (matrix.GetState() == max_matrix::State::kReady) {
     current = static_cast<uint8_t>((current + 1) % kNumberOfMessages);
     Show(kMessages[current]);

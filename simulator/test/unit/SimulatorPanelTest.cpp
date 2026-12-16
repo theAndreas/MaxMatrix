@@ -12,8 +12,10 @@
 
 namespace {
 
-// ChipAt() places the chips as the viewer sees them: upright the leftmost
-// module is the chip at the far end
+/*!
+ * Test that upright, the leftmost module has the intensity of the chip at the
+ * far end, as ChipAt() places the chips as the viewer sees them.
+ */
 TEST(SimulatorPanelTest, IntensityIsCountedFromTheLeft) {
   SimulatorPanel const panel;
   ResetChainWithDistinctIntensities();
@@ -23,7 +25,10 @@ TEST(SimulatorPanelTest, IntensityIsCountedFromTheLeft) {
   EXPECT_EQ(intensity, kNumberOfModules - 1u);
 }
 
-// Turned, the leftmost module is the first chip of the chain.
+/*!
+ * Test that turned upside down, the leftmost module has the intensity of the
+ * first chip of the chain.
+ */
 TEST(SimulatorPanelTest, IntensityUpsideDownIsCountedFromTheLeft) {
   SimulatorPanel panel;
   ResetChainWithDistinctIntensities();

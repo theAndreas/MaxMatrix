@@ -22,9 +22,9 @@ using clang::OverloadedOperatorKind;
 
 // The form coding-style.md C-15 gives an operator.
 enum class Form {
-  kMember,        // changes its operand, or unary
-  kHiddenFriend,  // binary, leaves its operands as they are
-  kAny,           // a member by the language, or not ruled
+  kMember,        // Changes its operand, or unary
+  kHiddenFriend,  // Binary, leaves its operands as they are
+  kAny,           // A member by the language, or not ruled
 };
 
 Form FormOf(OverloadedOperatorKind kind, unsigned operands) {

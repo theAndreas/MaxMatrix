@@ -28,8 +28,10 @@
 
 namespace max_matrix {
 
-/*! \brief How the whole matrix is turned: by 180 degrees for a board mounted
- * upside down. */
+/*!
+ * \brief How the whole matrix is turned: by 180 degrees for a board mounted
+ *        upside down.
+ */
 enum class MatrixOrientation : uint8_t {
   k0,  /*!< The board as it is meant to be mounted. */
   k180 /*!< The board upside down: the module at the input on the left. */
@@ -112,7 +114,7 @@ struct Point {
 
 namespace internal {
 
-// the three properties of a ModuleType, one bit each of its value
+// The three properties of a ModuleType, one bit each of its value
 /*! DR1 of MD_MAX72XX's names: the digits of the MAX7219 are the rows. */
 constexpr uint8_t kModuleTypeDigitsAsRows{0x04};
 /*! CR1 of MD_MAX72XX's names: the columns in reverse order. */
@@ -136,8 +138,10 @@ constexpr uint8_t kModuleTypeReversedRows{0x01};
  */
 enum class ModuleType : uint8_t {
   kDr0Cr0Rr0 = 0, /*!< Digits as columns. */
-  /*! Digits as columns, in reverse; the buffer is the picture as the viewer
-     sees it. */
+  /*!
+   * Digits as columns, in reverse; the buffer is the picture as the viewer
+   * sees it.
+   */
   kDr0Cr0Rr1 = 1,
   kDr0Cr1Rr0 = 2, /*!< Digits as columns, their bits in reverse. */
   kDr0Cr1Rr1 = 3, /*!< Digits as columns, both in reverse. */
@@ -145,8 +149,10 @@ enum class ModuleType : uint8_t {
   kDr1Cr0Rr1 = 5, /*!< Digits as rows, in reverse. */
   kDr1Cr1Rr0 = 6, /*!< Digits as rows, their bits in reverse. */
   kDr1Cr1Rr1 = 7, /*!< Digits as rows, both in reverse. */
-  /*! The generic modules, often with the MAX7219 in a DIP package
-     (`GENERIC_HW`). */
+  /*!
+   * The generic modules, often with the MAX7219 in a DIP package
+   * (`GENERIC_HW`).
+   */
   kGeneric = kDr0Cr1Rr0,
   kFc16 =
       kDr1Cr0Rr0, /*!< FC-16, the common boards of four modules (`FC16_HW`). */
@@ -499,7 +505,7 @@ class Panel {
   void ShiftDown(ShiftFill fill = ShiftFill::kZero);
 
  private:
-  // where a dot lies in the buffer: the buffer column and its bit
+  // Where a dot lies in the buffer: the buffer column and its bit
   struct BufferDot {
     uint8_t column;
     uint8_t bit;

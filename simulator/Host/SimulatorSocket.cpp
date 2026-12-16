@@ -54,7 +54,7 @@ int simulator_socket::OpenListener(uint16_t port) {
   address.sin_port = htons(port);
   address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 
-  // the sockets API takes every address as a sockaddr
+  // The sockets API takes every address as a sockaddr
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   bool const bound{bind(listening, reinterpret_cast<sockaddr*>(&address),
                         sizeof(address)) == 0};

@@ -28,7 +28,10 @@ class TakenPortTest : public ::testing::TestWithParam<TakenValue> {};
 INSTANTIATE_TEST_SUITE_P(Ports, TakenPortTest, ::testing::ValuesIn(kTakenPorts),
                          CaseName<TakenValue>);
 
-// The edges of a port, and zeros that make no octal number of it.
+/*!
+ * Test that a port at the edges, and one with zeros that make no octal number
+ * of it, is taken as written.
+ */
 TEST_P(TakenPortTest, IsTaken) {
   SimulatorOptions options;
 
@@ -58,7 +61,10 @@ INSTANTIATE_TEST_SUITE_P(Ports, RefusedPortTest,
                          ::testing::ValuesIn(kRefusedPorts),
                          CaseName<RefusedValue>);
 
-// The simulator then says so rather than listening somewhere else.
+/*!
+ * Test that a port out of range or not a number is refused, so that the
+ * simulator says so rather than listening somewhere else.
+ */
 TEST_P(RefusedPortTest, IsRefused) {
   SimulatorOptions options;
 
@@ -85,7 +91,10 @@ INSTANTIATE_TEST_SUITE_P(Durations, TakenDurationTest,
                          ::testing::ValuesIn(kTakenDurations),
                          CaseName<TakenValue>);
 
-// The edges of a duration, and each way to write a fraction.
+/*!
+ * Test that a duration at the edges, and each way to write a fraction, is taken
+ * in milliseconds.
+ */
 TEST_P(TakenDurationTest, IsTakenInMilliseconds) {
   SimulatorOptions options;
 
@@ -114,7 +123,10 @@ INSTANTIATE_TEST_SUITE_P(Durations, RefusedDurationTest,
                          ::testing::ValuesIn(kRefusedDurations),
                          CaseName<RefusedValue>);
 
-// The simulator then says so rather than running for another time.
+/*!
+ * Test that a duration out of range or not a number of seconds is refused, so
+ * that the simulator says so rather than running for another time.
+ */
 TEST_P(RefusedDurationTest, IsRefused) {
   SimulatorOptions options;
 

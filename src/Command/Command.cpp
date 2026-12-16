@@ -23,21 +23,21 @@ namespace max_matrix {
 
 namespace {
 
-// the chars that end a line and divide it
+// The chars that end a line and divide it
 constexpr char kLineEnd{'\n'};
 constexpr char kCarriageReturn{'\r'};
 constexpr char kValueSeparator{'='};
 constexpr char kListSeparator{','};
 
-// the largest numbers the commands take: a column, row or space fits a byte,
+// The largest numbers the commands take: a column, row or space fits a byte,
 // the shift interval a uint16_t
 constexpr uint16_t kMaxByte{0xFF};
 constexpr uint16_t kMaxInterval{0xFFFFu};
 
-// the digits a number is written in, and the first that hex writes as a letter
+// The digits a number is written in, and the first that hex writes as a letter
 constexpr uint8_t kDecimalBase{10};
 
-// a byte of `picture` is two hex digits, the high nibble first
+// A byte of `picture` is two hex digits, the high nibble first
 constexpr uint8_t kLowNibble{0x0Fu};
 constexpr uint8_t kNibbleWidth{4u};
 

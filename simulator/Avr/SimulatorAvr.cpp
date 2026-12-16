@@ -33,7 +33,7 @@ char const kSimulatorAvrMcu[] = "atmega328p";
 
 namespace {
 
-// the Uno's pins 10, 11 and 13 are PB2, PB3 and PB5
+// The Uno's pins 10, 11 and 13 are PB2, PB3 and PB5
 constexpr char kPort{'B'};
 constexpr uint8_t kChipSelectBit{2u};
 constexpr uint8_t kDataInBit{3u};
@@ -42,7 +42,7 @@ constexpr uint8_t kClockBit{5u};
 // Serial is the first and only UART of the ATmega328P
 constexpr char kUart{'0'};
 
-// the bits of a byte on the wire
+// The bits of a byte on the wire
 constexpr uint8_t kBitsPerByte{8};
 
 /*!
@@ -57,7 +57,7 @@ __attribute__((format(printf, 3, 0))) void LogSimavr(
     avr_t* avr,  // NOLINT(misc-const-correctness): as avr_logger_p has it
     int const level, char const* format, va_list arguments) {
   (void)avr;
-  // simavr also reports every section of the .elf it loads, which would stand
+  // `simavr` also reports every section of the .elf it loads, which would stand
   // between the panel and the command line.
   if (level <= LOG_ERROR) {
     /* A log that cannot be written has nobody to tell. MISRA 30.0.1: simavr
@@ -224,7 +224,7 @@ void SimulatorAvr::OnChipSelect(avr_irq_t* irq, uint32_t value, void* object) {
     mock::last_frame = mock::frame;
     mock::frames++;
   } else {
-    // chip select kept its level: no frame starts or ends
+    // Chip select kept its level: no frame starts or ends
   }
   simulator->chip_select_ = high;
 }

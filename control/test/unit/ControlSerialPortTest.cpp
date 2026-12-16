@@ -16,7 +16,9 @@
 
 namespace {
 
-// At the rate of SerialControl.
+/*!
+ * Test that the port is open once opened at the rate of SerialControl.
+ */
 TEST_F(ControlSerialPortTest, IsOpenOnceOpened) {
   ControlSerialPort port;
 
@@ -25,7 +27,9 @@ TEST_F(ControlSerialPortTest, IsOpenOnceOpened) {
   EXPECT_TRUE(port.IsOpen());
 }
 
-// Raw: no \n turned into \r\n on its way to the board.
+/*!
+ * Test that a line reaches the board raw, no \n turned into \r\n on its way.
+ */
 TEST_F(ControlSerialPortTest, WritesALineAsItIs) {
   ControlSerialPort port;
   ASSERT_TRUE(port.Open(name_, 115200));
@@ -35,7 +39,10 @@ TEST_F(ControlSerialPortTest, WritesALineAsItIs) {
   EXPECT_EQ(Receive(board_), "text=Hi\n");
 }
 
-// The line end of println(), whose \r a terminal would turn into a newline.
+/*!
+ * Test that what the board says is read raw, the line end of println() too,
+ * whose \r a terminal would turn into a newline.
+ */
 TEST_F(ControlSerialPortTest, ReadsWhatTheBoardSaysRaw) {
   ControlSerialPort port;
   ASSERT_TRUE(port.Open(name_, 115200));
@@ -46,8 +53,10 @@ TEST_F(ControlSerialPortTest, ReadsWhatTheBoardSaysRaw) {
   EXPECT_EQ(received, "ok\r\n");
 }
 
-// a read without data returns at once rather than waiting, as the window reads
-// from a timer
+/*!
+ * Test that a read without data returns at once with nothing rather than
+ * waiting, as the window reads from a timer.
+ */
 TEST_F(ControlSerialPortTest, ReadDoesNotWait) {
   ControlSerialPort port;
   std::string received;
@@ -59,8 +68,11 @@ TEST_F(ControlSerialPortTest, ReadDoesNotWait) {
   EXPECT_EQ(received, "");
 }
 
-// A board unplugged: the read says the port is gone rather than reporting no
-// data for ever, which a read that returned 0 would have done with VMIN 0.
+/*!
+ * Test that a read says the port is gone once the board is unplugged, rather
+ * than reporting no data for ever, which a read that returned 0 would have done
+ * with VMIN 0.
+ */
 TEST_F(ControlSerialPortTest, ReadSaysWhenTheBoardIsGone) {
   ControlSerialPort port;
   std::string received;
@@ -73,7 +85,10 @@ TEST_F(ControlSerialPortTest, ReadSaysWhenTheBoardIsGone) {
   EXPECT_FALSE(open);
 }
 
-// The program can open the port again without closing it first.
+/*!
+ * Test that the port closes itself once the board is gone, so that the program
+ * can open it again without closing it first.
+ */
 TEST_F(ControlSerialPortTest, ClosesItselfWhenTheBoardIsGone) {
   ControlSerialPort port;
   std::string received;
@@ -81,13 +96,16 @@ TEST_F(ControlSerialPortTest, ClosesItselfWhenTheBoardIsGone) {
   close(board_);
   board_ = -1;
 
-  max_matrix::Discard(port.Read(received));  // the port is asked afterwards
+  max_matrix::Discard(port.Read(received));  // The port is asked afterwards
 
   EXPECT_FALSE(port.IsOpen());
 }
 
-// the Arduino IDE's serial monitor opened beside the program would take half of
-// what the board says
+/*!
+ * Test that a second port cannot open the board's port: the Arduino IDE's
+ * serial monitor opened beside the program would take half of what the board
+ * says.
+ */
 TEST_F(ControlSerialPortTest, KeepsTheBoardToItself) {
   ControlSerialPort port;
   ControlSerialPort second;
@@ -98,7 +116,10 @@ TEST_F(ControlSerialPortTest, KeepsTheBoardToItself) {
   EXPECT_FALSE(opened);
 }
 
-// It fails rather than open the port at another rate.
+/*!
+ * Test that Open() fails at a rate the port does not take rather than open the
+ * port at another rate.
+ */
 TEST_F(ControlSerialPortTest, RefusesARateItDoesNotTake) {
   ControlSerialPort port;
 
@@ -108,7 +129,10 @@ TEST_F(ControlSerialPortTest, RefusesARateItDoesNotTake) {
   EXPECT_FALSE(port.IsOpen());
 }
 
-// A name typed wrong, or a board that is not plugged in.
+/*!
+ * Test that Open() fails for a port that does not exist, a name typed wrong or
+ * a board that is not plugged in.
+ */
 TEST_F(ControlSerialPortTest, RefusesAPortThatDoesNotExist) {
   ControlSerialPort port;
 

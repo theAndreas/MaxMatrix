@@ -15,7 +15,10 @@
 namespace max_matrix {
 namespace {
 
-// Read within the block, as its end turns it on again.
+/*!
+ * Test that auto update is off inside the block of a batch, read within the
+ * block, as its end turns it on again.
+ */
 TEST_F(MaxMatrixBatchTest, TurnsAutoUpdateOffForItsBlock) {
   bool auto_update_inside{true};
 
@@ -27,7 +30,10 @@ TEST_F(MaxMatrixBatchTest, TurnsAutoUpdateOffForItsBlock) {
   EXPECT_FALSE(auto_update_inside);
 }
 
-// A matrix starts with auto update on.
+/*!
+ * Test that auto update is on again after the block of a batch, as it was
+ * before: a matrix starts with auto update on.
+ */
 TEST_F(MaxMatrixBatchTest, PutsAutoUpdateBackAtTheEndOfItsBlock) {
   {
     Batch const batch{matrix_};
@@ -36,7 +42,10 @@ TEST_F(MaxMatrixBatchTest, PutsAutoUpdateBackAtTheEndOfItsBlock) {
   EXPECT_TRUE(matrix_.GetAutoUpdate());
 }
 
-// The dot would go out at once without the batch.
+/*!
+ * Test that a dot drawn inside the block of a batch sends no frame, though it
+ * would go out at once without the batch.
+ */
 TEST_F(MaxMatrixBatchTest, SendsNothingInsideItsBlock) {
   int32_t const frames_before{mock::frames};
   int32_t frames_inside{0};
@@ -50,8 +59,10 @@ TEST_F(MaxMatrixBatchTest, SendsNothingInsideItsBlock) {
   EXPECT_EQ(frames_inside, frames_before);
 }
 
-// the end of the block sends each changed column of a module once: columns 0
-// and 3 here
+/*!
+ * Test that the end of the block sends each changed column of a module once:
+ * two frames for columns 0 and 3 here.
+ */
 TEST_F(MaxMatrixBatchTest, SendsAtTheEndOfItsBlock) {
   int32_t const frames_before{mock::frames};
 
@@ -64,8 +75,15 @@ TEST_F(MaxMatrixBatchTest, SendsAtTheEndOfItsBlock) {
   EXPECT_EQ(mock::frames - frames_before, 2);
 }
 
-// the inner batch puts back the state it found, which the outer one had turned
-// off, so that nothing is sent before the outer block ends
+/*!
+ * Test that nested batches send at the end of the outermost: the inner batch
+ * puts back the state it found, which the outer one had turned off, so that
+ * nothing is sent before the outer block ends.
+ *
+ * - Draw a dot inside the inner block, and another after it in the outer.
+ * - Expect no frame when the inner block ends.
+ * - Expect a frame for each of the two changed columns once the outer ends.
+ */
 TEST_F(MaxMatrixBatchTest, NestedBatchesSendAtTheOutermost) {
   int32_t const frames_before{mock::frames};
   int32_t frames_after_inner{0};
@@ -84,7 +102,10 @@ TEST_F(MaxMatrixBatchTest, NestedBatchesSendAtTheOutermost) {
   EXPECT_EQ(mock::frames - frames_before, 2);
 }
 
-// a batch inside a sketch that sends with Update() itself leaves it that way
+/*!
+ * Test that a batch inside a sketch that sends with Update() itself leaves auto
+ * update off, as it found it.
+ */
 TEST_F(MaxMatrixBatchTest, KeepsAutoUpdateOffThatWasOff) {
   matrix_.SetAutoUpdate(false);
 

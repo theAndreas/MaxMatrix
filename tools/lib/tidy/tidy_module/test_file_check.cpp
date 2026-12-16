@@ -56,6 +56,44 @@ constexpr llvm::StringRef kEmptyWords[]{"Test", "Tests", "Works", "Correct",
 
 bool IsTest(llvm::StringRef macro) { return llvm::is_contained(kTests, macro); }
 
+// The text of `line` of `file`, without the white space around it; a line
+// above the last, as the start of the next one is its end.
+llvm::StringRef LineText(clang::SourceManager const& sources,
+                         clang::FileID file, unsigned line) {
+  clang::SourceLocation const start{sources.translateLineCol(file, line, 1U)};
+  clang::SourceLocation const end{
+      sources.translateLineCol(file, line + 1U, 1U)};
+  return llvm::StringRef{sources.getCharacterData(start),
+                         sources.getFileOffset(end) -
+                             sources.getFileOffset(start)}
+      .trim();
+}
+
+// Whether the comment that ends on `last` is a test's block of testing.md
+// TS-38: `/*!` and `*/` each on a line of their own, a first line between them
+// that starts with "Test that", and a line of the star alone before the first
+// step, the first line that starts with `- `.
+bool InTheForm(clang::SourceManager const& sources, clang::FileID file,
+               unsigned last) {
+  if (last <= 1U || LineText(sources, file, last) != "*/") {
+    return false;
+  }
+  unsigned first{last - 1U};
+  unsigned step{0U};
+  while (first > 1U && LineText(sources, file, first).starts_with("*")) {
+    if (LineText(sources, file, first).starts_with("* - ")) {
+      step = first;
+    }
+    --first;
+  }
+  bool const opened{LineText(sources, file, first) == "/*!"};
+  bool const starts_so{
+      LineText(sources, file, first + 1U).starts_with("* Test that ")};
+  bool const steps_apart{step == 0U ||
+                         LineText(sources, file, step - 1U) == "*"};
+  return opened && starts_so && steps_apart;
+}
+
 // The declaration that stands for `declaration` in its uses: a template for
 // its pattern and for what is instantiated of it, each declaration for its
 // first, so that a use of a template and the template meet.
@@ -313,20 +351,14 @@ void TestFileCheck::CheckComment(clang::SourceLocation test) {
   clang::FileID const file{sources.getFileID(test)};
   unsigned line{sources.getSpellingLineNumber(test)};
   llvm::StringRef above;
-  // The text of the line above, past a NOLINTNEXTLINE or a clang-format
-  // switch, which stand right above what they are for and say nothing of it.
+  // The line above, past a NOLINTNEXTLINE or a clang-format switch, which
+  // stand right above what they are for and say nothing of it.
   bool directive{true};
   while (directive && line > 1U) {
-    clang::SourceLocation const start{
-        sources.translateLineCol(file, line - 1U, 1U)};
-    clang::SourceLocation const end{sources.translateLineCol(file, line, 1U)};
-    above = llvm::StringRef{sources.getCharacterData(start),
-                            sources.getFileOffset(end) -
-                                sources.getFileOffset(start)}
-                .trim();
+    --line;
+    above = LineText(sources, file, line);
     directive =
         above.starts_with("// NOLINT") || above.starts_with("// clang-format");
-    --line;
   }
   // A line of its own that is a comment: `//`, or a line of a block, which
   // starts with `*` or `/*`; not code with a comment behind it.
@@ -334,8 +366,12 @@ void TestFileCheck::CheckComment(clang::SourceLocation test) {
                        above.starts_with("/*")};
   if (directive || !commented) {
     diag(test,
-         "a test without its comment on the line above, which says what its "
-         "name cannot: the case it takes and why (testing.md TS-38)");
+         "a test without its comment on the line above, a block /*! ... */ "
+         "that says what its name cannot (testing.md TS-38)");
+  } else if (!InTheForm(sources, file, line)) {
+    diag(test,
+         "a test not documented in the form of testing.md TS-38: a block "
+         "/*! ... */ whose first line starts with 'Test that'");
   }
 }
 

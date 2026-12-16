@@ -15,7 +15,10 @@ namespace max_matrix {
 namespace internal {
 namespace {
 
-// The object itself, by its address, not a copy of it.
+/*!
+ * Test that a wrapper gives the object it is made of: the object itself, by
+ * its address, not a copy of it.
+ */
 TEST(ReferenceWrapperTest, GivesTheObjectItIsMadeOf) {
   int16_t value{7};
 
@@ -24,7 +27,10 @@ TEST(ReferenceWrapperTest, GivesTheObjectItIsMadeOf) {
   EXPECT_EQ(&reference.get(), &value);
 }
 
-// A const wrapper refers to an object that is not const.
+/*!
+ * Test that a const wrapper writes through to the object, as it refers to an
+ * object that is not const.
+ */
 TEST(ReferenceWrapperTest, WritesThroughToTheObject) {
   int16_t value{7};
   reference_wrapper<int16_t> const reference{value};
@@ -34,7 +40,10 @@ TEST(ReferenceWrapperTest, WritesThroughToTheObject) {
   EXPECT_EQ(value, 9);
 }
 
-// Handed to a function that takes the object, without a get().
+/*!
+ * Test that a wrapper handed to a function that takes the object passes as
+ * the object, without a get().
+ */
 TEST(ReferenceWrapperTest, PassesAsTheObject) {
   int16_t value{7};
   reference_wrapper<int16_t> const reference{value};
@@ -44,7 +53,10 @@ TEST(ReferenceWrapperTest, PassesAsTheObject) {
   EXPECT_EQ(address_of(reference), &value);
 }
 
-// An object with static storage has an address that is a constant.
+/*!
+ * Test that a wrapper of an object with static storage is made, read and
+ * passed when compiling, as the object has an address that is a constant.
+ */
 TEST(ReferenceWrapperTest, IsMadeWhenCompiling) {
   static int16_t const kValue{5};
   static constexpr reference_wrapper<int16_t const> kReference{kValue};
@@ -57,8 +69,11 @@ TEST(ReferenceWrapperTest, IsMadeWhenCompiling) {
   EXPECT_EQ(kReference.get(), 5);
 }
 
-// the reason of coding-style.md FN-15: a class with one as a member stays
-// assignable, which a reference member would not
+/*!
+ * Test that a wrapper rebinds when assigned and leaves the object before as it
+ * was: the reason of coding-style.md FN-15, as a class with one as a member
+ * stays assignable, which a reference member would not.
+ */
 TEST(ReferenceWrapperTest, RebindsWhenAssigned) {
   int16_t first{1};
   int16_t second{2};
@@ -70,7 +85,10 @@ TEST(ReferenceWrapperTest, RebindsWhenAssigned) {
   EXPECT_EQ(first, 1);
 }
 
-// Asked of the type, as a test that binds one would not compile.
+/*!
+ * Test that a wrapper binds an lvalue but no temporary, asked of the type, as
+ * a test that binds one would not compile.
+ */
 TEST(ReferenceWrapperTest, BindsNoTemporary) {
   static_assert(
       !std::is_constructible_v<reference_wrapper<int16_t const>, int16_t&&>,

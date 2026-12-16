@@ -39,7 +39,7 @@ namespace {
 constexpr bool IsBoardPin(uint8_t pin) { return pin < NUM_DIGITAL_PINS; }
 
 #if !MAXMATRIX_USE_SPI
-// the MAX7219 takes a byte most significant bit first
+// The MAX7219 takes a byte most significant bit first
 constexpr uint8_t kFirstBit{0x80};
 #endif
 
@@ -74,7 +74,7 @@ Status Chain::Init(uint_fast8_t number_of_modules) {
   chip_select_ = chip_select;
   WritePin(chip_select, true);
 #if MAXMATRIX_USE_SPI
-  // the sketch's bus; its members are static on the AVR alone
+  // The sketch's bus; its members are static on the AVR alone
   // NOLINTNEXTLINE(readability-static-accessed-through-instance)
   spi_.get().begin();
 #else
@@ -82,21 +82,21 @@ Status Chain::Init(uint_fast8_t number_of_modules) {
   pinMode(clock_pin_, OUTPUT);
   data_in_ = LookUpOutputPin(data_in_pin_);
   clock_ = LookUpOutputPin(clock_pin_);
-  // clock idles low, MAX7219 samples data on the rising edge
+  // Clock idles low, MAX7219 samples data on the rising edge
   WritePin(clock_, false);
 #endif
 
   WriteRegisterAll(max7219::Register::kScanLimit,
-                   max7219::kScanLimitDisplayDigit0To7,  // display all digits
+                   max7219::kScanLimitDisplayDigit0To7,  // Display all digits
                    number_of_modules);
   WriteRegisterAll(max7219::Register::kDecodeMode,
-                   max7219::kDecodeModeNoDecode,  // an LED matrix, not digits
+                   max7219::kDecodeModeNoDecode,  // An LED matrix, not digits
                    number_of_modules);
   WriteRegisterAll(max7219::Register::kShutdown,
-                   max7219::kShutdownModeNormalOperation,  // normal operation
+                   max7219::kShutdownModeNormalOperation,  // Normal operation
                    number_of_modules);
   WriteRegisterAll(max7219::Register::kDisplayTest,
-                   max7219::kDisplayTestNormalOperation,  // no display test
+                   max7219::kDisplayTestNormalOperation,  // No display test
                    number_of_modules);
   return Error::kOk;
 }
@@ -143,7 +143,7 @@ void Chain::WriteRegisterEach(max7219::Register address,
 // NOLINTNEXTLINE(readability-make-member-function-const)
 void Chain::StartTransmission() {
 #if MAXMATRIX_USE_SPI
-  // the sketch's bus; its members are static on the AVR alone
+  // The sketch's bus; its members are static on the AVR alone
   // NOLINTNEXTLINE(readability-static-accessed-through-instance)
   spi_.get().beginTransaction(
       SPISettings(MAXMATRIX_SPI_CLOCK_SPEED, MSBFIRST, SPI_MODE0));
@@ -161,7 +161,7 @@ void Chain::StartTransmission() {
 void Chain::StopTransmission() {
   WritePin(chip_select_, true);
 #if MAXMATRIX_USE_SPI
-  // the sketch's bus; its members are static on the AVR alone
+  // The sketch's bus; its members are static on the AVR alone
   // NOLINTNEXTLINE(readability-static-accessed-through-instance)
   spi_.get().endTransaction();
 #endif
@@ -173,10 +173,10 @@ void Chain::StopTransmission() {
 void Chain::Transfer(max7219::Register address, uint8_t value) {
   auto const address_byte{static_cast<uint8_t>(address)};
 #if MAXMATRIX_USE_SPI
-  // the sketch's bus; its members are static on the AVR alone
+  // The sketch's bus; its members are static on the AVR alone
   // NOLINTNEXTLINE(readability-static-accessed-through-instance)
   spi_.get().transfer(address_byte);
-  // the sketch's bus; its members are static on the AVR alone
+  // The sketch's bus; its members are static on the AVR alone
   // NOLINTNEXTLINE(readability-static-accessed-through-instance)
   spi_.get().transfer(value);
 #else

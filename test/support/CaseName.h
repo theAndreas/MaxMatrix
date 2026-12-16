@@ -10,7 +10,7 @@
 
 #include <string>
 
-// the name of a case of a table, which the table gives as `name`
+// The name of a case of a table, which the table gives as `name`
 template <typename Case>
 std::string CaseName(::testing::TestParamInfo<Case> const& info) {
   return info.param.name;

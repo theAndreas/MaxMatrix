@@ -27,7 +27,7 @@
 // takes as one only where it is defined with its quotes.
 // NOLINTNEXTLINE(modernize-avoid-c-arrays)
 extern char const kSimulatorPanelDefaultWiring[];
-// about 30 pictures a second; neither a terminal nor a page keeps up with every
+// About 30 pictures a second; neither a terminal nor a page keeps up with every
 // frame
 constexpr uint32_t kSimulatorPanelRedrawInterval{33u};
 
@@ -40,8 +40,10 @@ constexpr uint32_t kSimulatorPanelRedrawInterval{33u};
  */
 class SimulatorPanel {
  public:
-  /*! \brief Makes a panel of the default wiring, mounted upright, that has
-   * never been drawn. */
+  /*!
+   * \brief Makes a panel of the default wiring, mounted upright, that has never
+   *        been drawn.
+   */
   SimulatorPanel();
 
   /*! \brief Returns the name of the chosen wiring. */
@@ -55,7 +57,8 @@ class SimulatorPanel {
   /*! \brief Returns whether the board is mounted upside down. */
   MAXMATRIX_NODISCARD bool IsUpsideDown() const { return upside_down_; }
 
-  /*! \brief Returns the modules of the model's chain, as mock::Reset() made it.
+  /*!
+   * \brief Returns the modules of the model's chain, as mock::Reset() made it.
    */
   MAXMATRIX_NODISCARD static uint8_t GetNumberOfModules() {
     return static_cast<uint8_t>(mock::chain.chips.size());
@@ -112,8 +115,10 @@ class SimulatorPanel {
    */
   void SetUpsideDown(bool upside_down);
 
-  /*! \brief Asks for a draw, so that IsDrawDue() says so even without a new
-   * frame. */
+  /*!
+   * \brief Asks for a draw, so that IsDrawDue() says so even without a new
+   *        frame.
+   */
   void RequestDraw() { draw_requested_ = true; }
 
   /*!

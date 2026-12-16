@@ -27,12 +27,12 @@ using WordBits = max_matrix::Bit<uint32_t>;
 using SizeBits = max_matrix::Bit<size_t>;
 using LongBits = max_matrix::Bit<uint64_t>;
 
-// handshake, RFC 6455 section 1.3: the server hashes the client's key with this
+// Handshake, RFC 6455 section 1.3: the server hashes the client's key with this
 // fixed string
 constexpr char kGuid[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 constexpr char kKeyHeader[] = "sec-websocket-key:";
 
-// frame, RFC 6455 section 5.2
+// Frame, RFC 6455 section 5.2
 constexpr uint8_t kFinalTextFrame{0x81u};
 constexpr uint8_t kOpcodeMask{0x0Fu};
 constexpr uint8_t kMaskFlag{0x80u};
@@ -43,7 +43,7 @@ constexpr uint8_t kLength64Bit{127u};
 constexpr size_t kHeaderLength{2u};
 constexpr size_t kHeaderLength16Bit{4u};
 
-// a byte of a wider number, as a frame and a hash write them
+// A byte of a wider number, as a frame and a hash write them
 constexpr uint8_t kBitsPerByte{8u};
 constexpr uint32_t kByteMask{0xFFu};
 
@@ -157,12 +157,12 @@ SimulatorWebSocketFrame SimulatorWebSocket::DecodeFrame(std::string& buffer) {
   size_t const length_field{ByteBits::ReadBitGroup(second_byte, kLengthMask)};
 
   if (length_field == kLength64Bit) {
-    // no command is this long; dropping what arrived is better than trying to
+    // No command is this long; dropping what arrived is better than trying to
     // read it
     buffer.clear();
     return NoFrame();
   }
-  // a length of 126 says that the length follows in two bytes
+  // A length of 126 says that the length follows in two bytes
   bool const length_follows{length_field == kLength16Bit};
   if (length_follows && (frame.size() < kHeaderLength16Bit)) {
     return NoFrame();

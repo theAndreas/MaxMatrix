@@ -19,7 +19,7 @@
 
 namespace max_matrix {
 
-// a matrix on the fixture's pins that no Init() has set up yet
+// A matrix on the fixture's pins that no Init() has set up yet
 class MatrixBeforeInitTest : public ::testing::Test {
  protected:
   array<Byte, BufferSize(kNumberOfModules)> buffer_{};
@@ -53,7 +53,7 @@ class ChainFixture : public ::testing::TestWithParam<Parameter> {
   uint8_t number_of_modules_{std::get<0>(this->GetParam())};
   uint8_t number_of_columns_{
       static_cast<uint8_t>(number_of_modules_ * kColumnNumberOfModule)};
-  // a count and a value take parentheses, as braces name a vector's elements,
+  // A count and a value take parentheses, as braces name a vector's elements,
   // and a member's initializer has parentheses only after =
   std::vector<Byte> buffer_ =
       std::vector<Byte>(BufferSize(number_of_modules_), Byte{0xAA});
@@ -69,7 +69,7 @@ class ChainFixture : public ::testing::TestWithParam<Parameter> {
     matrix_.SetModuleType(std::get<2>(this->GetParam()));
   }
 
-  // as in MaxMatrixTest: the LEDs show the buffer, and every bit went out
+  // As in MaxMatrixTest: the LEDs show the buffer, and every bit went out
   // within a frame
   void TearDown() override {
     EXPECT_EQ(Display(), Bytes({buffer_.data(), buffer_.size()}))
@@ -81,7 +81,7 @@ class ChainFixture : public ::testing::TestWithParam<Parameter> {
     return Picture(::Pattern, number_of_columns_);
   }
 
-  // a picture of one lit dot
+  // A picture of one lit dot
   MAXMATRIX_NODISCARD std::vector<std::string> OneDot(int16_t dot_x,
                                                       int16_t dot_y) const {
     return Picture(
@@ -110,12 +110,12 @@ inline std::string ChainName(
          MappingName(std::get<1>(info.param), std::get<2>(info.param));
 }
 
-// a row of the whole panel takes one byte per module; an array longer than the
+// A row of the whole panel takes one byte per module; an array longer than the
 // chain is taken up to the chain
 array<Byte, 6> const kRowValues{
     {Byte{0x81}, Byte{0x42}, Byte{0x24}, Byte{0x18}, Byte{0xF0}, Byte{0x0F}}};
 
-// chains of more than one module, for what a row of one byte does there
+// Chains of more than one module, for what a row of one byte does there
 class LongChainTest : public ChainLengthTest {};
 
 }  // namespace max_matrix

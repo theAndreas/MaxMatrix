@@ -23,14 +23,14 @@
 
 namespace {
 
-// the milliseconds of a second, and the digits of a fraction that say them
+// The milliseconds of a second, and the digits of a fraction that say them
 constexpr uint64_t kMillisecondsPerSecond{1000u};
 constexpr size_t kMillisecondDigits{3u};
-// the digits of the most whole seconds whose milliseconds a uint32_t holds,
+// The digits of the most whole seconds whose milliseconds a uint32_t holds,
 // 4294967, so that a longer number is refused before it is read
 constexpr size_t kMaxSecondDigits{7u};
 
-// the digits a number is written in
+// The digits a number is written in
 constexpr uint64_t kDecimalBase{10u};
 
 // Whether `c` is a decimal digit, compared rather than asked of isdigit(),

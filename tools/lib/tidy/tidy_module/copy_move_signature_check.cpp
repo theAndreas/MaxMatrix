@@ -108,10 +108,10 @@ char const* ParameterFault(Kind kind, clang::QualType parameter) {
 
 // What the check found on one function.
 struct Faults {
-  bool lacks_qualifier{false};  // an assignment without `&`
-  bool rvalue_qualifier{false};  // an assignment with `&&`
-  bool lacks_noexcept{false};    // a move without any exception specification
-  bool other_noexcept{false};    // a move with noexcept(false) or throw()
+  bool lacks_qualifier{false};  // An assignment without `&`
+  bool rvalue_qualifier{false};  // An assignment with `&&`
+  bool lacks_noexcept{false};    // A move without any exception specification
+  bool other_noexcept{false};    // A move with noexcept(false) or throw()
   char const* parameter{nullptr};
 
   bool Any() const {

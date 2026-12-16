@@ -39,7 +39,7 @@ Status Matrix::SetIntensity(uint8_t intensity) {
     RegisterWrite(max7219::Register::kIntensity, intensity);
     status = Error::kOk;
   } else {
-    // not set up: nothing is sent, and the status says so
+    // Not set up: nothing is sent, and the status says so
   }
   return MAXMATRIX_REPORT_ERROR("SetIntensity", status);
 }
@@ -186,7 +186,7 @@ Status Matrix::Init() {
   }
   state_ = State::kInit;
 
-  // initialize registers, turn all LEDs off
+  // Initialize registers, turn all LEDs off
   panel_.GetWired().Clear();
   Update();
 
@@ -210,7 +210,7 @@ void Matrix::ShiftStep() {
   } else if (State::kCharShift == state_) {
     ended = !text_.CharShiftStep(panel_);
   } else {
-    // no shift runs, so there is no step to take
+    // No shift runs, so there is no step to take
   }
   if (ended) {
     state_ = State::kReady;
