@@ -1,0 +1,58 @@
+# ccache's cache for a CI job that builds on the host, kept between runs, so that a run compiles
+# what changed since the last one rather than every source again. cmake/checks.cmake puts ccache
+# in front of the compiler where it is installed, as the dev container has it; a CI job installs
+# it with its other packages through apt-install, before this action, which fails if it is not
+# there rather than let the job build without it.
+#
+# Each job keeps a cache of its own, named by the input key, as each builds with other flags and
+# would only crowd out what another needs. This action restores the newest one of its job: a pull
+# request its own branch's or else its base branch's. The job's last step saves it again, through
+# the action ccache-save, as a composite action has no step that runs at the end of the job; under
+# `if: ${{ !cancelled() }}`, so that a run whose tests fail keeps what it compiled as well, which
+# is the run that is most often followed by another. A cache of GitHub cannot be overwritten, so
+# every run saves a new one under its own id. max-size bounds what a cache carries on from run to
+# run, ccache dropping what was used longest ago; GitHub drops a cache no run has restored for a
+# week, and the oldest beyond the repository's limit.
+name: ccache
+description: ccache's cache for the host builds of a job, kept between runs
+
+inputs:
+  key:
+    description: The job's name for its cache, one of its own for each job that builds
+    required: true
+  max-size:
+    description: The most the cache may hold, in ccache's notation, as 500M
+    default: 500M
+
+runs:
+  using: composite
+  steps:
+    - name: Set up ccache
+      shell: bash
+      env:
+        MAX_SIZE: ${{ inputs.max-size }}
+        # The key ccache-save saves under, the restore's prefix and this run's id.
+        PREFIX: ccache-${{ runner.os }}-${{ runner.arch }}-${{ inputs.key }}-
+        RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+      run: |
+        if ! command -v ccache > /dev/null; then
+          echo "::error::ccache is not installed: name it among the packages of apt-install, before this action"
+          exit 1
+        fi
+        {
+          echo "CCACHE_DIR=$HOME/.cache/ccache"
+          echo "CCACHE_MAXSIZE=$MAX_SIZE"
+          echo "CCACHE_KEY=$PREFIX$RUN"
+        } >> "$GITHUB_ENV"
+
+    - name: Restore the cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.cache/ccache
+        key: ${{ env.CCACHE_KEY }}
+        restore-keys: ccache-${{ runner.os }}-${{ runner.arch }}-${{ inputs.key }}-
+
+    # So that ccache-save shows this run's hits alone.
+    - name: Zero the statistics
+      shell: bash
+      run: ccache --zero-stats

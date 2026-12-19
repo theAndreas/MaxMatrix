@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # Copyright 2026 Andreas Burnickl
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Checks that each Doxygen comment and block of a C++ source is in documentation.md's form.
+"""Checks that each comment of a C++ source in a form of its own is in documentation.md's form.
 
 documentation.md knows two forms of a Doxygen comment: a block `/*! ... */` above what it
-documents, and `/*!< ... */` behind a member on its line. Reported is every other form Doxygen
-reads, which the other checks would pass unread, as comment_case.py reads only these two:
+documents, and `/*!< ... */` behind a member on its line, and writes a comment on the
+implementation of three lines or more as a block `/* ... */`. Reported is every other form
+Doxygen reads, which the other checks would pass unread, as comment_case.py reads only these
+two, and a comment on the implementation in another form:
 
 - a `///` or a `//!` comment, and Javadoc's block `/**`; not a line of slashes, `////`, nor a
   banner of stars, `/****`, which Doxygen does not read;
@@ -20,7 +22,16 @@ reads, which the other checks would pass unread, as comment_case.py reads only t
 - a `/*!<` comment over more than one line, which documentation.md writes as a one-line block
   above;
 - a command written with `@`, `@brief`, where documentation.md writes `\\brief`, but in an
-  example, `\\code ... \\endcode`, or a `\\verbatim` text, and the `@` of an address.
+  example, `\\code ... \\endcode`, or a `\\verbatim` text, and the `@` of an address;
+- a comment on the implementation of three `//` lines or more, which documentation.md writes as
+  a block `/* ... */`: `//` comments each on a line of its own, one below the other in one
+  column. Not counted are a line a tool reads, which ends the run, as `// clang-format off`, a
+  `// NOLINTBEGIN` or the line `// Expected: ...` of a case of test/compile_fail/ or
+  test/compile_warn/; the licence at the top of a file, as REUSE reads it, and an empty `//` at
+  either end; nor are the lines below a comment behind code, in its column, which go on with
+  it. The reason of a suppression, which coding-style.md S-1 puts above it, passes: a run whose
+  last line is a `// NOLINTNEXTLINE`, or that a line with a `// NOLINT` or a `// NOLINTBEGIN`
+  follows.
 
 The comments are read as comment_case.py reads them, so that a string is no comment.
 
@@ -40,6 +51,18 @@ from comment_case import comments, read_source
 AT_COMMAND = re.compile(r'(?<![\w.%+-])@[a-z]+\b', re.ASCII)
 # An example or a verbatim text in a block, where Doxygen reads no command.
 EXAMPLE = re.compile(r'[\\@](code|verbatim)\b.*?[\\@]end\1\b', re.ASCII | re.DOTALL)
+# A line a tool reads: it ends a run of // lines rather than counting in it.
+DIRECTIVE = re.compile(r'\s*(clang-format (on|off)|cppcheck-suppress|NOLINT(BEGIN|END)\b|'
+                       r'IWYU pragma|Expected: )', re.ASCII)
+# A line of the licence at the top of a file, as REUSE reads it: a copyright or a tag of SPDX.
+LICENCE = re.compile(r'\s*(Copyright\b|SPDX-[A-Za-z-]+:)', re.ASCII)
+# A suppression of clang-tidy, cpplint or cppcheck, whose reason coding-style.md S-1 puts on the
+# line above; not the end of a range, which suppresses nothing.
+SUPPRESSION = re.compile(r'\s*(NOLINT(?!END\b)|cppcheck-suppress(?!-end\b))', re.ASCII)
+# A suppression of the line below: the last line of a run of // lines that is its reason.
+NEXT_LINE = re.compile(r'\s*NOLINTNEXTLINE(\(|\s*$)', re.ASCII)
+# The least number of // lines that documentation.md writes as a block.
+LEAST_LINES_OF_A_BLOCK = 3
 
 
 def form_problems(offset, body):
@@ -85,6 +108,66 @@ def doxygen_problems(offset, body, own_line):
     return found
 
 
+def run_problem(run, suppressing):
+    """The problem of a run of // comments, a list of (offset, text, line), if it is a block.
+
+    suppressing holds the lines with a // comment that suppresses a check: one of them right
+    below the run, behind code, a NOLINTBEGIN or a cppcheck-suppress, makes the run its reason,
+    as a NOLINTNEXTLINE as its last line does.
+    """
+    if not run or NEXT_LINE.match(run[-1][1]) or run[-1][2] + 1 in suppressing:
+        return []
+    if run[0][2] == 0:
+        while run and (LICENCE.match(run[0][1]) or not run[0][1].strip()):
+            run = run[1:]
+    while run and not run[0][1].strip():
+        run = run[1:]
+    while run and not run[-1][1].strip():
+        run = run[:-1]
+    if len(run) < LEAST_LINES_OF_A_BLOCK:
+        return []
+    return [(run[0][0] - 2, f'a comment of {len(run)} // lines: write it as a block /* ... */, '
+                            'its /* and */ on lines of their own')]
+
+
+def run_problems(text):
+    """The offset in text and the message of each run of // lines that is a block."""
+    newlines = [match.start() for match in re.finditer('\n', text)]
+    placed = []
+    for offset, body, kind, own_line, _ in comments(text):
+        line = bisect.bisect_left(newlines, offset)
+        column = offset - (newlines[line - 1] + 1 if line else 0)
+        placed.append((offset, body, kind, own_line, line, column))
+    suppressing = {line for _, body, kind, _, line, _ in placed
+                   if kind == '//' and SUPPRESSION.match(body)}
+    found = []
+    run = []
+    # The line and column of the last // comment of the run, or of one behind code, which
+    # goes on in its column on the lines below, as comment_case.py reads it.
+    last = None
+    behind = None
+    for offset, body, kind, own_line, line, column in placed:
+        place = (line - 1, column)
+        if kind == '//' and (not own_line or behind == place):
+            found += run_problem(run, suppressing)
+            run = []
+            last = None
+            behind = (line, column)
+            continue
+        behind = None
+        if kind != '//' or body[:1] in ('/', '!') or DIRECTIVE.match(body):
+            found += run_problem(run, suppressing)
+            run = []
+            last = None
+            continue
+        if last is not None and last != place:
+            found += run_problem(run, suppressing)
+            run = []
+        run.append((offset, body, line))
+        last = (line, column)
+    return found + run_problem(run, suppressing)
+
+
 def problems(text):
     """The offset in text and the message of each comment not in the form."""
     found = []
@@ -107,7 +190,7 @@ def problems(text):
             found += doxygen_problems(offset, body, own_line)
         if '\n' in body and not body.startswith('!<'):
             found += form_problems(offset, body)
-    return sorted(found)
+    return sorted(found + run_problems(text))
 
 
 def main():

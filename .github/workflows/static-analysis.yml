@@ -5,7 +5,8 @@
 #   clang-tidy   the library and the examples, or a firmware and its platform/, with each
 #                target's flags, once per variant whose defines differ, the tests on the host and
 #                the fuzzers; which checks, and why the rest are off, is in .clang-tidy; with the
-#                checks of our own, built against LLVM's headers
+#                checks of our own, built against LLVM's headers; in a pull request, a file that
+#                passed on the same input in an earlier run is not read again
 #   cppcheck     the library, parsed by cppcheck itself, which reaches what clang does not
 #   headers      every header of src/ compiled on its own, for the host and for each target
 #   fuzz         the fuzzers of test/fuzz/, FUZZ_SECONDS each, going on from the corpus the last
@@ -67,8 +68,48 @@ jobs:
       # Each target's flags come from its build system's compilation database.
       - uses: ./.github/actions/target-setup
 
+      # The prefix of the key, computed once for the restore and the save: the version of
+      # clang-tidy, the configurations and the checks of our own, a change of which no stamp
+      # outlives. Of the files the repository tracks alone: the tests `make tidy` configures may
+      # fetch a library by FetchContent, which lays its own .clang-tidy into build/, and PlatformIO
+      # lays one into .pio/; a prefix that read them would differ after the build.
+      - name: Compute the key of the passes
+        id: tidy-key
+        run: |
+          echo "prefix=tidy-${{ hashFiles('uv.lock', '**/.clang-tidy', 'tools/lib/tidy/**', '!build/**', '!**/.pio/**') }}-" >> "$GITHUB_OUTPUT"
+
+      # The stamps of the files that passed in earlier runs, so that a pull request reads only
+      # what its change reaches, as a second run in the dev container does: a stamp holds the hash
+      # of the input, a finding none. Main and a release read every file, as the key is computed
+      # by the compiler of the database, not by clang-tidy's own clang, and misses a header that
+      # only the latter includes, as under `#ifdef __clang__`: what a pull request so passed is
+      # found on main. A new key every run, the newest one restored.
+      - name: Restore the passes of clang-tidy
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/embedded-cpp-template/tidy
+          key: ${{ steps.tidy-key.outputs.prefix }}${{ github.run_id }}
+          restore-keys: ${{ steps.tidy-key.outputs.prefix }}
+
+      # A hit touches its stamp: the stamps older than this file are those no file reached.
+      - name: Mark the start
+        run: |
+          mkdir -p ~/.cache/embedded-cpp-template/tidy
+          touch "${RUNNER_TEMP}/tidy-start"
+
       - name: Analyse
         run: make tidy
+
+      # So that the cache holds the passes of this run alone, rather than every one before.
+      - name: Drop the passes no file reached
+        run: find ~/.cache/embedded-cpp-template/tidy -type f ! -newer "${RUNNER_TEMP}/tidy-start" -delete
+
+      - name: Keep the passes of clang-tidy
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/embedded-cpp-template/tidy
+          key: ${{ steps.tidy-key.outputs.prefix }}${{ github.run_id }}
 
   cppcheck:
     name: cppcheck
