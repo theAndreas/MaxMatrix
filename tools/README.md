@@ -50,7 +50,7 @@ paths may change with the template.
 | `build_systems/sketch_database.py` | The database of one example of a library built by PlatformIO, written for each source of the library and its examples, before `clang_database.py` |
 | `lint/doc_indent.py` | For `lint.sh`: the Doxygen blocks indented and wrapped to the `ColumnLimit`, after clang-format |
 | `lint/comment_case.py` | For `lint.sh`: each comment of a C++ source starts with a capital letter, unless with a name of the code |
-| `lint/doc_form.py` | For `lint.sh`: each Doxygen comment is a block `/*! ... */` or `/*!< ... */` as `docs/documentation.md` writes it, not `///`, `//!` or `/**`, and a block of more than one line, Doxygen's or not, has its opening and its end on lines of their own and a `*` at the start of each line between |
+| `lint/doc_form.py` | For `lint.sh`: each Doxygen comment is a block `/*! ... */` or `/*!< ... */` as `docs/documentation.md` writes it, not `///`, `//!` or `/**`, and a block of more than one line, Doxygen's or not, has its opening and its end on lines of their own and a `*` at the start of each line between; a comment on the implementation of three `//` lines or more is such a block |
 | `lint/cpplint_house.py` | For `lint.sh`: cpplint, with the NOLINT of a check of our own, `house-*` |
 | `tidy/tidy_module.sh` | For `tidy.sh`: builds the clang-tidy module in `tidy/tidy_module/`, the checks of our own |
 | `tidy/tidy_cache.py` | For `tidy.sh`: clang-tidy is called through it, and it skips a file that passed before on the same input |

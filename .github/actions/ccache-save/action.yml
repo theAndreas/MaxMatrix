@@ -1,0 +1,19 @@
+# The last step of a job that restored ccache's cache through the action ccache: it shows what
+# ccache took from the cache in this run and what it had to compile, and saves the cache under
+# the key that action chose. A job runs it under `if: ${{ !cancelled() }}`, so that a run whose
+# tests fail saves what it compiled as well; why, and how the caches are kept, is in ccache.
+name: ccache-save
+description: ccache's hits of the job, and its cache saved for the next run
+
+runs:
+  using: composite
+  steps:
+    - name: ccache's hits
+      shell: bash
+      run: ccache --show-stats
+
+    - name: Save the cache
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.cache/ccache
+        key: ${{ env.CCACHE_KEY }}
