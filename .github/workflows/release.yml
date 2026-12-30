@@ -78,7 +78,8 @@ jobs:
       # The project in a folder named after it: what git tracks, without the dev container, CI
       # and the tools, which a user of it does not need. An Arduino library as the Arduino IDE
       # installs it, one of CMake alone with what add_subdirectory() reads, a firmware with its
-      # platform/ to build it from, and the submodules, which it builds with. Only what there is.
+      # platform/ to build it from, and the submodules, which it builds with; and docs/, which the
+      # README links, so that its links lead somewhere in the .zip too. Only what there is.
       # Listed by git rather than packed by git archive, which leaves a submodule's files out; a
       # submodule whole, as it tracks itself.
       - name: Pack the sources
@@ -92,7 +93,7 @@ jobs:
             name=$(sed -n 's/^project(\([A-Za-z0-9]*\).*/\1/p' CMakeLists.txt)
             files=(CMakeLists.txt cmake)
           fi
-          paths=(library.json LICENSE README.md src examples platform)
+          paths=(library.json LICENSE README.md docs src examples platform)
           if [ -f .gitmodules ]; then
             mapfile -t submodules < <(git config --file .gitmodules --get-regexp '\.path$' |
               cut -d ' ' -f 2)

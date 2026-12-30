@@ -6,7 +6,8 @@
 # Checks the style of the C++ sources (clang-format, cpplint, the indent of the
 # lines that continue a Doxygen command, tools/lib/lint/doc_indent.py, and the
 # capital that starts each comment, tools/lib/lint/comment_case.py, and the form
-# of each Doxygen comment and block, tools/lib/lint/doc_form.py), of the
+# of each Doxygen comment and block, and a comment of three // lines or more
+# that is to be a block, tools/lib/lint/doc_form.py), of the
 # scripts (shellcheck, with the checks .shellcheckrc turns on) and of the CI
 # workflow (actionlint), that every C++ source, script and Python file of the
 # repository is ASCII, that the documents at the root and in docs/ are named as

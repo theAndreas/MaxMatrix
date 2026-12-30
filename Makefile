@@ -42,8 +42,9 @@ PIN_FILES :=
 # these all the same, as `make help` reads the files in turn.
 -include tools/project.mk
 
-.PHONY: help check lint fmt setup tests unit clang cxx20 sanitize coverage examples sizes self-check \
-        stack fuzz tidy cppcheck headers docs arduino-lint changelog pins clean
+.PHONY: help check lint fmt setup tests unit clang cxx20 cxx20-gcc cxx20-clang sanitize coverage \
+        examples sizes self-check stack fuzz tidy cppcheck headers docs arduino-lint changelog pins \
+        clean
 
 help: ## This list
 	@awk 'BEGIN { FS = ":.*## " } /^## / { printf "\n%s\n", substr($$0, 4) } \
@@ -86,7 +87,13 @@ clang: ## The same tests by clang, which warns about other things
 	cmake --workflow --preset $(PRESET)clang
 
 cxx20: ## The same tests as C++20, by GCC and by clang, as a newer toolchain builds the code
+cxx20: cxx20-gcc cxx20-clang
+
+# Each half of cxx20 alone, as CI runs them in jobs side by side.
+cxx20-gcc: ## The tests as C++20 by GCC alone
 	cmake --workflow --preset $(PRESET)cxx20
+
+cxx20-clang: ## The tests as C++20 by clang alone
 	cmake --workflow --preset $(PRESET)clang-cxx20
 
 sanitize: ## The tests under AddressSanitizer and UBSan
